@@ -18,7 +18,7 @@
 
 ## 🗺️ Topology & Flow
 
-[![Sentinel pipeline: Wazuh alerts to a live Leaflet attack map](topology/sentinel-architecture.png)](topology/sentinel-architecture.html)
+[![Sentinel pipeline: Wazuh alerts to a live Leaflet attack map](topology/sentinel-architecture.png)](https://wh1techapel.github.io/cybersecurity-portfolio/tools/project-sentinel/topology/sentinel-architecture.html)
 
 *Sentinel pipeline: Wazuh alerts to a live Leaflet attack map.*
 
