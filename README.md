@@ -8,7 +8,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?style=flat-square&logo=node.js&logoColor=white)](https://nodejs.org)
 [![Wazuh](https://img.shields.io/badge/Wazuh-4.x-00B4D8?style=flat-square)](https://wazuh.com)
 [![Leaflet](https://img.shields.io/badge/Leaflet.js-Map-199900?style=flat-square&logo=leaflet&logoColor=white)](https://leafletjs.com)
-[![License](https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square)](../../LICENSE)
 
 *A cyberpunk-themed threat visualization dashboard that displays live attack data on an interactive world map, powered by Wazuh IDS alerts.*
 
@@ -16,6 +16,15 @@
 
 ---
 
+## 🗺️ Topology & Flow
+
+[![Sentinel pipeline: Wazuh alerts to a live Leaflet attack map](topology/sentinel-architecture.png)](topology/sentinel-architecture.html)
+
+*Sentinel pipeline: Wazuh alerts to a live Leaflet attack map.*
+
+> The PNG above is a snapshot. Open the matching `.html` in `topology/` for the interactive version (zoom, click a node, toggle light/dark, search). Built with [Archify](https://github.com/tt-a1i/archify).
+
+---
 ## 📸 Screenshots
 
 ### 🔐 Login Screen
