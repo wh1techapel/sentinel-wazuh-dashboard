@@ -142,7 +142,7 @@ project-sentinel/
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/rahardjo-glenvio/cybersecurity-portfolio.git
+git clone https://github.com/wh1techapel/cybersecurity-portfolio.git
 cd cybersecurity-portfolio/tools/project-sentinel
 
 npm install --prefix backend
