@@ -13,7 +13,9 @@ const PORT = process.env.PORT || 3001;
 // proxy for everyone and the login rate limiter would lock out all clients at
 // once instead of the one guessing passwords. Trusting only loopback keeps
 // X-Forwarded-For usable without letting a direct caller spoof its own IP.
-app.set('trust proxy', 'loopback');
+// TRUST_PROXY widens this when the proxy is another container (e.g. its Docker
+// subnet), using Express's syntax: "loopback, 172.30.10.0/24".
+app.set('trust proxy', process.env.TRUST_PROXY || 'loopback');
 
 // Detect local IP
 const getLocalIP = () => {
