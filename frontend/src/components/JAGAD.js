@@ -1,4 +1,5 @@
 import React, { useMemo, useState, useEffect, useRef, useCallback } from 'react';
+import { computeRisk } from '../utils/risk';
 import JAGADIntro from './JAGADIntro';
 import JAGADSpread from './JAGADSpread';
 import './JAGAD.css';
@@ -102,9 +103,11 @@ function buildAnalysis(alerts) {
   if (!alerts?.length) return null;
   const svcMap = {}, ctryMap = {}, mitreMap = {}, ipMap = {};
   alerts.forEach(a => {
+    (a.mitre_technique || []).forEach(t => { mitreMap[t] = (mitreMap[t] || 0) + 1; });
+    // Event lokal host tidak punya IP sumber: tetap event, tetapi bukan arah serangan.
+    if (a.has_source_ip === false) return;
     svcMap[a.service] = (svcMap[a.service] || 0) + 1;
     ctryMap[a.source_country] = (ctryMap[a.source_country] || 0) + 1;
-    (a.mitre_technique || []).forEach(t => { mitreMap[t] = (mitreMap[t] || 0) + 1; });
     if (a.source_ip) ipMap[a.source_ip] = (ipMap[a.source_ip] || 0) + 1;
   });
   const crit = alerts.filter(a => a.rule_level >= 9).length;
@@ -123,10 +126,9 @@ function buildAnalysis(alerts) {
     { label:'Medium',   value:med,  color:'#ffdd00' },
     { label:'Low',      value:low,  color:'#00ff88' },
   ].filter(d => d.value > 0);
-  const riskScore = Math.min(100, Math.round(
-    (crit*18 + high*9 + med*4 + low*1) + (crit>0?25:0) + (high>2?15:0)
-  ));
-  const riskLabel = riskScore >= 70 ? 'CRITICAL' : riskScore >= 45 ? 'HIGH' : riskScore >= 20 ? 'MEDIUM' : 'LOW';
+  const risk = computeRisk(alerts);
+  const riskScore = risk.score;
+  const riskLabel = risk.label;
   const topSvc    = serviceData[0]?.label || 'Unknown';
   const topCtry   = countryData[0]?.label || 'Unknown';
   const topMitre  = mitreData[0]?.label   || 'Unknown';
@@ -134,34 +136,29 @@ function buildAnalysis(alerts) {
   const uniqueIPs = Object.keys(ipMap).length;
 
   // ── Extended multi-paragraph brief ────────────────────────────────────────
-  const riskSentence = riskScore >= 70
-    ? `Status sistem berada di level **CRITICAL** - terdapat ancaman aktif yang memerlukan respons segera dari tim keamanan.`
-    : riskScore >= 45
-    ? `Status sistem berada di level **HIGH** - pola serangan menunjukkan aktivitas berbahaya yang perlu ditangani dalam waktu dekat.`
-    : riskScore >= 20
-    ? `Status sistem berada di level **MEDIUM** - serangan terdeteksi namun belum ada indikasi breach yang berhasil.`
-    : `Status sistem berada di level **LOW** - aktivitas mencurigakan minimal, sistem dalam kondisi relatif aman.`;
+  const riskSentence = risk.summary;
 
   const critSentence = crit > 0
-    ? `**${crit} event Critical** terdeteksi - ini mengindikasikan serangan dengan tingkat bahaya tinggi yang berpotensi mengakibatkan unauthorized access, data exfiltration, atau gangguan layanan. Eskalasi ke tim Incident Response diperlukan segera.`
-    : `Tidak ada event Critical yang terdeteksi saat ini, namun pemantauan aktif harus tetap berjalan.`;
+    ? `**${crit} event Critical** ada pada data yang dimuat. Buka Security Alerts untuk memeriksa detail dan log mentahnya.`
+    : `Tidak ada event Critical pada data yang dimuat.`;
 
-  const svcSentence = topSvc === 'SSH'
-    ? `Vektor serangan dominan adalah **SSH (port 22)** yang merupakan target klasik brute-force dan credential stuffing. Penyerang mencoba menebak password admin secara otomatis menggunakan wordlist.`
-    : topSvc === 'HTTP' || topSvc === 'HTTPS'
-    ? `Vektor serangan dominan adalah **${topSvc}** - mengindikasikan upaya web application attack, directory traversal, atau injection attack terhadap layanan web yang terekspos.`
-    : `Vektor serangan dominan adalah **${topSvc}** dengan ${serviceData[0]?.value || 0} kejadian tercatat dalam periode monitoring ini.`;
+  const svcSentence = serviceData.length
+    ? `Layanan yang paling banyak disasar: **${topSvc}**, ${serviceData[0].value} kejadian dengan IP sumber.`
+    : '';
 
-  const geoSentence = countryData.length > 1
-    ? `Serangan berasal dari **${countryData.length} negara berbeda**, dengan penyerang terbanyak dari **${topCtry}** (${countryData[0]?.value} serangan), diikuti **${countryData[1]?.label}** (${countryData[1]?.value} serangan). Distribusi multi-negara ini mengindikasikan kemungkinan penggunaan botnet atau proxy chain oleh penyerang.`
-    : `Seluruh serangan berasal dari **${topCtry}** - pola serangan terpusat ini perlu diinvestigasi lebih lanjut.`;
+  const external = countryData.filter((c) => c.label !== 'Internal');
+  const internal = countryData.find((c) => c.label === 'Internal');
+  const geoSentence = [
+    internal ? `${internal.value} kejadian berasal dari jaringan internal.` : '',
+    external.length ? `${external.length} negara asal tercatat, terbanyak **${external[0].label}** (${external[0].value} kejadian).` : '',
+  ].filter(Boolean).join(' ');
 
   const mitreSentence = topMitre !== 'Unknown'
-    ? `Teknik MITRE ATT&CK yang paling banyak digunakan adalah **${topMitre}**, yang menunjukkan bahwa penyerang berfokus pada fase ${topMitre.toLowerCase().includes('brute') || topMitre.toLowerCase().includes('password') ? 'Initial Access melalui credential compromise' : topMitre.toLowerCase().includes('scan') || topMitre.toLowerCase().includes('recon') ? 'Reconnaissance untuk pemetaan permukaan serangan' : 'eksekusi teknik ofensif tertentu dalam kill chain'}.`
+    ? `Teknik MITRE ATT&CK yang paling sering muncul: **${topMitre}**.`
     : '';
 
   const brief = [
-    `JAGAD telah menganalisis **${alerts.length} security event** dari **${uniqueIPs} unique IP address** dalam 24 jam terakhir. Risk Score sistem: **${riskScore}/100**.`,
+    `JAGAD merangkum **${alerts.length} event** pada data yang dimuat, dengan **${uniqueIPs} IP sumber**. Risk Score: **${riskScore}/100**, dihitung dengan aturan terprogram.`,
     riskSentence,
     critSentence,
     svcSentence,
@@ -186,14 +183,14 @@ function buildAnalysis(alerts) {
   if (crit > 0) recs.push(
     `Eskalasi ${crit} event Critical ke tim Incident Response. Lakukan isolasi host yang terdampak, ambil forensic snapshot, dan review auth log (/var/log/auth.log) untuk trace aktivitas attacker.`
   );
-  if (countryData.length >= 2) recs.push(
-    `Terapkan geo-blocking untuk negara-negara dengan serangan terbanyak (${countryData.slice(0,3).map(c=>c.label).join(', ')}) menggunakan iptables atau fail2ban dengan GeoIP database.`
+  if (external.length >= 2) recs.push(
+    `Terapkan geo-blocking untuk negara-negara dengan serangan terbanyak (${external.slice(0,3).map(c=>c.label).join(', ')}) menggunakan iptables atau fail2ban dengan GeoIP database.`
   );
   recs.push('Aktifkan Multi-Factor Authentication (MFA) pada semua akun administrator dan akun dengan akses privileged. Gunakan TOTP (Google Authenticator/Authy) atau hardware key (YubiKey).');
   recs.push('Tinjau dan perbarui firewall rules - blokir semua port yang tidak diperlukan, terapkan default-deny policy, dan whitelist hanya IP/range yang legitimate untuk layanan kritis.');
 
   return {
-    serviceData, countryData, mitreData, sevData, riskScore, riskLabel,
+    serviceData, countryData, mitreData, sevData, riskScore, riskLabel, risk,
     brief, recs: recs.slice(0, 5),
     crit, high, med, low,
     topSvc, topCtry, topMitre, topIp, uniqueIPs,
@@ -206,17 +203,11 @@ function buildResponse(cmd, analysis, alerts) {
   if (!analysis) return [{ type:'text', text:'Belum ada data alert. Pastikan koneksi ke Wazuh aktif dan data real alerts sudah dipilih.' }];
 
   const cmdLower = cmd.toLowerCase();
-  const { riskScore, riskLabel, crit, high, med, low, total, topSvc, topCtry, topMitre, uniqueIPs, serviceData, countryData, sevData } = analysis;
+  const { riskScore, riskLabel, risk, crit, high, med, low, total, topSvc, topCtry, topMitre, uniqueIPs, serviceData, countryData, sevData } = analysis;
 
   // ── Risk Score ──────────────────────────────────────────────────────────────
   if (cmdLower.includes('risk') || cmdLower.includes('skor')) {
-    const detail = riskScore >= 70
-      ? `Risk Score **${riskScore}/100** mengindikasikan kondisi **CRITICAL**. Sistem saat ini sedang mengalami serangan aktif dengan tingkat bahaya tinggi.\n\nDengan **${crit} event Critical** dan **${high} event High** yang terdeteksi, ada kemungkinan penyerang sedang dalam tahap privilege escalation atau lateral movement. Tindakan isolasi dan investigasi forensik harus dilakukan segera.\n\nJangan tunda - setiap menit penundaan memberikan waktu tambahan bagi penyerang untuk memperluas akses mereka di dalam sistem.`
-      : riskScore >= 45
-      ? `Risk Score **${riskScore}/100** mengindikasikan kondisi **HIGH**. Terdapat serangan aktif yang perlu ditangani dalam waktu kurang dari 1 jam.\n\nDeteksi **${crit} Critical** dan **${high} High** event menunjukkan bahwa penyerang sedang aktif mencoba mendapatkan akses. Walaupun belum ada indikasi breach yang berhasil, window of opportunity bagi penyerang masih terbuka.\n\nPrioritaskan review log autentikasi dan terapkan temporary block pada IP sumber serangan.`
-      : riskScore >= 20
-      ? `Risk Score **${riskScore}/100** berada di level **MEDIUM**. Sistem mendeteksi serangan namun tidak ada tanda-tanda compromise aktif saat ini.\n\nTotal **${total} security event** terdeteksi dengan **${med} event Medium** sebagai mayoritas. Pola ini umum untuk server yang terekspos ke internet - sebagian besar serangan bersifat oportunistik dan otomatis (bot scanning).\n\nLakukan hardening bertahap sambil memantau log secara aktif setiap hari.`
-      : `Risk Score **${riskScore}/100** berada di level **LOW**. Sistem dalam kondisi relatif aman.\n\nHanya terdeteksi **${low} event Low severity** - kemungkinan berupa traffic scanning biasa atau percobaan akses yang langsung digagalkan oleh sistem. Tidak ada indikasi ancaman serius saat ini.\n\nTerus pantau dan lakukan security assessment rutin setiap minggu untuk mempertahankan postur keamanan ini.`;
+    const detail = `Risk Score **${riskScore}/100**, level **${riskLabel}**.\n\n${risk.summary}\n\n${risk.basis}`;
     return [
       { type:'text', text: detail },
       { type:'risk', score: riskScore, crit, total },
@@ -313,7 +304,7 @@ function buildResponse(cmd, analysis, alerts) {
   // ── Severity ────────────────────────────────────────────────────────────────
   if (cmdLower.includes('severity') || cmdLower.includes('keparahan') || cmdLower.includes('tingkat') || cmdLower.includes('level')) {
     const sevExplain = [
-      crit  > 0 ? `**Critical (level 9–15):** ${crit} event - memerlukan respons SEGERA. Indikasi serangan aktif atau intrusi yang berhasil. SLA respons: < 15 menit.` : null,
+      crit  > 0 ? `**Critical (level 9–15):** ${crit} event - periksa lebih dulu, terutama yang punya IP sumber.` : null,
       high  > 0 ? `**High (level 7–8):** ${high} event - perlu ditangani dalam 1 jam. Potensi compromise atau eskalasi jika dibiarkan.` : null,
       med   > 0 ? `**Medium (level 5–6):** ${med} event - tindak lanjut dalam 24 jam. Serangan umum yang belum berhasil.` : null,
       low   > 0 ? `**Low (level 1–4):** ${low} event - untuk referensi dan audit trail. Biasanya noise atau informational events.` : null,
@@ -361,13 +352,7 @@ function buildResponse(cmd, analysis, alerts) {
 
   // ── Status check ────────────────────────────────────────────────────────────
   if (cmdLower.includes('aman') || cmdLower.includes('bahaya') || cmdLower.includes('status') || cmdLower.includes('kondisi')) {
-    const statusText = riskScore >= 70
-      ? `**BERBAHAYA** - sistem sedang mengalami serangan aktif. Ada **${crit} event Critical** yang harus segera ditangani. Jika tidak direspons dalam 15 menit, risiko compromise meningkat signifikan.`
-      : riskScore >= 45
-      ? `**WASPADA** - ada serangan serius yang sedang berlangsung. **${crit} Critical** dan **${high} High** event menunjukkan upaya intrusi yang persisten. Tindakan hardening segera diperlukan.`
-      : riskScore >= 20
-      ? `**MODERAT** - sistem mendeteksi serangan namun tidak ada tanda compromise berhasil. Sebagian besar adalah automated bot scanning yang umum di internet. Tetap pantau dan hardening.`
-      : `**AMAN** - tidak ada ancaman signifikan saat ini. Serangan minimal terdeteksi, semuanya pada level rendah. Pertahankan postur keamanan ini.`;
+    const statusText = `**${{ CRITICAL: 'KRITIS', HIGH: 'WASPADA', MEDIUM: 'MODERAT', LOW: 'TENANG' }[riskLabel]}** - ${risk.summary}`;
     return [
       { type:'text', text:`Status sistem saat ini: ${statusText}\n\nRisk Score: **${riskScore}/100** | Total Event: **${total}** | Unique Attacker IPs: **${uniqueIPs}**` },
       { type:'risk', score: riskScore, crit, total },
@@ -687,7 +672,7 @@ export default function JAGAD({ alerts, onClose, closing, contextLabel }) {
           </div>
           <div>
             <div className="jagad-name">JAGAD</div>
-            <div className="jagad-fullname">Jaringan Analisis Garda Ancaman Digital</div>
+            <div className="jagad-fullname">Jaringan Analisis Garda Ancaman Digital · analisis berbasis aturan</div>
           </div>
         </div>
         <button className="jagad-close-btn" onClick={onClose}>✕</button>
