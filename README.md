@@ -14,6 +14,8 @@
 
 </div>
 
+> **Status.** SENTINEL reads and presents Wazuh alerts. It does not detect or block by itself. JAGAD is rule-based, not an AI model. Notifications are planned and not implemented yet.
+
 ---
 
 ## 🗺️ Topology & Flow
@@ -65,7 +67,7 @@
 | 🌍 **GeoIP Enrichment** | IP geolocation via `ip-api.com`, deduplicated and **batched 100 IPs per call**, with a 12 h disk-backed cache - typically 1 HTTP request per refresh, 0 when warm |
 | ⚡ **Severity HUD** | Real-time counters for Threats / Critical / High / Medium with glowing neon indicators |
 | 🔍 **Smart Search** | Full-text search with auto-complete across IP, country, service, MITRE technique |
-| 🤖 **JAGAD AI Analyst** | In-dashboard threat analyst chatbot - risk scoring, MITRE mapping, geo analysis, and detailed mitigation guidance generated from live alert data |
+| 🤖 **JAGAD Analyst** | In-dashboard rule-based analyst panel - risk scoring, MITRE mapping, geo analysis, and detailed mitigation guidance generated from live alert data |
 | 🎭 **Demo Mode** | 12 built-in global attack scenarios, no Wazuh needed to try it |
 | 🔐 **JWT Auth** | Secure login with bcrypt password hashing and token expiry |
 | 🎨 **Cyberpunk UI** | Minimal single-row HUD header, Orbitron font, scanline overlay, glassmorphism panels |
