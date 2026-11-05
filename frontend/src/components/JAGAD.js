@@ -24,9 +24,9 @@ function JAGADAvatar({ size = 26 }) {
 
 // ─── Colors ───────────────────────────────────────────────────────────────────
 const SVC_COLOR = {
-  SSH:'#00ccff', HTTP:'#ff8800', HTTPS:'#ff8800', MySQL:'#ff0044',
-  RDP:'#ff0044', FTP:'#ffdd00', SMTP:'#a855f7', AUTH:'#00ffcc',
-  FIM:'#00ffcc', DNS:'#60a5fa', OTHER:'#4a6a80',
+  SSH:'#4988c4', HTTP:'#ff8800', HTTPS:'#ff8800', MySQL:'#ff0044',
+  RDP:'#ff0044', FTP:'#ffdd00', SMTP:'#a855f7', AUTH:'#bde8f5',
+  FIM:'#bde8f5', DNS:'#60a5fa', OTHER:'#6e737d',
 };
 
 // ─── Donut Chart ──────────────────────────────────────────────────────────────
@@ -51,12 +51,12 @@ function DonutChart({ data, size = 110, centerLabel }) {
   return (
     <svg width={size} height={size}>
       {slices.map((s, i) => (
-        <path key={i} d={s.path} fill={s.color} stroke="rgba(0,0,0,0.3)" strokeWidth={1} />
+        <path key={i} d={s.path} fill={s.color} stroke="rgba(0, 0, 0,0.3)" strokeWidth={1} />
       ))}
       {centerLabel && <>
         <text x={cx} y={cy - 4} textAnchor="middle" fill="#e0f4ff"
           fontSize={Math.round(size * 0.14)} fontWeight="bold" fontFamily="Orbitron,monospace">{total}</text>
-        <text x={cx} y={cy + 11} textAnchor="middle" fill="rgba(0,200,240,0.45)"
+        <text x={cx} y={cy + 11} textAnchor="middle" fill="rgba(255, 255, 255, 0.248)"
           fontSize={Math.round(size * 0.058)} fontFamily="Courier New,monospace" letterSpacing={1}>{centerLabel}</text>
       </>}
     </svg>
@@ -70,13 +70,13 @@ function RiskGauge({ score }) {
   const R = 32, C = 2 * Math.PI * R, dash = (score / 100) * C;
   return (
     <svg width={80} height={80} viewBox="0 0 80 80">
-      <circle cx={40} cy={40} r={R} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={8} />
+      <circle cx={40} cy={40} r={R} fill="none" stroke="rgba(255, 255, 255,0.04)" strokeWidth={8} />
       <circle cx={40} cy={40} r={R} fill="none" stroke={color} strokeWidth={8}
         strokeLinecap="round" strokeDasharray={`${dash} ${C}`} strokeDashoffset={C / 4}
         style={{ filter: `drop-shadow(0 0 4px ${color})` }} />
       <text x={40} y={37} textAnchor="middle" fill={color}
         fontSize={16} fontWeight="bold" fontFamily="Orbitron,monospace">{score}</text>
-      <text x={40} y={50} textAnchor="middle" fill="rgba(0,200,240,0.45)"
+      <text x={40} y={50} textAnchor="middle" fill="rgba(255, 255, 255, 0.248)"
         fontSize={6} fontFamily="Courier New,monospace" letterSpacing={1}>{label}</text>
     </svg>
   );
@@ -114,7 +114,7 @@ function buildAnalysis(alerts) {
   const serviceData = Object.entries(svcMap).sort((a,b)=>b[1]-a[1])
     .map(([l,v]) => ({ label:l, value:v, color: SVC_COLOR[l]||SVC_COLOR.OTHER }));
   const countryData = Object.entries(ctryMap).sort((a,b)=>b[1]-a[1]).slice(0,6)
-    .map(([l,v],i) => ({ label:l, value:v, color: i===0?'#ff0044':i===1?'#ff8800':'#00ccff' }));
+    .map(([l,v],i) => ({ label:l, value:v, color: i===0?'#ff0044':i===1?'#ff8800':'#4988c4' }));
   const mitreData = Object.entries(mitreMap).sort((a,b)=>b[1]-a[1]).slice(0,6)
     .map(([l,v]) => ({ label:l, value:v, color:'#a855f7' }));
   const sevData = [
@@ -557,7 +557,7 @@ function ResponseItem({ item, onSend }) {
               <div className="jagad-tl-body">
                 <div className="jagad-tl-title">
                   <span style={{color:col,fontWeight:'bold'}}>[{sevLabel}]</span>
-                  {' '}<span style={{color:'rgba(0,200,240,0.8)'}}>{a.service}</span>
+                  {' '}<span style={{color:'rgba(73, 136, 196, 0.8)'}}>{a.service}</span>
                   {' '}· {a.source_ip}
                 </div>
                 <div className="jagad-tl-desc">{a.rule_description||'Unknown event'}</div>
@@ -605,7 +605,7 @@ const CHIPS = [
 ];
 
 // ─── Main JAGAD Component ─────────────────────────────────────────────────────
-export default function JAGAD({ alerts, onClose, closing }) {
+export default function JAGAD({ alerts, onClose, closing, contextLabel }) {
   // intro: JAGADIntro visible, panel hidden | done: panel slides in
   const [phase, setPhase] = useState('intro');
   const [messages, setMessages] = useState([]);
@@ -697,8 +697,14 @@ export default function JAGAD({ alerts, onClose, closing }) {
       <div className="jagad-status-bar">
         <div className="jagad-status-dot" />
         <span>ONLINE</span>
-        <span style={{ color:'rgba(0,204,255,0.15)' }}>|</span>
+        <span style={{ color:'rgba(255, 255, 255, 0.083)' }}>|</span>
         <span>{alerts?.length || 0} EVENTS ANALYZED</span>
+        {contextLabel && (
+          <>
+            <span style={{ color:'rgba(255, 255, 255, 0.083)' }}>|</span>
+            <span className="jagad-ctx" title={`Konteks analisis: ${contextLabel}`}>{contextLabel.toUpperCase()}</span>
+          </>
+        )}
       </div>
 
       {/* Chat area */}

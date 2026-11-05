@@ -1,0 +1,81 @@
+import React, { useMemo } from 'react';
+import AlertsTable from '../components/AlertsTable';
+import KpiStrip from '../components/KpiStrip';
+import Icon from '../components/Icon';
+import { useSentinel } from '../context';
+import { navigate, buildUrl } from '../utils/router';
+import { summarize, matchesText } from '../utils/aggregate';
+import { sevTier, SEV_LABEL } from '../utils/severity';
+import './pages.css';
+
+// Filter terstruktur yang bisa datang dari halaman lain (klik negara, IP,
+// teknik MITRE, KPI severity). Semuanya hidup di URL agar bisa dibagikan.
+const FILTERS = [
+  { key: 'level', label: 'Severity', fmt: (v) => SEV_LABEL[v] || v, test: (a, v) => sevTier(a.rule_level) === v },
+  { key: 'ip', label: 'IP', test: (a, v) => a.source_ip === v },
+  { key: 'country', label: 'Negara', test: (a, v) => a.source_country === v },
+  { key: 'service', label: 'Service', test: (a, v) => a.service === v },
+  { key: 'mitre', label: 'Teknik', test: (a, v) => (a.mitre_technique || []).includes(v) || (a.mitre_id || []).includes(v) },
+  { key: 'tactic', label: 'Taktik', test: (a, v) => (a.mitre_tactic || []).includes(v) },
+];
+
+export default function AlertsPage() {
+  const { alerts, alertsMeta, isLoading, query, openJagad } = useSentinel();
+
+  const active = FILTERS.filter((f) => query[f.key]);
+  const q = query.q || '';
+
+  const filtered = useMemo(() => {
+    let list = alerts;
+    for (const f of FILTERS) {
+      const v = query[f.key];
+      if (v) list = list.filter((a) => f.test(a, v));
+    }
+    if (q.trim()) list = list.filter((a) => matchesText(a, q.trim()));
+    return list;
+  }, [alerts, query, q]);
+
+  const summary = useMemo(() => summarize(filtered), [filtered]);
+
+  const setQuery = (patch, replace = true) => navigate(buildUrl('/alerts', { ...query, ...patch }), { replace });
+
+  return (
+    <>
+      <KpiStrip
+        summary={summary}
+        totalAll={alerts.length}
+        loading={isLoading && !alerts.length}
+        capped={alertsMeta?.read?.stoppedBecause === 'max-alerts'}
+      />
+
+      {active.length > 0 && (
+        <div className="filter-bar">
+          <span className="filter-bar-label"><Icon name="filter" size={13} /> Filter</span>
+          {active.map((f) => (
+            <span className="filter-pill" key={f.key}>
+              {f.label}: <b>{f.fmt ? f.fmt(query[f.key]) : query[f.key]}</b>
+              <button type="button" onClick={() => setQuery({ [f.key]: undefined })} aria-label={`Hapus filter ${f.label}`}>
+                <Icon name="close" size={12} />
+              </button>
+            </span>
+          ))}
+          <button type="button" className="sn-card-link" onClick={() => navigate(buildUrl('/alerts', { q }))}>
+            Hapus semua filter
+          </button>
+        </div>
+      )}
+
+      <AlertsTable
+        alerts={filtered}
+        allAlerts={alerts}
+        searchTerm={q}
+        onSearch={(v) => setQuery({ q: v })}
+        loading={isLoading}
+        selectedId={query.id}
+        onSelectId={(id) => setQuery({ id: id ?? undefined })}
+        onInvestigateIp={(ip) => navigate(buildUrl('/attackers', { ip }))}
+        onAnalyzeIp={(ip) => openJagad(alerts.filter((a) => a.source_ip === ip), `IP ${ip}`)}
+      />
+    </>
+  );
+}

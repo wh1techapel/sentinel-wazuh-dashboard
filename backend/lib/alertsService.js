@@ -46,13 +46,23 @@ function makeRelevanceFilter() {
 
 function makeIsPrivateIP(serverIp) {
   const localSubnet = serverIp.split('.').slice(0, 3).join('.') + '.';
-  return (ip) => {
+  const isPrivate = (ip) => {
     if (!ip || ip === 'unknown') return true;
-    if (ip.startsWith('10.') || ip.startsWith('192.168.') || ip === '127.0.0.1') return true;
-    if (/^172\.(1[6-9]|2\d|3[01])\./.test(ip)) return true;
-    if (ip.startsWith(localSubnet)) return true;
+    const v = String(ip).toLowerCase();
+    // IPv6: loopback, unspecified, link-local fe80::/10, unique-local fc00::/7,
+    // dan IPv4-mapped (::ffff:a.b.c.d) yang dicek ulang sebagai IPv4.
+    if (v === '::1' || v === '::') return true;
+    if (/^fe[89ab][0-9a-f]?:/.test(v)) return true;
+    if (/^f[cd][0-9a-f]{0,2}:/.test(v)) return true;
+    if (v.startsWith('::ffff:') && v.includes('.')) return isPrivate(v.slice(7));
+    if (v.startsWith('10.') || v.startsWith('192.168.') || v.startsWith('127.')) return true;
+    if (/^172\.(1[6-9]|2\d|3[01])\./.test(v)) return true;
+    // 100.64.0.0/10 (CGNAT) dipakai Tailscale: perangkat tim sendiri, bukan internet.
+    if (/^100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\./.test(v)) return true;
+    if (v.startsWith(localSubnet)) return true;
     return false;
   };
+  return isPrivate;
 }
 
 // client.keys lists every enrolled agent as `id name ip key` (lines starting
@@ -89,8 +99,8 @@ function createAlertsService({
   const isRelevant = makeRelevanceFilter();
   const isPrivateIP = makeIsPrivateIP(serverIp);
 
-  let cached = null;      // { key, payload, builtAt }
-  let inFlight = null;    // dedupes concurrent rebuilds
+  let cached = null;           // { key, payload, builtAt }
+  const inFlight = new Map();  // shape -> pending build; dedupes concurrent rebuilds per shape
 
   async function fileSignature() {
     try {
@@ -119,11 +129,11 @@ function createAlertsService({
     });
 
     const normalized = rawAlerts.map((s, idx) => {
-      const srcip = s.data?.srcip
+      const eventSrc = s.data?.srcip
         || s.data?.src_ip
         || s.data?.win?.eventdata?.ipAddress
-        || s.agent?.ip
         || null;
+      const srcip = eventSrc || s.agent?.ip || null;
       // "Eksternal" (digambar sebagai penyerang di peta) bila IP publik ATAU
       // punya override manual di known-locations.json. Override membuat IP
       // privat lab (mis. sumber hydra) tampil di lokasi yang dipilih operator,
@@ -137,9 +147,14 @@ function createAlertsService({
         rule_description: s.rule?.description,
         rule_level: s.rule?.level,
         source_ip: srcip || serverIp,
+        // false = event lokal host (sudo, PAM, FIM, ...) tanpa IP sumber di log;
+        // source_ip di atas hanya fallback ke IP agent/server, bukan penyerang.
+        has_source_ip: !!eventSrc,
         has_external_ip: external,
         destination_ip: serverIp,
         mitre_technique: s.rule?.mitre?.technique || [],
+        mitre_id: s.rule?.mitre?.id || [],
+        mitre_tactic: s.rule?.mitre?.tactic || [],
         full_log: s.full_log,
         agent_id: s.agent?.id || '000',
         agent_name: s.agent?.name || 'wazuh-manager',
@@ -216,16 +231,18 @@ function createAlertsService({
     }
 
     // Collapse concurrent misses into one read instead of stampeding the file.
-    if (inFlight) return inFlight;
+    // Keyed by shape: a 7-day report must never be answered with the 24h map's build.
+    if (inFlight.has(shape)) return inFlight.get(shape);
 
-    inFlight = build({ hours, limit, agentId })
+    const pending = build({ hours, limit, agentId })
       .then((payload) => {
         cached = { key, shape, payload, builtAt: Date.now() };
         return payload;
       })
-      .finally(() => { inFlight = null; });
+      .finally(() => { inFlight.delete(shape); });
+    inFlight.set(shape, pending);
 
-    return inFlight;
+    return pending;
   }
 
   const listAgents = () => readAgents(clientKeysPath, serverName);

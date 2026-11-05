@@ -9,6 +9,13 @@ const prefersReducedMotion = () =>
   window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* Popup Leaflet dirakit dari string HTML. Deskripsi rule Wazuh bisa memuat
+   input penyerang (mis. $(srcuser) saat brute force), jadi semua nilai data
+   di-escape agar tidak bisa menyisipkan markup/script ke dashboard. */
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => (
+  { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+));
+
 /* ── Impact ring saat peluru mencapai tujuan ─────────────────────────────── */
 function spawnImpact(latlng, color, gen) {
   const L = window.L;
@@ -77,7 +84,7 @@ function ensureTicker() {
   window.__snTickerId = requestAnimationFrame(frame);
 }
 
-function Map2D({ alerts, status, sourceKey }) {
+function Map2D({ alerts, sourceKey, onInvestigate }) {
   const mapRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState(null);
@@ -139,6 +146,19 @@ function Map2D({ alerts, status, sourceKey }) {
       }
     };
   }, []);
+
+  // Lebar peta berubah saat sidebar diciutkan / panel JAGAD dibuka: minta
+  // Leaflet menghitung ulang ukuran (sekali per frame) agar tile tidak bolong.
+  useEffect(() => {
+    if (!mapReady || !mapRef.current || typeof ResizeObserver === 'undefined') return;
+    let raf = 0;
+    const ro = new ResizeObserver(() => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => window.socMap?.invalidateSize({ pan: false }));
+    });
+    ro.observe(mapRef.current);
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [mapReady]);
 
   // Render alerts: full saat konteks (sumber) berubah, inkremental saat hanya
   // ada alert baru pada sumber yang sama.
@@ -226,10 +246,15 @@ function Map2D({ alerts, status, sourceKey }) {
     const container = map.getContainer();
     container.addEventListener('focus', () => container.blur(), { capture: true, passive: true });
 
-    L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-      opacity: 0.55,
-      maxZoom: 15
+    // Basemap Esri World Dark Gray: gelap bawaan dan bisa dipakai tanpa API key
+    // (CARTO kini menolak request tanpa key). Atribusi Esri wajib ditampilkan.
+    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+      opacity: 0.9,
+      maxZoom: 15,
+      maxNativeZoom: 16,
+      attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
     }).addTo(map);
+    L.control.attribution({ prefix: false, position: 'bottomright' }).addTo(map);
 
     L.control.zoom({ position: 'topleft' }).addTo(map);
 
@@ -293,7 +318,7 @@ function Map2D({ alerts, status, sourceKey }) {
 
     const icon = L.divIcon({
       className: 'pulse-traveler',
-      html: `<div class="tp-wrap"><div class="tp-core" style="background:${color};box-shadow:0 0 6px ${color},0 0 12px ${color}55"></div></div>`,
+      html: `<div class="tp-wrap"><div class="tp-core" style="background:${color};box-shadow:none"></div></div>`,
       iconSize: [10, 10],
       iconAnchor: [5, 5],
     });
@@ -344,10 +369,10 @@ function Map2D({ alerts, status, sourceKey }) {
       html: `<div class="atk-marker${pop ? ' atk-pop' : ''}">
         <div class="atk-ring" style="border-color:${color}"></div>
         <div class="atk-core" style="background:${color}">
-          <span class="atk-port">${alert.port || '?'}</span>
+          <span class="atk-port">${esc(alert.port || '?')}</span>
         </div>
         ${countBadge}
-        <div class="atk-label" style="color:${color}">${(alert.source_city || 'UNKNOWN').toUpperCase()}</div>
+        <div class="atk-label" style="color:${color}">${esc((alert.source_city || 'UNKNOWN').toUpperCase())}</div>
       </div>`,
       iconSize: [54, 54],
       iconAnchor: [27, 27],
@@ -361,13 +386,13 @@ function Map2D({ alerts, status, sourceKey }) {
         <span class="cp-title">ATTACKER ORIGIN</span>
       </div>
       <div class="cp-body">
-        <div class="cp-row"><span class="cp-key">IP</span><span class="cp-val">${alert.source_ip}</span></div>
-        <div class="cp-row"><span class="cp-key">LOCATION</span><span class="cp-val">${alert.source_city}, ${alert.source_country}</span></div>
-        <div class="cp-row"><span class="cp-key">AGENT</span><span class="cp-val">${alert.agent_name || '-'}${alert.agent_id ? ' (#' + alert.agent_id + ')' : ''}</span></div>
+        <div class="cp-row"><span class="cp-key">IP</span><span class="cp-val">${esc(alert.source_ip)}</span></div>
+        <div class="cp-row"><span class="cp-key">LOCATION</span><span class="cp-val">${esc(alert.source_city)}, ${esc(alert.source_country)}</span></div>
+        <div class="cp-row"><span class="cp-key">AGENT</span><span class="cp-val">${esc(alert.agent_name || '-')}${alert.agent_id ? ' (#' + esc(alert.agent_id) + ')' : ''}</span></div>
         <div class="cp-divider"></div>
-        <div class="cp-row"><span class="cp-key">TARGET</span><span class="cp-tag">${alert.service}:${alert.port || '?'}</span></div>
-        <div class="cp-row"><span class="cp-key">METHOD</span><span class="cp-val">${alert.rule_description}</span></div>
-        <div class="cp-row"><span class="cp-key">MITRE</span><span class="cp-mitre">${(alert.mitre_technique || []).join(', ') || 'N/A'}</span></div>
+        <div class="cp-row"><span class="cp-key">TARGET</span><span class="cp-tag">${esc(alert.service)}:${esc(alert.port || '?')}</span></div>
+        <div class="cp-row"><span class="cp-key">METHOD</span><span class="cp-val">${esc(alert.rule_description)}</span></div>
+        <div class="cp-row"><span class="cp-key">MITRE</span><span class="cp-mitre">${esc((alert.mitre_technique || []).join(', ') || 'N/A')}</span></div>
       </div>
     </div>`;
 
@@ -385,8 +410,8 @@ function Map2D({ alerts, status, sourceKey }) {
         <div class="srv-ring"></div>
         <div class="srv-ring d1"></div>
         <div class="srv-core"><span class="srv-text">SERVER</span></div>
-        <div class="srv-city">${(alert.destination_city || 'TARGET').toUpperCase()}</div>
-        <div class="srv-ip">${alert.destination_ip}</div>
+        <div class="srv-city">${esc((alert.destination_city || 'TARGET').toUpperCase())}</div>
+        <div class="srv-ip">${esc(alert.destination_ip)}</div>
       </div>`,
       iconSize: [80, 80],
       iconAnchor: [40, 40]
@@ -397,13 +422,13 @@ function Map2D({ alerts, status, sourceKey }) {
 
     dstMarker.bindPopup(`
       <div class="cp">
-        <div class="cp-header" style="border-bottom-color:#00ffcc">
-          <span class="sev-badge" style="background:#00ffcc;color:#000">PROTECTED</span>
+        <div class="cp-header" style="border-bottom-color:#bde8f5">
+          <span class="sev-badge" style="background:#bde8f5;color:#000">PROTECTED</span>
           <span class="cp-title">DEFENSE TARGET</span>
         </div>
         <div class="cp-body">
-          <div class="cp-row"><span class="cp-key">SERVER IP</span><span class="cp-val">${alert.destination_ip}</span></div>
-          <div class="cp-row"><span class="cp-key">LOCATION</span><span class="cp-val">${alert.destination_city}, ${alert.destination_country}</span></div>
+          <div class="cp-row"><span class="cp-key">SERVER IP</span><span class="cp-val">${esc(alert.destination_ip)}</span></div>
+          <div class="cp-row"><span class="cp-key">LOCATION</span><span class="cp-val">${esc(alert.destination_city)}, ${esc(alert.destination_country)}</span></div>
         </div>
       </div>
     `, { className: 'cp-wrap', maxWidth: 340 });
@@ -415,7 +440,8 @@ function Map2D({ alerts, status, sourceKey }) {
       rule_description: 'Defended target',
       service: 'SERVER',
       port: 'ALL',
-      mitre_technique: []
+      mitre_technique: [],
+      _server: true
     }));
   };
 
@@ -533,10 +559,10 @@ function Map2D({ alerts, status, sourceKey }) {
       line.bindPopup(`
         <div class="cp mini">
           <div class="cp-row">
-            <span class="cp-val">${alert.source_city} → ${alert.destination_city}</span>
+            <span class="cp-val">${esc(alert.source_city)} → ${esc(alert.destination_city)}</span>
           </div>
           <div class="cp-row">
-            <span class="cp-tag" style="color:${color}">${alert.service}${alert.port ? ':' + alert.port : ''}</span>
+            <span class="cp-tag" style="color:${color}">${esc(alert.service)}${alert.port ? ':' + esc(alert.port) : ''}</span>
             <span class="sev-badge" style="background:${color}">${getSeverityLabel(alert.rule_level)}</span>
           </div>
         </div>
@@ -598,11 +624,6 @@ function Map2D({ alerts, status, sourceKey }) {
   };
 
   const safeAlerts = alerts || [];
-  const geoAlerts = safeAlerts.filter(a => a.source_lat);
-  const criticalCount = safeAlerts.filter(a => a.rule_level >= 9).length;
-  const highCount = safeAlerts.filter(a => a.rule_level >= 7 && a.rule_level < 9).length;
-  const mediumCount = safeAlerts.filter(a => a.rule_level >= 5 && a.rule_level < 7).length;
-  const uniqueSources = new Set(geoAlerts.map(a => a.source_ip)).size;
 
   return (
     <div className="map-wrap">
@@ -616,25 +637,6 @@ function Map2D({ alerts, status, sourceKey }) {
           <div className="hud-title">THREAT MONITOR</div>
         </div>
         <div className="hud-sub">Real-time attack map</div>
-      </div>
-
-      <div className="hud-tr">
-        <div className="hud-box">
-          <span className="hud-num">{geoAlerts.length}</span>
-          <span className="hud-lbl">{uniqueSources > 0 ? `${uniqueSources} sources` : 'threats'}</span>
-        </div>
-        <div className="hud-box crit">
-          <span className="hud-num">{criticalCount}</span>
-          <span className="hud-lbl">critical</span>
-        </div>
-        <div className="hud-box high">
-          <span className="hud-num">{highCount}</span>
-          <span className="hud-lbl">high</span>
-        </div>
-        <div className="hud-box med">
-          <span className="hud-num">{mediumCount}</span>
-          <span className="hud-lbl">medium</span>
-        </div>
       </div>
 
       <div className="hud-bl">
@@ -707,21 +709,13 @@ function Map2D({ alerts, status, sourceKey }) {
               <span className="dp-val">{v}</span>
             </div>
           ))}
+          {onInvestigate && !selectedAlert._server && selectedAlert.has_source_ip !== false && (
+            <button type="button" className="dp-action" onClick={() => onInvestigate(selectedAlert.source_ip)}>
+              Selidiki IP ini →
+            </button>
+          )}
         </div>
       )}
-
-      <div className="map-status-bar">
-        <div className="status-item">
-          <div className={`status-dot-sm ${status === 'offline' ? 'off' : ''}`} />
-          <span className={`status-online ${status === 'offline' ? 'off' : ''}`}>
-            {status === 'online' ? 'SYSTEM ONLINE' : status === 'offline' ? 'BACKEND OFFLINE' : 'CHECKING…'}
-          </span>
-        </div>
-        <div className="status-spacer" />
-        <div className="status-item dim">WAZUH IDS</div>
-        <div className="status-item dim">MITRE ATT&CK</div>
-        <div className="status-item dim">SENTINEL v2.0</div>
-      </div>
 
       <div ref={mapRef} className="map-canvas" />
       {!mapReady && (

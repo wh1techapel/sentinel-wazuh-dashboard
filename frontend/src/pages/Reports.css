@@ -1,0 +1,72 @@
+/* ============================================================================
+   LAPORAN — tampil sebagai dokumen di layar, dan dicetak bersih (A4, terang)
+   lewat window.print(): sidebar, topbar, tombol, dan panel JAGAD disembunyikan.
+   ============================================================================ */
+.report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: rgba(11, 31, 66, 0.6);
+}
+.report-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.report-kicker { font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+.report-title { margin: 6px 0 10px; font-family: var(--font-display); font-size: 20px; font-weight: 700; letter-spacing: 1px; color: var(--text-primary); }
+.report-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: 12.5px; color: var(--text-secondary); }
+.report-meta b { color: var(--text-primary); font-weight: 600; }
+.report-mark { flex-shrink: 0; }
+.report-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.report-h { margin: 0; font-family: var(--font-mono); font-size: 11.5px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase; color: var(--text-secondary); }
+.report-p { margin: 0; font-size: 14px; line-height: 1.7; color: var(--text-primary); max-width: 980px; }
+.report-grid { gap: var(--space-4); }
+.trend-axis { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); }
+.trend-legend { display: flex; gap: 16px; font-size: 12px; color: var(--text-secondary); }
+.trend-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.trend-legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.report-foot { padding-top: var(--space-3); border-top: 1px solid var(--border-subtle); font-size: 11.5px; color: var(--text-muted); line-height: 1.6; }
+
+@media (max-width: 768px) {
+  .report { padding: var(--space-3); }
+  .report-mark { display: none; }
+}
+
+@media print {
+  @page { size: A4; margin: 12mm; }
+  :root {
+    --text-primary: #111;
+    --text-secondary: #333;
+    --text-muted: #666;
+    --text-faint: #888;
+    --border: #c9d3dc;
+    --border-subtle: #ddf3fa;
+    --border-strong: #9fb0c0;
+    --bg-surface: #fff;
+    --bg-surface-2: #fff;
+    --accent: #1c4d8d;
+    --accent-2: #0f2854;
+    --accent-soft: transparent;
+    --shadow-1: none;
+    --shadow-2: none;
+    --shadow-3: none;
+  }
+  html, body { background: #fff !important; color: #111 !important; }
+  .sn-sidebar, .sn-topbar, .sn-scrim, .offline-banner, .no-print, .sn-notice, .jagad-panel { display: none !important; }
+  .sn-main { margin: 0 !important; padding: 0 !important; max-width: none !important; transition: none !important; }
+  .sn-page { gap: 0 !important; }
+  .report { border: none; padding: 0; background: #fff; gap: 14px; }
+  .sn-card, .kpi { background: #fff !important; box-shadow: none !important; }
+  .sn-table th { background: #f0fafd !important; color: #333; }
+  .sn-table td { color: #222; }
+  .kpi, .sn-card, .report-section, .bar-row, tr { break-inside: avoid; }
+  .bar-track, .trend-col { background: #ebf8fc !important; }
+  .report-mark { filter: invert(1) brightness(0.35); }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

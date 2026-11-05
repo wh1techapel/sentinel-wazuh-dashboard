@@ -1,58 +1,119 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import axios from 'axios';
 import { auth } from '../utils/auth';
+import { Wordmark } from './Logo';
+import DotMatrixBackground from './DotMatrixBackground';
 import './Login.css';
 
 const API_PORT = process.env.REACT_APP_API_PORT || '3001';
 // See App.js: REACT_APP_API_BASE overrides the derived base (empty string = same origin).
 const API_BASE = process.env.REACT_APP_API_BASE ?? `http://${window.location.hostname}:${API_PORT}`;
 
-// Perfectly aligned shield — all shared edges use IDENTICAL coordinates
-// Split: horizontal y=118, y=158  |  vertical x=100
-const PIECES = [
-  { id:'p0', d:'M100,18 L28,60 L28,118 L100,118 Z',    g:'lxg0',
-    tx:'-440px', ty:'-290px', rot:'-48deg',
-    bx:'-550px', by:'-400px', brot:'-110deg', delay:'0ms' },
-  { id:'p1', d:'M100,18 L172,60 L172,118 L100,118 Z',  g:'lxg1',
-    tx:'440px',  ty:'-290px', rot:'48deg',
-    bx:'550px',  by:'-400px', brot:'110deg',  delay:'75ms' },
-  { id:'p2', d:'M28,118 L100,118 L100,158 L28,158 Z',  g:'lxg2',
-    tx:'-400px', ty:'210px',  rot:'-28deg',
-    bx:'-520px', by:'320px',  brot:'-60deg',  delay:'145ms' },
-  { id:'p3', d:'M100,118 L172,118 L172,158 L100,158 Z',g:'lxg3',
-    tx:'400px',  ty:'210px',  rot:'28deg',
-    bx:'520px',  by:'320px',  brot:'60deg',   delay:'215ms' },
-  { id:'p4', d:'M28,158 L172,158 L100,228 Z',          g:'lxg4',
-    tx:'0px',    ty:'370px',  rot:'0deg',
-    bx:'0px',    by:'520px',  brot:'15deg',   delay:'275ms' },
-];
+/* Kurva gerak Material 3 (emphasized). Masuk = decelerate, keluar = accelerate,
+   berpindah tempat (shared element) = emphasized. */
+const EASE_EMPHASIZED = 'cubic-bezier(0.2, 0, 0, 1)';
 
-const LETTERS  = ['S','E','N','T','I','N','E','L'];
-const LDIRS    = ['top','left','right','top','left','right','top','right'];
-const TAGWORDS = ['SECURE','OPERATIONS','CENTER'];
-const TDIRS    = ['left','top','right'];
+/* Koreografi intro (ms sejak mount). Tiap tahap tumpang-tindih dengan tahap
+   sebelumnya (±30–50%) supaya mengalir, bukan berurutan kaku:
+     0     perisai tersusun (lihat IntroShield, ±1,6 dtk)
+     900   logo "ditulis" dari kiri (1800ms)
+     2200  tagline masuk
+     3000  serah-terima: perisai & tagline keluar, logo terbang ke kartu (FLIP),
+           kartu form muncul dari blur menjadi tajam sedikit setelahnya
+     3650  form siap dipakai */
+const T_TITLE = 900;
+const T_TAG = 2200;
+const T_HANDOFF = 3000;
+const FLIP_MS = 650;
+
+/* Perisai lencana: bingkai dua nada (sisi kiri terang, kanan gelap — kesan
+   faset tanpa gradasi), pelat dalam navy gelap, garis tepi es, dan emblem "S"
+   SENTINEL yang digambar seperti ditulis. Semua lapisan memakai SATU bentuk
+   (SHIELD) yang diskalakan, jadi selalu sejajar. Urutan gerak (ms):
+     0    dua belahan bingkai menyatu dari kiri & kanan (650ms, selisih 80ms)
+     380  pelat dalam membesar
+     520  garis tepi es tergambar mengelilingi pelat
+     760  emblem "S" ditulis
+     1500 satu garis pindai menyapu pelat dari atas ke bawah, perisai "mengunci" */
+const SHIELD = 'M100 12 C124 26 150 33 178 35 L178 108 C178 162 145 199 100 224 C55 199 22 162 22 108 L22 35 C50 33 76 26 100 12 Z';
+const inset = (k) => `translate(100 112) scale(${k}) translate(-100 -112)`;
+const EMBLEM = 'M54 13 H24 A9.5 9.5 0 0 0 24 32 H40 A9.5 9.5 0 0 1 40 51 H8';
+
+function IntroShield() {
+  return (
+    <svg className="lx-shield" viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <clipPath id="lxClipL"><rect x="0" y="0" width="100" height="240" /></clipPath>
+        <clipPath id="lxClipR"><rect x="100" y="0" width="100" height="240" /></clipPath>
+        <clipPath id="lxClipPlate"><path d={SHIELD} transform={inset(0.74)} /></clipPath>
+      </defs>
+      <g className="lx-shield-body">
+        <g className="lx-half lx-half--l"><path d={SHIELD} fill="#4988C4" clipPath="url(#lxClipL)" /></g>
+        <g className="lx-half lx-half--r"><path d={SHIELD} fill="#2B62A8" clipPath="url(#lxClipR)" /></g>
+        <g className="lx-plate"><path d={SHIELD} transform={inset(0.74)} fill="#0C2148" /></g>
+        <path className="lx-rim" d={SHIELD} transform={inset(0.84)} pathLength="1" />
+        <g className="lx-scan-clip" clipPath="url(#lxClipPlate)">
+          <rect className="lx-scan" x="0" y="30" width="200" height="2.5" />
+        </g>
+        <path className="lx-emblem" d={EMBLEM} pathLength="1" transform="translate(100 108) scale(1.2) translate(-31 -32)" />
+      </g>
+    </svg>
+  );
+}
+
+const reducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 export default function Login({ onLoginSuccess }) {
-  const [phase, setPhase]       = useState('init');
+  // intro → title → tag → handoff → form (lalu shake / success)
+  const [phase, setPhase] = useState(() => (reducedMotion() ? 'form' : 'intro'));
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError]       = useState('');
-  const [loading, setLoading]   = useState(false);
-  const [showPwd, setShowPwd]   = useState(false);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [showPwd, setShowPwd] = useState(false);
+  const [flipDone, setFlipDone] = useState(() => reducedMotion());
+  const introLogoRef = useRef(null);
+  const cardLogoRef = useRef(null);
 
   useEffect(() => {
-    const T = [
-      setTimeout(() => setPhase('fly'),         50),
-      setTimeout(() => setPhase('done'),        1500),
-      setTimeout(() => setPhase('title'),       2000),
-      setTimeout(() => setPhase('tag'),         2850),
-      setTimeout(() => setPhase('implode'),     3450),
-      setTimeout(() => setPhase('burst'),       3800),
-      setTimeout(() => setPhase('materialize'), 4050),
-      setTimeout(() => setPhase('form'),        4800),
+    if (reducedMotion()) return undefined;
+    const t = [
+      setTimeout(() => setPhase('title'), T_TITLE),
+      setTimeout(() => setPhase('tag'), T_TAG),
+      setTimeout(() => setPhase('handoff'), T_HANDOFF),
+      setTimeout(() => setPhase('form'), T_HANDOFF + FLIP_MS),
     ];
-    return () => T.forEach(clearTimeout);
+    return () => t.forEach(clearTimeout);
   }, []);
+
+  /* FLIP: logo intro (First) dipindah ke posisi logo di kartu (Last) dengan
+     transform saja — satu logo yang sama mengalir ke form, bukan dua logo
+     yang muncul bergantian. */
+  // Dijalankan sekali saat fase 'handoff'. Animasi TIDAK dibatalkan saat fase
+  // berganti (fase 'form' jatuh tepat di akhir animasi) — hanya saat unmount.
+  const flipRef = useRef(null);
+  useLayoutEffect(() => {
+    if (phase !== 'handoff' || flipRef.current) return;
+    const from = introLogoRef.current;
+    const to = cardLogoRef.current;
+    if (!from || !to || !from.animate) { setFlipDone(true); return; }
+    const a = from.getBoundingClientRect();
+    const b = to.getBoundingClientRect();
+    const scale = b.height / a.height;
+    const dx = b.left - a.left;
+    const dy = b.top - a.top;
+    flipRef.current = from.animate(
+      [
+        { transform: 'translate(0, 0) scale(1)' },
+        { transform: `translate(${dx}px, ${dy}px) scale(${scale})` },
+      ],
+      { duration: FLIP_MS, easing: EASE_EMPHASIZED, fill: 'forwards' }
+    );
+    flipRef.current.onfinish = () => setFlipDone(true);
+  }, [phase]);
+  useEffect(() => () => flipRef.current?.cancel(), []);
 
   const submit = async (e) => {
     e.preventDefault();
@@ -62,248 +123,94 @@ export default function Login({ onLoginSuccess }) {
       const r = await axios.post(`${API_BASE}/api/auth/login`, { username: username.trim(), password });
       auth.setToken(r.data.token, r.data.user);
       setPhase('success');
-      setTimeout(() => onLoginSuccess(), 2500);
+      setTimeout(() => onLoginSuccess(), 1400);
     } catch (err) {
       setError(err.response?.data?.error || 'Login gagal. Coba lagi.');
       setPassword('');
       setPhase('shake');
-      setTimeout(() => setPhase('form'), 700);
+      setTimeout(() => setPhase('form'), 450);
     } finally { setLoading(false); }
   };
 
-  const assembled    = ['fly','done','title','tag','implode','burst','materialize','form','shake','success'].includes(phase);
-  const titleVis     = ['title','tag','implode'].includes(phase);
-  const tagVis       = ['tag','implode'].includes(phase);
-  const sceneOut     = ['materialize','form','shake','success'].includes(phase);
-  const formVis      = ['form','shake','success'].includes(phase);
-  const isMaterialize = phase === 'materialize';
+  const inIntro = ['intro', 'title', 'tag'].includes(phase);
+  const writing = ['title', 'tag', 'handoff'].includes(phase);
+  const tagIn = phase === 'tag';
+  const cardIn = ['handoff', 'form', 'shake'].includes(phase);
 
   return (
-    <div className="lx-wrap">
-      <div className="lx-grid"/>
-      <div className="lx-vignette"/>
+    <div className={`lx-wrap lx-phase-${phase}`}>
+      {/* Latar titik-titik animasi (dari template) + vignette agar form tetap terbaca */}
+      <DotMatrixBackground />
+      <div className="lx-vignette" aria-hidden="true" />
 
-      {[...Array(28)].map((_,i) => (
-        <div key={i} className="lx-ptcl" style={{
-          left:`${(i*3.73+1.1)%100}%`,
-          animationDelay:`${(i*0.43)%7}s`,
-          animationDuration:`${7+(i*0.61)%9}s`
-        }}/>
-      ))}
+      {/* ── INTRO: perisai + tagline (logo terpisah supaya bisa terbang ke kartu) ── */}
+      <div className={`lx-scene${inIntro ? '' : ' lx-scene--out'}`} aria-hidden="true">
+        {!flipDone && (
+          <div ref={introLogoRef} className="lx-intro-logo">
+            <Wordmark height={46} className={`lx-wordmark${writing ? ' lx-wordmark--in' : ''}`} />
+          </div>
+        )}
+        <IntroShield />
+        <div className={`lx-tagline${tagIn ? ' lx-tagline--in' : ''}`}>Secure Operations Center</div>
+      </div>
 
-      {/* ── SHIELD SCENE ── */}
-      <div className={`lx-scene${sceneOut?' lx-scene--out':''}`}>
-
-        <div className="lx-title-row" aria-label="SENTINEL">
-          {LETTERS.map((ch,i) => (
-            <span key={i}
-              className={`lx-letter lx-letter--${LDIRS[i]}${titleVis?' lx-letter--in':''}`}
-              style={{transitionDelay:`${i*65}ms`}}
-            >{ch}</span>
-          ))}
+      {/* ── KARTU LOGIN ── */}
+      <div className={`lx-card${cardIn ? ' lx-card--in' : ''}${phase === 'shake' ? ' lx-card--shake' : ''}${phase === 'success' ? ' lx-card--out' : ''}`}>
+        <div className="lx-card-head">
+          <div ref={cardLogoRef} className={`lx-card-logo${flipDone ? ' lx-card-logo--on' : ''}`}>
+            <Wordmark height={30} />
+          </div>
+          <div className="lx-sub">Secure Operations Center</div>
         </div>
 
-        <svg
-          className={[
-            'lx-shield',
-            assembled  ? 'lx-shield--glow'    : '',
-            phase==='implode' ? 'lx-shield--implode' : '',
-          ].join(' ')}
-          viewBox="0 0 200 246"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="lxg0" x1="100%" y1="0%"  x2="0%"   y2="100%">
-              <stop offset="0%"   stopColor="#7fffff" stopOpacity="0.95"/>
-              <stop offset="100%" stopColor="#00aadd" stopOpacity="0.88"/>
-            </linearGradient>
-            <linearGradient id="lxg1" x1="0%"   y1="0%"  x2="100%" y2="100%">
-              <stop offset="0%"   stopColor="#00ffee" stopOpacity="0.95"/>
-              <stop offset="100%" stopColor="#00bbff" stopOpacity="0.88"/>
-            </linearGradient>
-            <linearGradient id="lxg2" x1="100%" y1="0%"  x2="0%"   y2="100%">
-              <stop offset="0%"   stopColor="#00ddff" stopOpacity="0.82"/>
-              <stop offset="100%" stopColor="#0077bb" stopOpacity="0.78"/>
-            </linearGradient>
-            <linearGradient id="lxg3" x1="0%"   y1="0%"  x2="100%" y2="100%">
-              <stop offset="0%"   stopColor="#00ccff" stopOpacity="0.82"/>
-              <stop offset="100%" stopColor="#0088cc" stopOpacity="0.78"/>
-            </linearGradient>
-            <linearGradient id="lxg4" x1="0%"   y1="0%"  x2="100%" y2="100%">
-              <stop offset="0%"   stopColor="#00aabb" stopOpacity="0.88"/>
-              <stop offset="100%" stopColor="#005577" stopOpacity="0.85"/>
-            </linearGradient>
-            <filter id="lxf" x="-30%" y="-30%" width="160%" height="160%">
-              <feGaussianBlur stdDeviation="3" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-            <filter id="lxfS" x="-200%" y="-200%" width="500%" height="500%">
-              <feGaussianBlur stdDeviation="2.5" result="b"/>
-              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
-            </filter>
-          </defs>
-
-          {PIECES.map(p => (
-            <path key={p.id} d={p.d} fill={`url(#${p.g})`} filter="url(#lxf)"
-              className={[
-                'lx-piece',
-                assembled          ? 'lx-piece--in'    : '',
-                phase === 'burst'  ? 'lx-piece--burst'  : '',
-              ].join(' ')}
-              style={{
-                '--tx': p.tx, '--ty': p.ty, '--rot': p.rot,
-                '--bx': p.bx, '--by': p.by, '--brot': p.brot,
-                '--delay': p.delay,
-                transformOrigin: '100px 123px',
-              }}
+        <form className="lx-form" onSubmit={submit} autoComplete="off">
+          <label className="lx-field" style={{ '--i': 0 }}>
+            <span className="lx-label">Username</span>
+            <input
+              type="text" value={username} onChange={(e) => setUsername(e.target.value)}
+              placeholder="admin" maxLength="50" autoComplete="username"
+              disabled={loading} required
             />
-          ))}
+          </label>
 
-          {/* Outer border */}
-          <path d="M100,18 L172,60 L172,158 L100,228 L28,158 L28,60 Z"
-                fill="none" stroke="rgba(0,220,255,0.55)" strokeWidth="1.2"
-                filter="url(#lxfS)"
-                style={{opacity:assembled?1:0, transition:'opacity 0.6s ease 0.7s'}}/>
+          <label className="lx-field" style={{ '--i': 1 }}>
+            <span className="lx-label">Password</span>
+            <span className="lx-pwd">
+              <input
+                type={showPwd ? 'text' : 'password'} value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••" maxLength="200" autoComplete="current-password"
+                disabled={loading} required
+              />
+              <button type="button" className="lx-pwd-btn" onClick={() => setShowPwd((v) => !v)}
+                aria-label={showPwd ? 'Sembunyikan password' : 'Tampilkan password'}>
+                {showPwd ? 'Sembunyikan' : 'Tampilkan'}
+              </button>
+            </span>
+          </label>
 
-          {/* Seam lines */}
-          <g filter="url(#lxfS)"
-             style={{opacity:assembled?1:0, transition:'opacity 0.6s ease 0.85s'}}>
-            <line x1="100" y1="18"  x2="100" y2="228" stroke="rgba(0,255,220,0.32)" strokeWidth="0.8"/>
-            <line x1="28"  y1="118" x2="172" y2="118" stroke="rgba(0,255,220,0.32)" strokeWidth="0.8"/>
-            <line x1="28"  y1="158" x2="172" y2="158" stroke="rgba(0,255,220,0.25)" strokeWidth="0.8"/>
-          </g>
+          {error && <div className="lx-error" role="alert">{error}</div>}
 
-          {/* Center gem */}
-          <g style={{opacity:assembled?1:0, transition:'opacity 0.8s ease 1s'}}>
-            <polygon points="100,108 108,113 108,123 100,128 92,123 92,113"
-                     fill="none" stroke="rgba(0,255,204,0.65)" strokeWidth="1"
-                     filter="url(#lxfS)" className="lx-gem"/>
-            <circle cx="100" cy="118" r="2.5" fill="rgba(0,255,220,0.9)" filter="url(#lxfS)"/>
-          </g>
+          <button type="submit" className="lx-submit" disabled={loading} style={{ '--i': 2 }}>
+            {loading ? 'Memverifikasi…' : 'Masuk'}
+          </button>
 
-          {/* Orbit ring */}
-          <circle cx="100" cy="123" r="96" fill="none"
-                  stroke="rgba(0,204,255,0.11)" strokeWidth="1"
-                  style={{opacity:assembled?1:0, transition:'opacity 1s ease 0.9s'}}
-                  className="lx-orbit"/>
-        </svg>
-
-        <div className="lx-tag-row">
-          {TAGWORDS.map((w,i) => (
-            <span key={i}
-              className={`lx-tagword lx-tagword--${TDIRS[i]}${tagVis?' lx-tagword--in':''}`}
-              style={{transitionDelay:`${i*110}ms`}}
-            >{w}</span>
-          ))}
-        </div>
-      </div>
-
-      {/* ── BURST FX ── */}
-      {phase === 'burst' && <>
-        <div className="lx-shockwave lx-sw1"/>
-        <div className="lx-shockwave lx-sw2"/>
-        <div className="lx-flash"/>
-      </>}
-
-      {/* ── LOGIN FORM ── */}
-      <div className={[
-        'lx-form-wrap',
-        isMaterialize       ? 'lx-form-wrap--mat'   : '',
-        formVis             ? 'lx-form-wrap--in'     : '',
-        phase === 'shake'   ? 'lx-form-wrap--shake'  : '',
-      ].join(' ')}>
-
-        {/* Scan line during materialization */}
-        {isMaterialize && <div className="lx-scan-mat"/>}
-
-        {/* Corner targeting brackets */}
-        <div className="lx-corner lx-corner--tl"/>
-        <div className="lx-corner lx-corner--tr"/>
-        <div className="lx-corner lx-corner--bl"/>
-        <div className="lx-corner lx-corner--br"/>
-
-        <div className="lx-card">
-          <div className="lx-card-beam"/>
-          <div className="lx-card-scanlines"/>
-
-          <div className="lx-card-head">
-            <div className="lx-brand">
-              <span className="lx-brand-sl">//</span>
-              <span className="lx-brand-name">SENTINEL</span>
-            </div>
-            <div className="lx-brand-sub">SECURE OPERATIONS CENTER</div>
-            <div className="lx-brand-warn">⚠ UNAUTHORIZED ACCESS PROHIBITED</div>
+          <div className="lx-foot" style={{ '--i': 3 }}>
+            <span className="lx-online"><span className="lx-dot" />Sistem online</span>
+            <span>Akses tanpa izin dilarang</span>
           </div>
-
-          <form className="lx-form" onSubmit={submit} autoComplete="off">
-            <div className="lx-field">
-              <label><span className="lx-label-bracket">▸</span> USERNAME</label>
-              <div className="lx-inp-wrap">
-                <input type="text" value={username} onChange={e=>setUsername(e.target.value)}
-                  placeholder="Enter username" maxLength="50" autoComplete="username"
-                  disabled={loading} required/>
-                <span className="lx-inp-corner lx-inp-corner--tl"/>
-                <span className="lx-inp-corner lx-inp-corner--br"/>
-              </div>
-            </div>
-
-            <div className="lx-field">
-              <label><span className="lx-label-bracket">▸</span> PASSWORD</label>
-              <div className="lx-inp-wrap">
-                <input type={showPwd?'text':'password'} value={password}
-                  onChange={e=>setPassword(e.target.value)}
-                  placeholder="Enter password" maxLength="200" autoComplete="current-password"
-                  disabled={loading} required/>
-                <span className="lx-inp-corner lx-inp-corner--tl"/>
-                <span className="lx-inp-corner lx-inp-corner--br"/>
-                <button type="button" className="lx-pwd-btn"
-                  onClick={()=>setShowPwd(v=>!v)} tabIndex="-1">
-                  {showPwd?'HIDE':'SHOW'}
-                </button>
-              </div>
-            </div>
-
-            {error && (
-              <div className="lx-error">
-                <span className="lx-err-icon">!</span>
-                {error}
-              </div>
-            )}
-
-            <button type="submit" className="lx-submit" disabled={loading}>
-              <span className="lx-submit-bg"/>
-              {loading
-                ? <><span>AUTHENTICATING</span><span className="lx-dots"/></>
-                : <span>INITIATE ACCESS</span>
-              }
-            </button>
-
-            <div className="lx-foot">
-              <span className="lx-online"><span className="lx-dot"/>SYSTEM ONLINE</span>
-              <span className="lx-ver">v1.0.0</span>
-            </div>
-          </form>
-        </div>
+        </form>
       </div>
 
-      {/* ── SUCCESS ── */}
+      {/* ── SUKSES ── */}
       {phase === 'success' && (
-        <div className="lx-success">
-          <div className="lx-suc-ring-wrap">
-            <div className="lx-sr lx-sr1"/><div className="lx-sr lx-sr2"/>
-            <div className="lx-sr lx-sr3"/><div className="lx-sr lx-sr4"/>
-            <div className="lx-suc-icon">
-              <svg viewBox="0 0 100 100">
-                <circle cx="50" cy="50" r="44" fill="none" stroke="#00ffcc"
-                        strokeWidth="2" className="lx-suc-circle"/>
-                <path d="M28 50 L44 66 L72 34" fill="none" stroke="#00ffcc"
-                      strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round"
-                      className="lx-suc-tick"/>
-              </svg>
-            </div>
-          </div>
-          <div className="lx-suc-label">ACCESS GRANTED</div>
-          <div className="lx-suc-sub">INITIALIZING DASHBOARD<span className="lx-dots"/></div>
+        <div className="lx-success" role="status">
+          <svg viewBox="0 0 100 100" className="lx-suc-icon" aria-hidden="true">
+            <circle cx="50" cy="50" r="44" className="lx-suc-circle" />
+            <path d="M30 51 L45 65 L71 37" className="lx-suc-tick" />
+          </svg>
+          <div className="lx-suc-label">Akses diberikan</div>
+          <div className="lx-suc-sub">Membuka dashboard…</div>
         </div>
       )}
     </div>

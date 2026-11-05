@@ -5,27 +5,41 @@
    sehingga komponen konsisten dan mudah dirawat.
    ============================================================================ */
 :root {
-  /* — Surface & background (deep navy, hindari pure black agar tak "smear") — */
-  --bg-app:        #070b14;
-  --bg-surface:    rgba(6, 14, 28, 0.88);
-  --bg-surface-2:  rgba(0, 8, 22, 0.55);
-  --bg-elevated:   #060e1c;
+  /* — Palet SENTINEL (solid, tanpa gradasi):
+       #0F2854 navy · #1C4D8D biru tua · #4988C4 biru · #BDE8F5 biru es — */
+  --navy-900: #0B1F42;
+  --navy-800: #0F2854;
+  --navy-700: #142F60;
+  --navy-600: #183870;
+  --blue-700: #1C4D8D;
+  --blue-500: #4988C4;
+  --ice-200:  #BDE8F5;
 
-  /* — Border (satu skala opasitas, bukan belasan nilai acak) — */
-  --border-subtle: rgba(0, 204, 255, 0.10);
-  --border:        rgba(0, 204, 255, 0.20);
-  --border-strong: rgba(0, 204, 255, 0.40);
+  /* — Surface bertingkat — */
+  --bg-app:        #0F2854;
+  --bg-sidebar:    #0B1F42;
+  --bg-surface:    #0C2148;
+  --bg-surface-2:  #0A1C3D;
+  --bg-elevated:   #183870;
+  --bg-hover:      rgba(73, 136, 196, 0.12);
 
-  /* — Teks: hierarki jelas primary > secondary > muted — */
-  --text-primary:   #e8f4fb;
-  --text-secondary: #9db8cc;
-  --text-muted:     #5a7d94;
-  --text-faint:     #3a5a70;
+  /* — Border — */
+  --border-subtle: #18396B;
+  --border:        #1D4378;
+  --border-strong: #2B62A8;
 
-  /* — Aksen brand — */
-  --accent:      #00ccff;
-  --accent-2:    #00ffcc;
-  --accent-soft: rgba(0, 204, 255, 0.12);
+  /* — Teks — */
+  --text-primary:   #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted:     #94A3B8;
+  --text-faint:     #64748B;
+
+  /* — Aksen — */
+  --accent-rgb:  73, 136, 196;
+  --accent:      #4988C4;
+  --accent-2:    #BDE8F5;
+  --accent-soft: rgba(73, 136, 196, 0.16);
+  --on-accent:   #0B1F42;
 
   /* — Severity (dipakai peta + tabel, harus identik) — */
   --sev-critical: #ff2d55;
@@ -44,9 +58,9 @@
   /* — Radius — */
   --radius-sm: 6px;
   --radius:    10px;
-  --radius-lg: 14px;
+  --radius-lg: 12px;
 
-  /* — Easing & durasi (Expo.out untuk gerakan premium) — */
+  /* — Easing & durasi — */
   --ease-out:    cubic-bezier(0.16, 1, 0.3, 1);
   --ease-inout:  cubic-bezier(0.65, 0, 0.35, 1);
   --dur-fast:    150ms;
@@ -54,14 +68,14 @@
   --dur-slow:    320ms;
 
   /* — Elevation — */
-  --shadow-1: 0 2px 12px rgba(0, 0, 0, 0.45);
-  --shadow-2: 0 8px 28px rgba(0, 0, 0, 0.55);
-  --shadow-3: 0 16px 48px rgba(0, 0, 0, 0.7);
+  --shadow-1: none;
+  --shadow-2: none;
+  --shadow-3: 0 12px 32px rgba(4, 12, 28, 0.55);
 
-  /* — Fonts — */
-  --font-ui:   'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-  --font-mono: 'Courier New', monospace;
-  --font-display: 'Orbitron', 'Courier New', monospace;
+  /* — Fonts: Inter (UI) + JetBrains Mono (data). Display = Inter tebal. — */
+  --font-ui:      'Inter', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', ui-monospace, monospace;
+  --font-display: 'Inter', 'Segoe UI', system-ui, sans-serif;
 }
 
 body {
@@ -78,7 +92,7 @@ code {
 
 /* Keyboard focus terlihat jelas untuk aksesibilitas (mouse tidak terpengaruh) */
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ice-200);
   outline-offset: 2px;
   border-radius: 3px;
 }
@@ -87,14 +101,14 @@ code {
 /* Scrollbar konsisten dengan tema gelap */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 204, 255, 0.25) transparent;
+  scrollbar-color: #2B62A8 transparent;
 }
 *::-webkit-scrollbar { width: 9px; height: 9px; }
 *::-webkit-scrollbar-thumb {
-  background: rgba(0, 204, 255, 0.22);
+  background: #1C4D8D;
   border-radius: 6px;
 }
-*::-webkit-scrollbar-thumb:hover { background: rgba(0, 204, 255, 0.4); }
+*::-webkit-scrollbar-thumb:hover { background: #2B62A8; }
 
 /* Hormati preferensi pengguna: matikan animasi non-esensial.
    Ini juga mematikan pulse peluru peta (ditangani di Map2D via JS). */

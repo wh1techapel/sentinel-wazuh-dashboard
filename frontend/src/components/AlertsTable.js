@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
+import { fmtDateTime } from '../utils/format';
 import './AlertsTable.css';
 
 // Wordlist bawaan untuk membantu pencarian
@@ -53,12 +54,18 @@ const IconSort = ({ dir }) => (
   </svg>
 );
 
-function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, loading }) {
+function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selectedId, onSelectId, onInvestigateIp, onAnalyzeIp }) {
   const [inputValue, setInputValue] = useState(searchTerm || '');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
-  const [selectedLog, setSelectedLog] = useState(null);
   const [sortConfig, setSortConfig] = useState({ key: null, dir: 'asc' });
+  // Detail yang terbuka mengikuti ?id= di URL (bisa dibagikan / dibuka dari
+  // Overview). Bila alert-nya tidak ada lagi di daftar, panel otomatis tertutup.
+  const selectedLog = useMemo(
+    () => (selectedId ? alerts.find(a => String(a.id) === String(selectedId)) || null : null),
+    [alerts, selectedId]
+  );
+  const setSelectedLog = (a) => onSelectId(a ? a.id : null);
   const inputRef = useRef(null);
   const suggestRef = useRef(null);
   const detailRef = useRef(null);
@@ -91,12 +98,8 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
       });
     });
     return () => cancelAnimationFrame(id);
-  }, [selectedLog]);
+  }, [selectedLog?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Kalau daftar alert berubah (mis. ganti data source), tutup detail yang stale
-  useEffect(() => {
-    setSelectedLog(prev => (prev && alerts.some(a => a.id === prev.id) ? prev : null));
-  }, [alerts]);
 
   // Bangun suggestions dari data aktual + wordlist
   const suggestions = useMemo(() => {
@@ -200,20 +203,14 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
 
   const getCategoryColor = (cat) => {
     const map = {
-      Service: '#00ccff', Attack: '#ff4477', Level: '#ffcc00',
-      Rule: '#00ffcc', Country: '#aa88ff', City: '#88ccff',
+      Service: '#4988c4', Attack: '#ff4477', Level: '#ffcc00',
+      Rule: '#bde8f5', Country: '#aa88ff', City: '#88ccff',
       IP: '#ff9944', MITRE: '#ff66aa', preset: '#5588aa',
     };
-    return map[cat] || '#5a8aa0';
+    return map[cat] || '#8b9099';
   };
 
-  const formatTimestamp = (timestamp) => {
-    const date = new Date(timestamp);
-    return date.toLocaleString('id-ID', {
-      day: '2-digit', month: 'short', year: 'numeric',
-      hour: '2-digit', minute: '2-digit', second: '2-digit'
-    });
-  };
+  const formatTimestamp = fmtDateTime;
 
   const highlightMatch = (text, term) => {
     if (!term || !text) return text;
@@ -258,9 +255,6 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
   }, [alerts, sortConfig]);
 
   const totalAlerts = alerts.length;
-  const criticalCount = alerts.filter(a => a.rule_level >= 9).length;
-  const highCount = alerts.filter(a => a.rule_level >= 7 && a.rule_level < 9).length;
-  const countryCount = new Set(alerts.map(a => a.source_country).filter(Boolean)).size;
   const isFiltered = searchTerm && searchTerm.trim().length > 0;
 
   const COLUMNS = [
@@ -291,9 +285,11 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
             <span className="search-icon"><IconSearch /></span>
             <input
               ref={inputRef}
+              id="alerts-search-input"
               type="text"
               className="search-input"
-              placeholder="Cari serangan, IP, negara, service..."
+              placeholder="Cari serangan, IP, negara, service...  ( / )"
+              aria-label="Cari alert"
               value={inputValue}
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
@@ -317,7 +313,7 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
                 >
                   <span
                     className="suggestion-label"
-                    style={{ color: i === activeSuggestion ? '#fff' : '#c0d8e8' }}
+                    style={{ color: i === activeSuggestion ? '#fff' : '#c4eaf6' }}
                   >
                     {highlightMatch(s.label, inputValue)}
                   </span>
@@ -347,28 +343,6 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
               </button>
             ))}
           </div>
-        </div>
-      </div>
-
-      {/* Stats */}
-      <div className="stats">
-        <div className="stat-box">
-          <div className="stat-number">
-            {isFiltered ? <><span style={{ color: '#00ffcc' }}>{totalAlerts}</span><span className="stat-number-sub"> / {(allAlerts || []).length}</span></> : totalAlerts}
-          </div>
-          <div className="stat-label">{isFiltered ? 'Hasil Filter' : 'Total Alerts'}</div>
-        </div>
-        <div className="stat-box" data-sev="critical">
-          <div className="stat-number">{criticalCount}</div>
-          <div className="stat-label">Critical</div>
-        </div>
-        <div className="stat-box" data-sev="high">
-          <div className="stat-number">{highCount}</div>
-          <div className="stat-label">High</div>
-        </div>
-        <div className="stat-box">
-          <div className="stat-number">{countryCount}</div>
-          <div className="stat-label">Countries</div>
         </div>
       </div>
 
@@ -440,7 +414,12 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
                   onClick={() => setSelectedLog(alert)}
                 >
                   <td className="timestamp">{formatTimestamp(alert.timestamp)}</td>
-                  <td className="ip">{highlightMatch(alert.source_ip, searchTerm)}</td>
+                  <td className="ip">
+                    {highlightMatch(alert.source_ip, searchTerm)}
+                    {alert.has_source_ip === false && (
+                      <span className="ip-host-tag" title="Event lokal host: log tidak memuat IP sumber, ini IP agent/server">lokal</span>
+                    )}
+                  </td>
                   <td className="city">{highlightMatch(alert.source_city || '-', searchTerm)}</td>
                   <td className="country">{highlightMatch(alert.source_country || 'Unknown', searchTerm)}</td>
                   <td className="service">
@@ -486,7 +465,15 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
                 <span className="ld-title-sub">Rule level {selectedLog.rule_level}</span>
               </div>
             </div>
-            <button className="ld-close" onClick={() => setSelectedLog(null)} aria-label="Tutup detail">✕</button>
+            <div className="ld-actions">
+              {onInvestigateIp && selectedLog.has_source_ip !== false && (
+                <button className="ld-action" onClick={() => onInvestigateIp(selectedLog.source_ip)}>Selidiki IP</button>
+              )}
+              {onAnalyzeIp && (
+                <button className="ld-action" onClick={() => onAnalyzeIp(selectedLog.source_ip)}>Analisis JAGAD</button>
+              )}
+              <button className="ld-close" onClick={() => setSelectedLog(null)} aria-label="Tutup detail">✕</button>
+            </div>
           </div>
 
           <div className="ld-body">
@@ -496,7 +483,11 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
               ['Lokasi', `${selectedLog.source_city || '-'}, ${selectedLog.source_country || 'Unknown'}`],
               ['Service', selectedLog.service ? `${selectedLog.service}:${selectedLog.port || '?'}` : '-'],
               ['Destination', selectedLog.destination_ip || '-'],
-              ['MITRE ATT&CK', (selectedLog.mitre_technique || []).join(', ') || 'N/A'],
+              ['Agent', selectedLog.agent_name ? `${selectedLog.agent_name} (#${selectedLog.agent_id})` : '-'],
+              ['Rule ID', selectedLog.rule_id || '-'],
+              ['MITRE ATT&CK', (selectedLog.mitre_technique || []).map((t, i) =>
+                selectedLog.mitre_id?.[i] ? `${selectedLog.mitre_id[i]} ${t}` : t).join(', ') || 'N/A'],
+              ['Taktik', (selectedLog.mitre_tactic || []).join(', ') || '-'],
             ].map(([k, v]) => (
               <div className="ld-field" key={k}>
                 <span className="ld-key">{k}</span>
@@ -507,6 +498,12 @@ function AlertsTable({ alerts, allAlerts, dataSource, searchTerm, onSearch, load
               <span className="ld-key">Rule Description</span>
               <span className="ld-val ld-desc">{selectedLog.rule_description}</span>
             </div>
+            {selectedLog.full_log && (
+              <div className="ld-field ld-field-wide ld-field-log">
+                <span className="ld-key">Full log</span>
+                <pre className="ld-log">{selectedLog.full_log}</pre>
+              </div>
+            )}
           </div>
         </div>
       )}

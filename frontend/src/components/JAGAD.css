@@ -4,12 +4,12 @@
   top: 0; right: 0;
   width: 400px;
   height: 100vh;
-  background: #07101f;
-  border-left: 1px solid rgba(0,180,220,0.12);
+  background: #0b1e40;
+  border-left: 1px solid rgba(255, 255, 255, 0.066);
   display: flex;
   flex-direction: column;
   z-index: 9000;
-  font-family: 'Segoe UI', 'Inter', system-ui, sans-serif;
+  font-family: var(--font-ui);
   transition: transform 0.32s cubic-bezier(0.4, 0, 1, 1), opacity 0.32s ease;
 }
 
@@ -37,12 +37,12 @@
 /* ===== HEADER ===== */
 .jagad-header {
   padding: 13px 16px;
-  border-bottom: 1px solid rgba(0,180,220,0.1);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.055);
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-shrink: 0;
-  background: #060e1c;
+  background: #0c2248;
 }
 
 .jagad-branding {
@@ -60,30 +60,30 @@
 }
 
 @keyframes eyePulse {
-  0%,100% { box-shadow: 0 0 0 rgba(0,200,240,0); border-color: rgba(0,180,220,0.35); }
-  50%      { box-shadow: 0 0 10px rgba(0,200,240,0.25); border-color: rgba(0,200,240,0.6); }
+  0%,100% { box-shadow: none; border-color: rgba(255, 255, 255, 0.193); }
+  50%      { box-shadow: none; border-color: rgba(var(--accent-rgb), 0.6); }
 }
 
 .jagad-name {
-  font-family: 'Orbitron', 'Courier New', monospace;
+  font-family: var(--font-display);
   font-size: 16px;
   font-weight: 900;
-  color: #00c8f0;
+  color: var(--accent);
   letter-spacing: 2.5px;
 }
 
 .jagad-fullname {
   font-size: 8px;
-  color: #1a3a4a;
+  color: #2c62a1;
   letter-spacing: 0.8px;
   margin-top: 2px;
   text-transform: uppercase;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 .jagad-close-btn {
   background: none;
-  border: 1px solid rgba(200,50,70,0.3);
+  border: 1px solid rgba(200, 50, 70,0.3);
   color: #cc3344;
   cursor: pointer;
   width: 27px; height: 27px;
@@ -95,7 +95,7 @@
 }
 
 .jagad-close-btn:hover {
-  background: rgba(200,50,70,0.1);
+  background: rgba(200, 50, 70,0.1);
   border-color: #cc3344;
 }
 
@@ -103,8 +103,8 @@
 .jagad-avatar {
   border-radius: 50%;
   overflow: hidden;
-  background: #050912;
-  border: 1px solid rgba(0,180,220,0.25);
+  background: #091a39;
+  border: 1px solid rgba(255, 255, 255, 0.138);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -124,31 +124,31 @@
   align-items: center;
   justify-content: center;
   font-size: 10px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
-  color: #00c8f0;
+  color: var(--accent);
 }
 
 /* ===== STATUS BAR ===== */
 .jagad-status-bar {
   padding: 5px 16px;
-  border-bottom: 1px solid rgba(0,180,220,0.06);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.033);
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 9px;
-  color: #1a3a4a;
+  color: #2c62a1;
   letter-spacing: 1px;
   flex-shrink: 0;
-  font-family: 'Courier New', monospace;
-  background: #060e1c;
+  font-family: var(--font-mono);
+  background: #0c2248;
 }
 
 .jagad-status-dot {
   width: 5px; height: 5px;
   border-radius: 50%;
   background: #00e0aa;
-  box-shadow: 0 0 4px #00e0aa;
+  box-shadow: none;
   animation: eyePulse 2.5s ease-in-out infinite;
 }
 
@@ -162,12 +162,12 @@
   flex-direction: column;
   gap: 12px;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0,180,220,0.1) transparent;
-  background: #07101f;
+  scrollbar-color: rgba(255, 255, 255, 0.055) transparent;
+  background: #0b1e40;
 }
 
 .jagad-chat-area::-webkit-scrollbar { width: 3px; }
-.jagad-chat-area::-webkit-scrollbar-thumb { background: rgba(0,180,220,0.15); border-radius: 2px; }
+.jagad-chat-area::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.083); border-radius: 2px; }
 
 /* ===== MESSAGES ===== */
 .jagad-msg {
@@ -186,13 +186,13 @@
 .jagad-msg-avatar {
   width: 26px; height: 26px;
   border-radius: 50%;
-  background: rgba(0,180,220,0.08);
-  border: 1px solid rgba(0,180,220,0.22);
+  background: rgba(255, 255, 255, 0.044);
+  border: 1px solid rgba(255, 255, 255, 0.121);
   display: flex; align-items: center; justify-content: center;
   font-size: 11px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-weight: 700;
-  color: #00c8f0;
+  color: var(--accent);
   flex-shrink: 0;
   margin-top: 2px;
 }
@@ -206,13 +206,13 @@
 }
 
 .jagad-msg-text {
-  background: #0a1525;
-  border: 1px solid rgba(0,180,220,0.08);
-  border-left: 2px solid rgba(0,180,220,0.22);
+  background: #0b2043;
+  border: 1px solid rgba(255, 255, 255, 0.044);
+  border-left: 2px solid rgba(255, 255, 255, 0.121);
   border-radius: 0 10px 10px 10px;
   padding: 10px 14px;
   font-size: 13px;
-  color: #7aaabf;
+  color: #7eb4da;
   line-height: 1.65;
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
@@ -225,7 +225,7 @@
   margin-top: 8px;
 }
 .wt-bold {
-  color: #9ac8e0;
+  color: #a7d6ec;
   font-weight: 600;
 }
 
@@ -236,12 +236,12 @@
 }
 
 .user-msg-bubble {
-  background: #0d1f35;
-  border: 1px solid rgba(0,200,240,0.14);
+  background: #0f2753;
+  border: 1px solid rgba(255, 255, 255, 0.077);
   border-radius: 10px 0 10px 10px;
   padding: 9px 13px;
   font-size: 13px;
-  color: #7aaabf;
+  color: #7eb4da;
   max-width: 82%;
   font-family: 'Segoe UI', system-ui, sans-serif;
   line-height: 1.5;
@@ -249,9 +249,9 @@
 
 /* ===== DATA CARDS ===== */
 .jagad-data-card {
-  background: #080f1e;
-  border: 1px solid rgba(0,180,220,0.1);
-  border-left: 2px solid rgba(0,200,240,0.35);
+  background: #0a1d3e;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-left: 2px solid rgba(255, 255, 255, 0.193);
   border-radius: 0 8px 8px 0;
   padding: 12px 14px;
   overflow: hidden;
@@ -263,17 +263,17 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 1px;
-  background: linear-gradient(90deg, rgba(0,200,240,0.35), transparent 60%);
+  background: rgba(255, 255, 255, 0.193);
   pointer-events: none;
 }
 
 .jagad-data-title {
   font-size: 8px;
   font-weight: 700;
-  color: rgba(0,200,240,0.38);
+  color: rgba(255, 255, 255, 0.209);
   letter-spacing: 2.5px;
   margin-bottom: 12px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   text-transform: uppercase;
 }
 
@@ -295,10 +295,10 @@
 
 .jagad-risk-sub {
   font-size: 9px;
-  color: #1a3a4a;
+  color: #2c62a1;
   letter-spacing: 1px;
   margin-top: 5px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Chart row */
@@ -329,9 +329,9 @@
   flex-shrink: 0;
 }
 
-.jagad-leg-label { color: #6090a8; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Segoe UI', system-ui, sans-serif; }
-.jagad-leg-count { color: #88b8cc; font-weight: 700; font-family: 'Courier New', monospace; }
-.jagad-leg-pct   { color: rgba(0,200,240,0.38); font-size: 9px; min-width: 30px; text-align: right; font-family: 'Courier New', monospace; }
+.jagad-leg-label { color: #5d98cc; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Segoe UI', system-ui, sans-serif; }
+.jagad-leg-count { color: #91c3e2; font-weight: 700; font-family: var(--font-mono); }
+.jagad-leg-pct   { color: rgba(255, 255, 255, 0.209); font-size: 9px; min-width: 30px; text-align: right; font-family: var(--font-mono); }
 
 /* HBar */
 .jagad-hbar {
@@ -343,7 +343,7 @@
 
 .jagad-hbar-label {
   font-size: 11px;
-  color: #4e7a92;
+  color: #4481be;
   min-width: 82px;
   flex-shrink: 0;
   white-space: nowrap;
@@ -355,7 +355,7 @@
 .jagad-hbar-track {
   flex: 1;
   height: 6px;
-  background: rgba(0,180,220,0.06);
+  background: rgba(255, 255, 255, 0.033);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -368,22 +368,22 @@
 
 .jagad-hbar-val {
   font-size: 10px;
-  color: #5a8aa0;
+  color: #67a1d1;
   font-weight: 600;
   min-width: 18px;
   text-align: right;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 /* Brief */
 .jagad-brief-text {
   font-size: 12px;
-  color: #5e90a8;
+  color: #5b97cc;
   line-height: 1.75;
   font-style: normal;
   font-family: 'Segoe UI', system-ui, sans-serif;
   padding: 6px 10px;
-  border-left: 2px solid rgba(0,180,220,0.2);
+  border-left: 2px solid rgba(255, 255, 255, 0.11);
   margin: 0 0 8px 0;
 }
 .jagad-brief-text:last-child { margin-bottom: 0; }
@@ -401,20 +401,20 @@
   display: flex;
   gap: 10px;
   font-size: 12px;
-  color: #5e90a8;
+  color: #5b97cc;
   line-height: 1.55;
   font-family: 'Segoe UI', system-ui, sans-serif;
   padding: 8px 10px;
-  background: rgba(0,180,220,0.03);
-  border: 1px solid rgba(0,180,220,0.07);
+  background: rgba(255, 255, 255, 0.017);
+  border: 1px solid rgba(255, 255, 255, 0.039);
   border-radius: 5px;
   align-items: flex-start;
 }
 
 .jagad-rec-num {
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   font-size: 9px;
-  color: rgba(0,200,240,0.55);
+  color: rgba(var(--accent-rgb), 0.55);
   width: 18px;
   flex-shrink: 0;
   margin-top: 2px;
@@ -433,7 +433,7 @@
   transition: background 0.15s;
 }
 
-.jagad-tl-item:hover { background: rgba(0,180,220,0.04); }
+.jagad-tl-item:hover { background: rgba(255, 255, 255, 0.022); }
 
 .jagad-tl-dot {
   width: 8px; height: 8px;
@@ -446,15 +446,15 @@
 
 .jagad-tl-title {
   font-size: 11.5px;
-  color: #6a9ab0;
-  font-family: 'Courier New', monospace;
+  color: #69a2d1;
+  font-family: var(--font-mono);
   font-weight: 600;
   line-height: 1.35;
 }
 
 .jagad-tl-desc {
   font-size: 10.5px;
-  color: #4e7a8f;
+  color: #4481be;
   margin-top: 2px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -464,9 +464,9 @@
 
 .jagad-tl-meta {
   font-size: 9.5px;
-  color: rgba(0,180,220,0.38);
+  color: rgba(255, 255, 255, 0.209);
   margin-top: 3px;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -474,9 +474,9 @@
 
 .jagad-tl-time {
   font-size: 9px;
-  color: rgba(0,180,220,0.38);
+  color: rgba(255, 255, 255, 0.209);
   flex-shrink: 0;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
   margin-top: 2px;
   text-align: right;
   line-height: 1.5;
@@ -493,8 +493,8 @@
 .jagad-typing-dots {
   display: flex;
   gap: 4px;
-  background: #0d1a2e;
-  border: 1px solid rgba(0,180,220,0.1);
+  background: #0d244c;
+  border: 1px solid rgba(255, 255, 255, 0.055);
   border-radius: 10px;
   padding: 8px 12px;
 }
@@ -502,7 +502,7 @@
 .jagad-typing-dots span {
   width: 5px; height: 5px;
   border-radius: 50%;
-  background: #00c8f0;
+  background: var(--accent);
   opacity: 0.3;
   animation: dotBounce 1.2s ease-in-out infinite;
 }
@@ -518,18 +518,18 @@
 /* ===== CHIPS ===== */
 .jagad-chips-wrap {
   padding: 9px 13px 7px;
-  border-top: 1px solid rgba(0,180,220,0.07);
+  border-top: 1px solid rgba(255, 255, 255, 0.039);
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
   flex-shrink: 0;
-  background: #060e1c;
+  background: #0c2248;
 }
 
 .jagad-chip {
-  background: #0a1524;
-  border: 1px solid rgba(0,180,220,0.14);
-  color: #3a6878;
+  background: #0b2043;
+  border: 1px solid rgba(255, 255, 255, 0.077);
+  color: #3771ae;
   font-size: 10.5px;
   padding: 4px 10px;
   border-radius: 20px;
@@ -540,9 +540,9 @@
 }
 
 .jagad-chip:hover {
-  border-color: rgba(0,200,240,0.4);
-  color: #00c8f0;
-  background: #0d2030;
+  border-color: rgba(255, 255, 255, 0.22);
+  color: var(--accent);
+  background: #0f2753;
 }
 
 .jagad-chip:disabled {
@@ -557,15 +557,15 @@
   gap: 7px;
   align-items: center;
   flex-shrink: 0;
-  background: #060e1c;
+  background: #0c2248;
 }
 
 .jagad-input {
   flex: 1;
-  background: #0a1524;
-  border: 1px solid rgba(0,180,220,0.14);
+  background: #0b2043;
+  border: 1px solid rgba(255, 255, 255, 0.077);
   border-radius: 6px;
-  color: #7aaabf;
+  color: #7eb4da;
   font-size: 12.5px;
   padding: 9px 12px;
   outline: none;
@@ -573,17 +573,17 @@
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-.jagad-input::placeholder { color: #1a3040; }
+.jagad-input::placeholder { color: #163d74; }
 
 .jagad-input:focus {
-  border-color: rgba(0,200,240,0.3);
-  background: #0c1828;
+  border-color: rgba(255, 255, 255, 0.165);
+  background: #0c2248;
 }
 
 .jagad-send-btn {
-  background: #0a1d30;
-  border: 1px solid rgba(0,180,220,0.28);
-  color: #00c8f0;
+  background: #0e254e;
+  border: 1px solid rgba(255, 255, 255, 0.154);
+  color: var(--accent);
   font-size: 14px;
   width: 36px; height: 36px;
   border-radius: 6px;
@@ -591,12 +591,12 @@
   display: flex; align-items: center; justify-content: center;
   transition: all 0.16s;
   flex-shrink: 0;
-  font-family: 'Courier New', monospace;
+  font-family: var(--font-mono);
 }
 
 .jagad-send-btn:hover {
-  background: #0f2840;
-  border-color: #00c8f0;
+  background: #123162;
+  border-color: var(--accent);
 }
 
 .jagad-send-btn:disabled {
@@ -609,9 +609,9 @@
   display: flex;
   flex-direction: column;
   gap: 3px;
-  background: #080f1e;
-  border: 1px solid rgba(0,180,220,0.1);
-  border-left: 2px solid rgba(0,200,240,0.35);
+  background: #0a1d3e;
+  border: 1px solid rgba(255, 255, 255, 0.055);
+  border-left: 2px solid rgba(255, 255, 255, 0.193);
   border-radius: 0 8px 8px 0;
   padding: 8px;
   overflow: hidden;
@@ -623,7 +623,7 @@
   position: absolute;
   top: 0; left: 0; right: 0;
   height: 1px;
-  background: linear-gradient(90deg, rgba(0,200,240,0.35), transparent 60%);
+  background: rgba(255, 255, 255, 0.193);
   pointer-events: none;
 }
 
@@ -642,13 +642,13 @@
 }
 
 .jagad-cap-item:hover {
-  background: rgba(0,180,220,0.06);
-  border-color: rgba(0,180,220,0.12);
+  background: rgba(255, 255, 255, 0.033);
+  border-color: rgba(255, 255, 255, 0.066);
 }
 
 .jagad-cap-icon {
   font-size: 13px;
-  color: #00c8f0;
+  color: var(--accent);
   width: 22px;
   text-align: center;
   flex-shrink: 0;
@@ -663,19 +663,19 @@
 .jagad-cap-label {
   font-size: 12px;
   font-weight: 600;
-  color: #6aaabf;
+  color: #7ab1d9;
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
 .jagad-cap-desc {
   font-size: 10px;
-  color: #2a4a5a;
+  color: #255898;
   margin-top: 1px;
   font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
 .jagad-cap-arrow {
-  color: rgba(0,180,220,0.18);
+  color: rgba(255, 255, 255, 0.099);
   font-size: 18px;
   flex-shrink: 0;
   line-height: 1;
@@ -683,7 +683,7 @@
 }
 
 .jagad-cap-item:hover .jagad-cap-arrow {
-  color: rgba(0,200,240,0.5);
+  color: rgba(var(--accent-rgb), 0.5);
   transform: translateX(2px);
 }
 
@@ -694,3 +694,14 @@
 @media (max-width: 768px) {
   .jagad-panel { width: 100%; }
 }
+
+/* Konteks analisis (mis. "IP 1.2.3.4" saat dibuka dari halaman Penyerang) */
+.jagad-ctx {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--accent-2);
+}
+
+@media print { .jagad-panel { display: none !important; } }
