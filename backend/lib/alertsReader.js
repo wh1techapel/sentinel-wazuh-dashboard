@@ -22,6 +22,9 @@ const STALE_RUN_TO_STOP = 64;
  * @param {number}   [opts.maxAlerts=500]      cap on *relevant* alerts returned
  * @param {number}   [opts.maxBytesScanned]    safety bound on how far back to walk
  * @param {function} [opts.isRelevant]         (parsedAlert) => boolean
+ * @param {function} [opts.rollupOf]           (parsedAlert) => {key, keep} | null.
+ *   At most `keep` alerts per key are returned; the rest are only counted, so one
+ *   repeating alert cannot push everything else out of the time window.
  * @returns {Promise<{alerts: object[], stats: object}>} newest-first
  */
 async function readRecentAlerts({
@@ -29,7 +32,8 @@ async function readRecentAlerts({
   hours = 24,
   maxAlerts = 500,
   maxBytesScanned = 64 * 1024 * 1024,
-  isRelevant = () => true
+  isRelevant = () => true,
+  rollupOf = () => null
 } = {}) {
   const started = process.hrtime.bigint();
   const stats = {
@@ -38,6 +42,8 @@ async function readRecentAlerts({
     linesParsed: 0,
     parseErrors: 0,
     alertsKept: 0,
+    rolledUp: 0,
+    oldestTs: null,
     stoppedBecause: 'start-of-file',
     readMs: 0
   };
@@ -48,10 +54,11 @@ async function readRecentAlerts({
   } catch (err) {
     stats.stoppedBecause = `open-failed: ${err.code || err.message}`;
     stats.readMs = Number(process.hrtime.bigint() - started) / 1e6;
-    return { alerts: [], stats };
+    return { alerts: [], rollups: [], stats };
   }
 
   const alerts = [];
+  const groups = new Map();
   const cutoff = Date.now() - hours * 3600 * 1000;
 
   try {
@@ -123,6 +130,24 @@ async function readRecentAlerts({
         if (Number.isNaN(ts)) continue;
 
         if (!isRelevant(alert)) continue;
+        if (stats.oldestTs === null || ts < stats.oldestTs) stats.oldestTs = ts;
+
+        const roll = rollupOf(alert);
+        if (roll) {
+          let g = groups.get(roll.key);
+          if (!g) {
+            g = { sample: alert, kept: 0, hidden: 0, first: ts, last: ts };
+            groups.set(roll.key, g);
+          }
+          g.first = Math.min(g.first, ts);
+          g.last = Math.max(g.last, ts);
+          if (g.kept >= roll.keep) {
+            g.hidden += 1;
+            stats.rolledUp += 1;
+            continue;
+          }
+          g.kept += 1;
+        }
 
         alerts.push(alert);
         if (alerts.length >= maxAlerts) {
@@ -137,7 +162,7 @@ async function readRecentAlerts({
 
   stats.alertsKept = alerts.length;
   stats.readMs = Number(process.hrtime.bigint() - started) / 1e6;
-  return { alerts, stats };
+  return { alerts, rollups: [...groups.values()].filter((g) => g.hidden > 0), stats };
 }
 
 module.exports = { readRecentAlerts };

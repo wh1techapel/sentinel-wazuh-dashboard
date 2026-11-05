@@ -63,7 +63,7 @@ function App() {
   const [backendUptime, setBackendUptime] = useState(null);
   // Pilihan sumber dipertahankan antar-refresh: jika sudah di Real + agent
   // tertentu, reload halaman tetap di situ (tidak balik ke Demo).
-  const [dataSource, setDataSource] = useState(() => readPref('sn_dataSource', 'demo') === 'real' ? 'real' : 'demo');
+  const [dataSource, setDataSource] = useState(() => readPref('sn_dataSource', 'real') === 'demo' ? 'demo' : 'real');
   const [agents, setAgents] = useState([]);        // sumber terpantau (Local + agent)
   const [agentScope, setAgentScope] = useState(() => readPref('sn_agentScope', 'all')); // 'all' | agent id
   const [settings, setSettings] = useState(loadSettings);
@@ -305,7 +305,7 @@ function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [isAuthenticated, toggleSidebar, toggleJagad, path]);
 
-  const summary = useMemo(() => summarize(alerts), [alerts]);
+  const summary = useMemo(() => summarize(alerts, alertsMeta?.rollups), [alerts, alertsMeta]);
 
   const scopeLabel = useMemo(() => {
     if (dataSource === 'demo') return 'Data contoh';
@@ -379,6 +379,13 @@ function App() {
             jagadOpen={jagadOpen && !jagadClosing}
             onJagad={toggleJagad}
           />
+
+          {dataSource === 'demo' && (
+            <div className="demo-banner" role="status">
+              <span><strong>MODE DEMO.</strong> Data contoh, bukan serangan nyata.</span>
+              <button type="button" onClick={() => changeSource('real')}>Beralih ke Real alerts</button>
+            </div>
+          )}
 
           {backendStatus === 'offline' && (
             <div className="offline-banner" role="alert">

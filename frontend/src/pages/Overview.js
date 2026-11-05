@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import Map2D from '../components/Map2D';
 import KpiStrip from '../components/KpiStrip';
+import DataNotice from '../components/DataNotice';
 import { Card, CardLink, BarList, Empty } from '../components/ui';
 import { useSentinel } from '../context';
 import { aggregateCountries, aggregateSources } from '../utils/aggregate';
@@ -22,6 +23,7 @@ export default function Overview() {
   return (
     <>
       <KpiStrip summary={summary} loading={isLoading && !alerts.length} capped={alertsMeta?.read?.stoppedBecause === 'max-alerts'} />
+      <DataNotice meta={alertsMeta} />
 
       <Map2D
         alerts={alerts}

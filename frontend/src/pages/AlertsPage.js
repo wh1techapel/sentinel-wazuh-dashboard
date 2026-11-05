@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import AlertsTable from '../components/AlertsTable';
 import KpiStrip from '../components/KpiStrip';
+import DataNotice from '../components/DataNotice';
 import Icon from '../components/Icon';
 import { useSentinel } from '../context';
 import { navigate, buildUrl } from '../utils/router';
@@ -35,7 +36,12 @@ export default function AlertsPage() {
     return list;
   }, [alerts, query, q]);
 
-  const summary = useMemo(() => summarize(filtered), [filtered]);
+  // Tanpa filter, ringkasan mencakup alert berulang yang diringkas backend.
+  const unfiltered = active.length === 0 && !q.trim();
+  const summary = useMemo(
+    () => summarize(filtered, unfiltered ? alertsMeta?.rollups : undefined),
+    [filtered, unfiltered, alertsMeta]
+  );
 
   const setQuery = (patch, replace = true) => navigate(buildUrl('/alerts', { ...query, ...patch }), { replace });
 
@@ -43,10 +49,11 @@ export default function AlertsPage() {
     <>
       <KpiStrip
         summary={summary}
-        totalAll={alerts.length}
+        totalAll={unfiltered ? summary.total : alerts.length}
         loading={isLoading && !alerts.length}
         capped={alertsMeta?.read?.stoppedBecause === 'max-alerts'}
       />
+      <DataNotice meta={alertsMeta} />
 
       {active.length > 0 && (
         <div className="filter-bar">

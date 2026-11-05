@@ -425,7 +425,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
                   <td className="service">
                     {alert.service ? (
                       <span className="service-badge">
-                        {highlightMatch(alert.service, searchTerm)}<span className="svc-port">:{alert.port}</span>
+                        {highlightMatch(alert.service, searchTerm)}{alert.port ? <span className="svc-port">:{alert.port}</span> : null}
                       </span>
                     ) : '-'}
                   </td>
@@ -481,8 +481,10 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
               ['Waktu', formatTimestamp(selectedLog.timestamp)],
               ['Source IP', selectedLog.source_ip],
               ['Lokasi', `${selectedLog.source_city || '-'}, ${selectedLog.source_country || 'Unknown'}`],
-              ['Service', selectedLog.service ? `${selectedLog.service}:${selectedLog.port || '?'}` : '-'],
-              ['Destination', selectedLog.destination_ip || '-'],
+              ['Service', selectedLog.service ? (selectedLog.port ? `${selectedLog.service}:${selectedLog.port}` : selectedLog.service) : '-'],
+              ['Destination', selectedLog.destination_ip
+                ? `${selectedLog.destination_ip}${selectedLog.agent_name ? ` (${selectedLog.agent_name})` : ''}`
+                : (selectedLog.agent_name ? `${selectedLog.agent_name} (host lokal)` : '-')],
               ['Agent', selectedLog.agent_name ? `${selectedLog.agent_name} (#${selectedLog.agent_id})` : '-'],
               ['Rule ID', selectedLog.rule_id || '-'],
               ['MITRE ATT&CK', (selectedLog.mitre_technique || []).map((t, i) =>

@@ -14,7 +14,9 @@ const inc = (map, key, by = 1) => map.set(key, (map.get(key) || 0) + by);
 export const topEntries = (map, n = Infinity) =>
   [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
 
-export function summarize(alerts) {
+/* `rollups`: alert berulang yang diringkas backend. Tidak ikut dimuat, tetapi tetap
+   kejadian nyata, jadi tetap dihitung di total dan severity. */
+export function summarize(alerts, rollups = []) {
   const s = { total: alerts.length, critical: 0, high: 0, medium: 0, low: 0, ips: 0, countries: 0, host: 0, last: 0 };
   const ips = new Set();
   const countries = new Set();
@@ -23,7 +25,11 @@ export function summarize(alerts) {
     s.last = Math.max(s.last, ts(a));
     if (isHostEvent(a)) { s.host += 1; continue; }
     if (a.source_ip) ips.add(a.source_ip);
-    if (a.source_country && a.source_country !== 'Unknown') countries.add(a.source_country);
+    if (a.has_external_ip !== false && a.source_country && a.source_country !== 'Unknown') countries.add(a.source_country);
+  }
+  for (const r of rollups || []) {
+    s.total += r.hidden;
+    s[sevTier(r.rule_level)] += r.hidden;
   }
   s.ips = ips.size;
   s.countries = countries.size;
@@ -71,7 +77,7 @@ export function aggregateSources(alerts) {
 export function aggregateCountries(alerts) {
   const by = new Map();
   for (const a of alerts) {
-    if (isHostEvent(a)) continue;
+    if (isHostEvent(a) || a.has_external_ip === false) continue; // IP privat tidak punya negara
     const c = a.source_country || 'Unknown';
     let s = by.get(c);
     if (!s) { s = { country: c, count: 0, maxLevel: 0, ips: new Set() }; by.set(c, s); }

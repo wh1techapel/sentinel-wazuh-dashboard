@@ -5,7 +5,7 @@ const KEY = 'sn_settings';
 export const DEFAULT_SETTINGS = {
   refreshSec: 5,   // polling mode Real; 0 = manual
   hours: 24,       // rentang data yang diminta ke /api/alerts (1-168)
-  limit: 500,      // batas jumlah alert per permintaan
+  limit: 1000,     // batas jumlah alert per permintaan
   tz: 'WIB',
   wazuhUrl: '',    // kosong = https://<host yang sama>/
 };

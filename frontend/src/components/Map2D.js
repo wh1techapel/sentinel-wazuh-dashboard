@@ -411,7 +411,6 @@ function Map2D({ alerts, sourceKey, onInvestigate }) {
         <div class="srv-ring d1"></div>
         <div class="srv-core"><span class="srv-text">SERVER</span></div>
         <div class="srv-city">${esc((alert.destination_city || 'TARGET').toUpperCase())}</div>
-        <div class="srv-ip">${esc(alert.destination_ip)}</div>
       </div>`,
       iconSize: [80, 80],
       iconAnchor: [40, 40]
@@ -427,14 +426,13 @@ function Map2D({ alerts, sourceKey, onInvestigate }) {
           <span class="cp-title">DEFENSE TARGET</span>
         </div>
         <div class="cp-body">
-          <div class="cp-row"><span class="cp-key">SERVER IP</span><span class="cp-val">${esc(alert.destination_ip)}</span></div>
           <div class="cp-row"><span class="cp-key">LOCATION</span><span class="cp-val">${esc(alert.destination_city)}, ${esc(alert.destination_country)}</span></div>
         </div>
       </div>
     `, { className: 'cp-wrap', maxWidth: 340 });
 
     dstMarker.on('click', () => setSelectedAlert({
-      source_ip: alert.destination_ip,
+      source_ip: alert.destination_city,
       source_city: alert.destination_city,
       source_country: alert.destination_country,
       rule_description: 'Defended target',

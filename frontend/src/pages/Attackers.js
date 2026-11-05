@@ -42,7 +42,9 @@ function AttackerDetail({ src, alerts, onAnalyze }) {
         <div className="atk-head-main">
           <div className="atk-ip mono">{src.ip}</div>
           <div className="atk-loc">
-            {src.city !== 'Unknown' && src.city !== '-' ? `${src.city}, ` : ''}{src.country}
+            {src.external
+              ? <>{src.city !== 'Unknown' && src.city !== '-' ? `${src.city}, ` : ''}{src.country}</>
+              : <>Segmen {src.city}</>}
             {!src.external && <span className="tag-soft warn" title="IP privat / jaringan internal">Internal</span>}
           </div>
         </div>
