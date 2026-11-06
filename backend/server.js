@@ -30,6 +30,8 @@ const getLocalIP = () => {
   return '127.0.0.1';
 };
 
+// Inside Docker this is the backend container's address. It is used only to classify private ranges and
+// for the /api/test diagnostic, never as the destination of an alert.
 const SERVER_IP = getLocalIP();
 console.log('Server IP:', SERVER_IP);
 
@@ -98,7 +100,8 @@ const alertsService = createAlertsService({
   serverIp: SERVER_IP,
   target: TARGET,
   serverName: os.hostname(),
-  clientKeysPath: CLIENT_KEYS_PATH
+  clientKeysPath: CLIENT_KEYS_PATH,
+  environmentLabel: process.env.SENTINEL_ENV_LABEL || null
 });
 
 // List of monitorable sources for the dashboard's scope dropdown: the manager
@@ -145,7 +148,10 @@ app.get('/api/alerts', authenticateToken, async (req, res) => {
   }
 });
 
-// Demo mode — static sample alerts (no Wazuh connection needed)
+// Demo mode — static sample alerts (no Wazuh connection needed). The dashboard labels this mode
+// "MODE DEMO". The target is an RFC 5737 documentation address, never SERVER_IP: inside Docker that is
+// the backend container's own IP, which is not the machine any attack would hit.
+const DEMO_TARGET_IP = '192.0.2.10';
 app.get('/api/alerts/demo', authenticateToken, (req, res) => {
   const SERVER_LAT = parseFloat(process.env.SERVER_LAT || -7.4333);
   const SERVER_LON = parseFloat(process.env.SERVER_LON || 109.2333);
@@ -157,84 +163,84 @@ app.get('/api/alerts/demo', authenticateToken, (req, res) => {
       id: 'demo-1', timestamp: new Date(Date.now() - 120000).toISOString(),
       rule_id: '5760', rule_description: 'sshd: authentication failed.', rule_level: 5,
       source_ip: '103.79.141.133', source_country: 'China', source_lat: 39.9042, source_lon: 116.4074, source_city: 'Beijing',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SSH', port: 22, mitre_technique: ['Password Guessing'], mitre_id: ['T1110.001'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-2', timestamp: new Date(Date.now() - 180000).toISOString(),
       rule_id: '5712', rule_description: 'sshd: brute force trying to get access.', rule_level: 10,
       source_ip: '185.220.101.34', source_country: 'Russia', source_lat: 55.7558, source_lon: 37.6173, source_city: 'Moscow',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SSH', port: 22, mitre_technique: ['Brute Force'], mitre_id: ['T1110'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-3', timestamp: new Date(Date.now() - 300000).toISOString(),
       rule_id: '5503', rule_description: 'Web application attack detected.', rule_level: 8,
       source_ip: '45.142.212.61', source_country: 'Netherlands', source_lat: 52.3702, source_lon: 4.8952, source_city: 'Amsterdam',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'HTTP', port: 80, mitre_technique: ['SQL Injection'], mitre_id: ['T1190'], mitre_tactic: ['Initial Access']
     },
     {
       id: 'demo-4', timestamp: new Date(Date.now() - 420000).toISOString(),
       rule_id: '5551', rule_description: 'Integrity checksum changed.', rule_level: 7,
       source_ip: '172.58.146.22', source_country: 'United States', source_lat: 37.7749, source_lon: -122.4194, source_city: 'San Francisco',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'FIM', port: 0, mitre_technique: ['File Integrity'], mitre_id: ['T1565.001'], mitre_tactic: ['Impact']
     },
     {
       id: 'demo-5', timestamp: new Date(Date.now() - 600000).toISOString(),
       rule_id: '5760', rule_description: 'FTP authentication failed.', rule_level: 5,
       source_ip: '200.6.185.234', source_country: 'Brazil', source_lat: -23.5505, source_lon: -46.6333, source_city: 'Sao Paulo',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'FTP', port: 21, mitre_technique: ['Password Guessing'], mitre_id: ['T1110.001'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-6', timestamp: new Date(Date.now() - 720000).toISOString(),
       rule_id: '5710', rule_description: 'sshd: Attempt to login using non-existent user.', rule_level: 5,
       source_ip: '203.0.113.45', source_country: 'Japan', source_lat: 35.6762, source_lon: 139.6503, source_city: 'Tokyo',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SSH', port: 22, mitre_technique: ['Valid Accounts'], mitre_id: ['T1078'], mitre_tactic: ['Defense Evasion', 'Persistence', 'Privilege Escalation', 'Initial Access']
     },
     {
       id: 'demo-7', timestamp: new Date(Date.now() - 480000).toISOString(),
       rule_id: '5712', rule_description: 'sshd: brute force trying to get access.', rule_level: 10,
       source_ip: '89.163.224.51', source_country: 'Germany', source_lat: 52.5200, source_lon: 13.4050, source_city: 'Berlin',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SSH', port: 22, mitre_technique: ['Brute Force'], mitre_id: ['T1110'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-8', timestamp: new Date(Date.now() - 360000).toISOString(),
       rule_id: '5503', rule_description: 'MySQL unauthorized access attempt.', rule_level: 9,
       source_ip: '121.167.58.200', source_country: 'South Korea', source_lat: 37.5665, source_lon: 126.9780, source_city: 'Seoul',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'MySQL', port: 3306, mitre_technique: ['SQL Injection'], mitre_id: ['T1190'], mitre_tactic: ['Initial Access']
     },
     {
       id: 'demo-9', timestamp: new Date(Date.now() - 540000).toISOString(),
       rule_id: '5760', rule_description: 'SMTP relay attempt blocked.', rule_level: 4,
       source_ip: '49.37.212.18', source_country: 'India', source_lat: 28.6139, source_lon: 77.2090, source_city: 'New Delhi',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SMTP', port: 25, mitre_technique: ['Phishing'], mitre_id: ['T1566'], mitre_tactic: ['Initial Access']
     },
     {
       id: 'demo-10', timestamp: new Date(Date.now() - 30000).toISOString(),
       rule_id: '5760', rule_description: 'RDP multiple failed login attempts.', rule_level: 8,
       source_ip: '103.155.92.11', source_country: 'Indonesia', source_lat: -7.9786, source_lon: 112.6317, source_city: 'Malang',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'RDP', port: 3389, mitre_technique: ['Brute Force'], mitre_id: ['T1110'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-11', timestamp: new Date(Date.now() - 60000).toISOString(),
       rule_id: '5712', rule_description: 'sshd: brute force trying to get access.', rule_level: 10,
       source_ip: '36.68.43.100', source_country: 'Indonesia', source_lat: -6.2088, source_lon: 106.8456, source_city: 'Jakarta',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'SSH', port: 22, mitre_technique: ['Brute Force'], mitre_id: ['T1110'], mitre_tactic: ['Credential Access']
     },
     {
       id: 'demo-12', timestamp: new Date(Date.now() - 240000).toISOString(),
       rule_id: '5901', rule_description: 'HTTPS suspicious request pattern detected.', rule_level: 6,
       source_ip: '114.142.171.22', source_country: 'Indonesia', source_lat: -7.2575, source_lon: 112.7521, source_city: 'Surabaya',
-      destination_ip: SERVER_IP, destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
+      destination_ip: DEMO_TARGET_IP, destination_source: 'demo', destination_country: SERVER_COUNTRY, destination_lat: SERVER_LAT, destination_lon: SERVER_LON, destination_city: SERVER_CITY,
       service: 'HTTPS', port: 443, mitre_technique: ['Web Scanning'], mitre_id: ['T1595.002'], mitre_tactic: ['Reconnaissance']
     }
   ];

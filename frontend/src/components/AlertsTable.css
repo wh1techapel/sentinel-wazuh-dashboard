@@ -639,3 +639,25 @@ mark.search-highlight {
   .ld-body { grid-template-columns: 1fr; gap: 0 var(--space-4); padding: var(--space-3) var(--space-4) var(--space-4); }
   .ld-header { padding: 12px var(--space-4); flex-wrap: wrap; gap: var(--space-2); }
 }
+
+/* ── Skenario IoT Shield & event uji (solid, tanpa gradient/glow) ───────── */
+.scn-badge {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent);
+  color: var(--accent-2);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  vertical-align: 1px;
+}
+.syn-tag { margin: 0 6px 0 0; border-style: dashed; }
+.ld-sub { color: var(--text-muted); font-size: 11.5px; }
+.ld-unknown { color: var(--text-muted); font-style: italic; }
+.ld-note { border: 1px dashed var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; }
+.ld-scenario .ld-val { font-family: var(--font-body, inherit); font-size: 13px; }
+.ld-log-evidence { max-height: 240px; }

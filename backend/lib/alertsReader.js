@@ -44,6 +44,9 @@ async function readRecentAlerts({
     alertsKept: 0,
     rolledUp: 0,
     oldestTs: null,
+    // Oldest timestamp of ANY parsed line, relevant or not. When the reader reaches the start of the
+    // file, this is where alerts.json begins (it rotates daily), which may be later than the window.
+    oldestSeenTs: null,
     stoppedBecause: 'start-of-file',
     readMs: 0
   };
@@ -119,6 +122,7 @@ async function readRecentAlerts({
         }
 
         const ts = alert.timestamp ? Date.parse(alert.timestamp) : NaN;
+        if (!Number.isNaN(ts) && (stats.oldestSeenTs === null || ts < stats.oldestSeenTs)) stats.oldestSeenTs = ts;
         if (!Number.isNaN(ts) && ts < cutoff) {
           if (++staleRun >= STALE_RUN_TO_STOP) {
             stats.stoppedBecause = 'time-cutoff';

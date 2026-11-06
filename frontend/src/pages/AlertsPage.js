@@ -12,6 +12,7 @@ import './pages.css';
 // Filter terstruktur yang bisa datang dari halaman lain (klik negara, IP,
 // teknik MITRE, KPI severity). Semuanya hidup di URL agar bisa dibagikan.
 const FILTERS = [
+  { key: 'scenario', label: 'Skenario', test: (a, v) => a.scenario?.code === v },
   { key: 'level', label: 'Severity', fmt: (v) => SEV_LABEL[v] || v, test: (a, v) => sevTier(a.rule_level) === v },
   { key: 'ip', label: 'IP', test: (a, v) => a.source_ip === v },
   { key: 'country', label: 'Negara', test: (a, v) => a.source_country === v },
@@ -21,7 +22,9 @@ const FILTERS = [
 ];
 
 export default function AlertsPage() {
-  const { alerts, alertsMeta, isLoading, query, openJagad } = useSentinel();
+  // allAlerts memuat event uji stack-verify (berlabel), alerts tidak. Tabel menampilkan semuanya agar tidak ada
+  // yang disembunyikan; ringkasan di atasnya hanya menghitung event nyata.
+  const { alerts: realAlerts, allAlerts: alerts, alertsMeta, isLoading, query, openJagad } = useSentinel();
 
   const active = FILTERS.filter((f) => query[f.key]);
   const q = query.q || '';
@@ -39,7 +42,7 @@ export default function AlertsPage() {
   // Tanpa filter, ringkasan mencakup alert berulang yang diringkas backend.
   const unfiltered = active.length === 0 && !q.trim();
   const summary = useMemo(
-    () => summarize(filtered, unfiltered ? alertsMeta?.rollups : undefined),
+    () => summarize(filtered.filter((a) => !a.synthetic), unfiltered ? alertsMeta?.rollups : undefined),
     [filtered, unfiltered, alertsMeta]
   );
 
@@ -49,7 +52,7 @@ export default function AlertsPage() {
     <>
       <KpiStrip
         summary={summary}
-        totalAll={unfiltered ? summary.total : alerts.length}
+        totalAll={unfiltered ? summary.total : realAlerts.length}
         loading={isLoading && !alerts.length}
         capped={alertsMeta?.read?.stoppedBecause === 'max-alerts'}
       />
@@ -81,7 +84,7 @@ export default function AlertsPage() {
         selectedId={query.id}
         onSelectId={(id) => setQuery({ id: id ?? undefined })}
         onInvestigateIp={(ip) => navigate(buildUrl('/attackers', { ip }))}
-        onAnalyzeIp={(ip) => openJagad(alerts.filter((a) => a.source_ip === ip), `IP ${ip}`)}
+        onAnalyzeIp={(ip) => openJagad(realAlerts.filter((a) => a.source_ip === ip), `IP ${ip}`)}
       />
     </>
   );

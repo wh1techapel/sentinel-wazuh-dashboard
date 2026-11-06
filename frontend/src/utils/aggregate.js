@@ -176,5 +176,6 @@ export const matchesText = (a, term) => {
     String(a.rule_level || '').includes(q) ||
     String(a.rule_id || '').includes(q) ||
     (a.mitre_technique || []).some((t) => t.toLowerCase().includes(q)) ||
-    (a.mitre_id || []).some((t) => t.toLowerCase().includes(q));
+    (a.mitre_id || []).some((t) => t.toLowerCase().includes(q)) ||
+    (a.scenario ? `${a.scenario.code} ${a.scenario.name}`.toLowerCase().includes(q) : false);
 };

@@ -35,7 +35,9 @@ test('a noisy host event cannot push an old attack out of the window', async () 
   assert.strictEqual(meta.rolled_up, 4950);
   assert.strictEqual(meta.rollups[0].rule_id, '40704');
   assert.strictEqual(meta.rollups[0].hidden, 4950);
-  assert.strictEqual(meta.coverage.complete, true);
+  // The file itself only starts 10 hours ago, so it cannot prove the full 24 hours.
+  assert.strictEqual(meta.coverage.complete, false);
+  assert.strictEqual(meta.coverage.reason, 'file-start');
 });
 
 test('critical alerts are never rolled up', async () => {

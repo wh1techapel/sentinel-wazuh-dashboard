@@ -1,8 +1,17 @@
 'use strict';
 
 const fs = require('fs');
+const crypto = require('crypto');
 const { readRecentAlerts } = require('./alertsReader');
 const { resolveMany, getMetrics: getGeoMetrics, getOverride } = require('./geoip');
+const { scenarioOf } = require('./scenarios');
+
+const SCENARIO_SERVICE = {
+  S1: { service: 'SSH', port: 22 },
+  S3: { service: 'SCAN', port: 0 },
+  S4: { service: 'MQTT', port: 1883 },
+  S6: { service: 'ICMP', port: 0 },
+};
 
 // Serve a rebuilt result for at least this long even if the log keeps growing,
 // so a burst of dashboard refreshes cannot stampede the reader.
@@ -66,13 +75,52 @@ function rollupOf(alert) {
   };
 }
 
-// The attacked machine: the address in the event if the decoder found one, else the
-// agent that reported it. The manager's own events carry no address, so this may be null.
+// The attacked machine, and where that claim comes from:
+//   'log'   the decoder found a destination address in the log line itself (MikroTik, firewall);
+//   'agent' the event came from a remote agent's own logs (sshd on the Pi, Mosquitto), so the target is
+//           the machine running that agent, at the address Wazuh registered for it;
+//   null    no evidence. Never fall back to the backend's own address: inside Docker that is the
+//           container IP (build -11 bug), and the manager's agent name is the container hostname.
 const destinationOf = (s) => {
-  if (s.data?.dstip) return s.data.dstip;
+  if (s.data?.dstip) return { ip: s.data.dstip, source: 'log' };
   const ip = s.agent?.ip;
-  return ip && ip !== 'any' ? ip : null;
+  if (s.agent?.id && s.agent.id !== '000' && ip && ip !== 'any') return { ip, source: 'agent' };
+  return { ip: null, source: null };
 };
+
+// Host that wrote the log line. Ubuntu 24.04 rsyslog writes ISO timestamps, for which Wazuh fills no
+// predecoder.hostname, so read it from the line: "<iso-time> <host> <program>: ...".
+const ISO_LINE_HOST = /^\d{4}-\d{2}-\d{2}T\S+\s+([A-Za-z0-9][\w.-]*)\s/;
+function logHostOf(s) {
+  if (s.predecoder?.hostname) return s.predecoder.hostname;
+  const m = typeof s.full_log === 'string' ? s.full_log.match(ISO_LINE_HOST) : null;
+  return m ? m[1] : null;
+}
+
+// stack-verify injects one sshd line from 203.0.113.99 through the Wazuh API to test the pipeline end to
+// end. It is a real Wazuh alert but not an attack: keep it visible (stack-verify looks for it in
+// /api/alerts) and flag it so the dashboard does not count it.
+const isSynthetic = (s) => s.location === 'API-Webhook' && /stack-verify-\d+/.test(s.full_log || '');
+
+// Wazuh adds the earlier matching lines of a correlation rule as previous_output, cut at about 2 KB.
+const EVIDENCE_MAX_CHARS = 4000;
+function correlationOf(s) {
+  const prev = typeof s.previous_output === 'string' && s.previous_output ? s.previous_output : null;
+  const frequency = Number(s.rule?.frequency) || null;
+  if (!prev && !frequency) return null;
+  const lines = (prev ? prev.split('\n').filter(Boolean).length : 0) + 1;
+  return {
+    frequency,
+    evidence_lines: lines,
+    truncated: !!frequency && lines < frequency,
+    previous_output: prev ? prev.slice(0, EVIDENCE_MAX_CHARS) : null,
+  };
+}
+
+// Wazuh always writes an id, but a hand-made or damaged line may not. Index-based ids change on every
+// poll and make the map replay old alerts as new, so derive the fallback from the content instead.
+const stableId = (s) => s.id || `h-${crypto.createHash('sha1')
+  .update(`${s.timestamp}|${s.rule?.id}|${s.agent?.id}|${s.full_log || ''}`).digest('hex').slice(0, 16)}`;
 
 // A private address has no geography. Show its network instead of pretending it is
 // located wherever the server is.
@@ -106,6 +154,29 @@ function makeIsPrivateIP(serverIp) {
   return isPrivate;
 }
 
+// Whether this answer really spans the requested window, and if not, from when it does:
+//   max-alerts / byte-budget  the reader stopped early; older alerts exist that were not read.
+//   file-start                alerts.json itself starts later than the window. Wazuh rotates it at
+//                             00:00 UTC and archives older days as ossec-alerts-DD.json.gz, which
+//                             SENTINEL does not read.
+//   unreadable                the file could not be opened.
+function coverageOf(stats, hours) {
+  const cutoff = Date.now() - hours * 3600 * 1000;
+  const stopped = stats.stoppedBecause || '';
+  if (stopped.startsWith('open-failed')) return { complete: false, reason: 'unreadable', from: null };
+  if (stopped === 'max-alerts' || stopped === 'byte-budget') {
+    return { complete: false, reason: stopped, from: stats.oldestTs ? new Date(stats.oldestTs).toISOString() : null };
+  }
+  if (stopped === 'start-of-file') {
+    if (stats.oldestSeenTs === null) return { complete: false, reason: 'file-start', from: null };
+    // A minute of slack: a file rotated at 00:00:00 starts with an alert written seconds later.
+    if (stats.oldestSeenTs > cutoff + 60000) {
+      return { complete: false, reason: 'file-start', from: new Date(stats.oldestSeenTs).toISOString() };
+    }
+  }
+  return { complete: true, reason: null, from: new Date(cutoff).toISOString() };
+}
+
 // client.keys lists every enrolled agent as `id name ip key` (lines starting
 // with `!` are tombstones for removed agents). The manager itself is agent 000
 // and is never written there, so we always prepend it.
@@ -135,7 +206,10 @@ function createAlertsService({
   serverIp,
   target,
   serverName = 'wazuh-manager',
-  clientKeysPath = '/var/ossec/etc/client.keys'
+  clientKeysPath = '/var/ossec/etc/client.keys',
+  // Set only on test stacks (SENTINEL_ENV_LABEL): the dashboard then shows a banner so screenshots of
+  // fixture data can never be mistaken for production.
+  environmentLabel = null
 }) {
   const isRelevant = makeRelevanceFilter();
   const isPrivateIP = makeIsPrivateIP(serverIp);
@@ -162,6 +236,14 @@ function createAlertsService({
       ? isRelevant
       : (a) => isRelevant(a) && (a.agent?.id === agentId);
 
+    // When Wazuh last wrote alerts.json: tells the dashboard how fresh the data is, independent of
+    // whether any alert in the window is new.
+    let fileStat = null;
+    try {
+      const st = await fs.promises.stat(alertsPath);
+      fileStat = { mtime: new Date(st.mtimeMs).toISOString(), size: st.size };
+    } catch { /* reported through coverage.reason = unreadable */ }
+
     const { alerts: rawAlerts, rollups, stats: readStats } = await readRecentAlerts({
       filePath: alertsPath,
       hours,
@@ -170,33 +252,61 @@ function createAlertsService({
       rollupOf
     });
 
-    const normalized = rawAlerts.map((s, idx) => {
+    // alerts.json never repeats an id, but polling must not be able to show one alert twice even if a
+    // line is duplicated (manual copy, replay), so the payload is deduplicated by id.
+    const seen = new Set();
+    let duplicates = 0;
+    const unique = rawAlerts.filter((s) => {
+      const id = stableId(s);
+      if (seen.has(id)) { duplicates += 1; return false; }
+      seen.add(id);
+      return true;
+    });
+
+    const normalized = unique.map((s) => {
       const eventSrc = eventSourceOf(s);
       // "Eksternal" (digambar sebagai penyerang di peta) bila IP publik ATAU
       // punya override manual di known-locations.json. Override membuat IP
       // privat lab (mis. sumber hydra) tampil di lokasi yang dipilih operator,
       // bukan menumpuk di titik server. Tanpa override, perilaku default sama.
       const external = !!eventSrc && (!isPrivateIP(eventSrc) || !!getOverride(eventSrc));
-      const svc = detectService(s.rule?.description);
+      const scenario = scenarioOf(s.rule?.id);
+      const svc = (scenario && SCENARIO_SERVICE[scenario.code]) || detectService(s.rule?.description);
+      const dst = destinationOf(s);
+      const remoteAgent = !!s.agent?.id && s.agent.id !== '000';
       return {
-        id: s.id || `file-${idx}`,
+        id: stableId(s),
         timestamp: s.timestamp,
         rule_id: s.rule?.id,
         rule_description: s.rule?.description,
         rule_level: s.rule?.level,
+        rule_groups: s.rule?.groups || [],
+        scenario,
+        synthetic: isSynthetic(s),
         // Event lokal host (sudo, PAM, FIM, ...) tidak punya IP sumber di log. Jangan
         // mengisinya dengan IP agent atau kontainer: itu terbaca seperti penyerang.
         source_ip: eventSrc || HOST_EVENT_SOURCE,
+        source_port: s.data?.srcport ? Number(s.data.srcport) : null,
         has_source_ip: !!eventSrc,
         has_external_ip: external,
-        destination_ip: destinationOf(s),
+        destination_ip: dst.ip,
+        destination_source: dst.source,
+        destination_port: s.data?.dstport ? Number(s.data.dstport) : null,
+        // Nama mesin tujuan bila ada buktinya: agent pelapor, atau host yang menulis log. Untuk event
+        // manager tanpa nama host di log, null (nama agent 000 adalah hostname container).
+        destination_host: remoteAgent ? (s.agent.name || null) : logHostOf(s),
+        protocol: s.data?.protocol || null,
         mitre_technique: s.rule?.mitre?.technique || [],
         mitre_id: s.rule?.mitre?.id || [],
         mitre_tactic: s.rule?.mitre?.tactic || [],
         full_log: s.full_log,
+        correlation: correlationOf(s),
+        location: s.location || null,
+        log_host: logHostOf(s),
         agent_id: s.agent?.id || '000',
         agent_name: s.agent?.name || 'wazuh-manager',
         agent_ip: s.agent?.ip || null,
+        agent_is_manager: !remoteAgent,
         service: svc.service,
         port: Number(s.data?.dstport) || svc.port
       };
@@ -244,15 +354,12 @@ function createAlertsService({
         window_hours: hours,
         limit,
         agent: agentId,
-        read: readStats,
-        // Whether this answer really spans the requested window. An early stop means
-        // older alerts exist that were not read, and the UI must say so.
-        coverage: {
-          complete: !['max-alerts', 'byte-budget'].includes(readStats.stoppedBecause),
-          from: ['max-alerts', 'byte-budget'].includes(readStats.stoppedBecause) && readStats.oldestTs
-            ? new Date(readStats.oldestTs).toISOString()
-            : new Date(Date.now() - hours * 3600 * 1000).toISOString()
-        },
+        read: { ...readStats, duplicates },
+        generated_at: new Date().toISOString(),
+        environment_label: environmentLabel,
+        file: fileStat,
+        synthetic: enriched.filter((a) => a.synthetic).length,
+        coverage: coverageOf(readStats, hours),
         rolled_up: readStats.rolledUp,
         rollups: rollups
           .map((g) => ({

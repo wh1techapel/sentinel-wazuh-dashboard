@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { fmtDateTime } from '../utils/format';
+import { destinationText, agentText } from '../utils/scenarios';
 import './AlertsTable.css';
 
 // Wordlist bawaan untuk membantu pencarian
@@ -429,7 +430,11 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
                       </span>
                     ) : '-'}
                   </td>
-                  <td className="description">{highlightMatch(alert.rule_description, searchTerm)}</td>
+                  <td className="description">
+                    {alert.scenario && <span className="scn-badge" title={`${alert.scenario.code} ${alert.scenario.name}`}>{alert.scenario.code}</span>}
+                    {alert.synthetic && <span className="ip-host-tag syn-tag" title="Event uji stack-verify, bukan serangan">uji sistem</span>}
+                    {highlightMatch(alert.rule_description, searchTerm)}
+                  </td>
                   <td className="level">
                     <span className={`severity-badge sev-${tier}`}>
                       <span className="sev-dot" />
@@ -477,20 +482,47 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
           </div>
 
           <div className="ld-body">
-            {[
-              ['Waktu', formatTimestamp(selectedLog.timestamp)],
-              ['Source IP', selectedLog.source_ip],
-              ['Lokasi', `${selectedLog.source_city || '-'}, ${selectedLog.source_country || 'Unknown'}`],
-              ['Service', selectedLog.service ? (selectedLog.port ? `${selectedLog.service}:${selectedLog.port}` : selectedLog.service) : '-'],
-              ['Destination', selectedLog.destination_ip
-                ? `${selectedLog.destination_ip}${selectedLog.agent_name ? ` (${selectedLog.agent_name})` : ''}`
-                : (selectedLog.agent_name ? `${selectedLog.agent_name} (host lokal)` : '-')],
-              ['Agent', selectedLog.agent_name ? `${selectedLog.agent_name} (#${selectedLog.agent_id})` : '-'],
-              ['Rule ID', selectedLog.rule_id || '-'],
-              ['MITRE ATT&CK', (selectedLog.mitre_technique || []).map((t, i) =>
-                selectedLog.mitre_id?.[i] ? `${selectedLog.mitre_id[i]} ${t}` : t).join(', ') || 'N/A'],
-              ['Taktik', (selectedLog.mitre_tactic || []).join(', ') || '-'],
-            ].map(([k, v]) => (
+            {selectedLog.synthetic && (
+              <div className="ld-field ld-field-wide ld-note">
+                <span className="ld-key">Uji sistem</span>
+                <span className="ld-val ld-desc">
+                  Event sintetis dari <span className="mono">stack-verify</span> yang disuntik lewat API Wazuh untuk menguji
+                  pipeline. Bukan serangan, tidak dihitung di ringkasan, peta, maupun daftar penyerang.
+                </span>
+              </div>
+            )}
+            {selectedLog.scenario && (
+              <div className="ld-field ld-field-wide ld-scenario">
+                <span className="ld-key">Skenario</span>
+                <span className="ld-val">
+                  <span className="scn-badge">{selectedLog.scenario.code}</span> {selectedLog.scenario.name}
+                  <span className="ld-sub"> · {selectedLog.scenario.threat}
+                    {selectedLog.scenario.rule_kind === 'bawaan' ? ' · aturan bawaan Wazuh' : ' · aturan IoT Shield'}</span>
+                </span>
+              </div>
+            )}
+            {(() => {
+              const dst = destinationText(selectedLog);
+              return [
+                ['Waktu', formatTimestamp(selectedLog.timestamp)],
+                ['Source IP', selectedLog.has_source_ip === false
+                  ? 'Tidak ada di log (event lokal host)'
+                  : `${selectedLog.source_ip}${selectedLog.source_port ? `:${selectedLog.source_port}` : ''}`],
+                ['Lokasi', `${selectedLog.source_city || '-'}, ${selectedLog.source_country || 'Unknown'}`],
+                ['Service', selectedLog.service ? (selectedLog.port ? `${selectedLog.service}:${selectedLog.port}` : selectedLog.service) : '-'],
+                ['Destination', <>
+                  <span className={dst.known ? '' : 'ld-unknown'}>{dst.main}</span>
+                  {dst.note && <span className="ld-sub"> · {dst.note}</span>}
+                </>],
+                ['Agent', agentText(selectedLog)],
+                ['Rule ID', selectedLog.rule_id || '-'],
+                ['MITRE ATT&CK', (selectedLog.mitre_technique || []).map((t, i) =>
+                  selectedLog.mitre_id?.[i] ? `${selectedLog.mitre_id[i]} ${t}` : t).join(', ') || 'N/A'],
+                ['Taktik', (selectedLog.mitre_tactic || []).join(', ') || '-'],
+                ['Sumber log', selectedLog.location
+                  ? `${selectedLog.location}${selectedLog.log_host ? ` · host ${selectedLog.log_host}` : ''}` : '-'],
+              ];
+            })().map(([k, v]) => (
               <div className="ld-field" key={k}>
                 <span className="ld-key">{k}</span>
                 <span className="ld-val">{v}</span>
@@ -500,10 +532,28 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
               <span className="ld-key">Rule Description</span>
               <span className="ld-val ld-desc">{selectedLog.rule_description}</span>
             </div>
+            {selectedLog.scenario && (
+              <div className="ld-field ld-field-wide">
+                <span className="ld-key">Alasan deteksi</span>
+                <span className="ld-val ld-desc">
+                  {selectedLog.scenario.reason}. Sumber log: {selectedLog.scenario.log_source}.
+                </span>
+              </div>
+            )}
             {selectedLog.full_log && (
               <div className="ld-field ld-field-wide ld-field-log">
-                <span className="ld-key">Full log</span>
+                <span className="ld-key">{selectedLog.correlation ? 'Log pemicu (kejadian terakhir)' : 'Full log'}</span>
                 <pre className="ld-log">{selectedLog.full_log}</pre>
+              </div>
+            )}
+            {selectedLog.correlation?.previous_output && (
+              <div className="ld-field ld-field-wide ld-field-log">
+                <span className="ld-key">
+                  Bukti korelasi: {selectedLog.correlation.evidence_lines} baris log
+                  {selectedLog.correlation.frequency ? ` (ambang ${selectedLog.correlation.frequency} kejadian` : ''}
+                  {selectedLog.correlation.frequency && selectedLog.correlation.truncated ? ', sisanya dipotong Wazuh)' : selectedLog.correlation.frequency ? ')' : ''}
+                </span>
+                <pre className="ld-log ld-log-evidence">{selectedLog.correlation.previous_output}</pre>
               </div>
             )}
           </div>

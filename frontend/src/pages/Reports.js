@@ -38,6 +38,10 @@ const CSV_COLUMNS = [
   { label: 'agent_id', get: (a) => a.agent_id },
   { label: 'agent_name', get: (a) => a.agent_name },
   { label: 'destination_ip', get: (a) => a.destination_ip },
+  { label: 'destination_source', get: (a) => a.destination_source },
+  { label: 'destination_port', get: (a) => a.destination_port },
+  { label: 'scenario', get: (a) => a.scenario?.code },
+  { label: 'scenario_reason', get: (a) => a.scenario?.reason },
 ];
 
 function executiveSummary({ s, periodLabel, sources, services, techniques }) {

@@ -50,7 +50,10 @@ const isTypingTarget = (el) =>
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
-  const [alerts, setAlerts] = useState([]);
+  // allAlerts = apa adanya dari backend, termasuk event uji stack-verify (synthetic). alerts = tanpa event uji;
+  // dipakai semua ringkasan, peta, penyerang, MITRE, dan JAGAD supaya uji sistem tidak terbaca sebagai serangan.
+  const [allAlerts, setAlerts] = useState([]);
+  const alerts = useMemo(() => allAlerts.filter((a) => !a.synthetic), [allAlerts]);
   const [alertsMeta, setAlertsMeta] = useState(null);
   // Kunci konteks (sumber|agent|rentang) dari data yang SEDANG tampil. Peta
   // memakai ini, bukan pilihan sumber, agar tidak menggambar data lama di
@@ -170,7 +173,8 @@ function App() {
       ? `${API_BASE}/api/alerts/demo`
       : `${API_BASE}/api/alerts?${new URLSearchParams({ agent, hours, limit })}`;
     const response = await axios.get(endpoint, { headers: auth.getAuthHeaders() });
-    return response.data;
+    const data = response.data || {};
+    return { ...data, alerts: (data.alerts || []).filter((a) => !a.synthetic) };
   }, [dataSource, settings.hours, settings.limit]);
 
   useEffect(() => {
@@ -316,11 +320,11 @@ function App() {
   }, [dataSource, agentScope, agents]);
 
   const ctx = useMemo(() => ({
-    alerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
+    alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource, setAgentScope,
     settings, updateSettings, backendStatus, backendUptime,
     openJagad, user: auth.getUser(), logout: handleLogout, query,
-  }), [alerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
+  }), [alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource,
     settings, updateSettings, backendStatus, backendUptime, openJagad, handleLogout, query]);
 
@@ -384,6 +388,12 @@ function App() {
             <div className="demo-banner" role="status">
               <span><strong>MODE DEMO.</strong> Data contoh, bukan serangan nyata.</span>
               <button type="button" onClick={() => changeSource('real')}>Beralih ke Real alerts</button>
+            </div>
+          )}
+
+          {dataSource === 'real' && alertsMeta?.environment_label && (
+            <div className="demo-banner env-banner" role="status">
+              <span><strong>LINGKUNGAN UJI.</strong> {alertsMeta.environment_label}</span>
             </div>
           )}
 
