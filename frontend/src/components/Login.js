@@ -65,7 +65,8 @@ const reducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia &&
   window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function Login({ onLoginSuccess }) {
+export default function Login({ onLoginSuccess, mode = 'protect' }) {
+  const academy = mode === 'academy';
   // intro → title → tag → handoff → form (lalu shake / success)
   const [phase, setPhase] = useState(() => (reducedMotion() ? 'form' : 'intro'));
   const [username, setUsername] = useState('');
@@ -160,7 +161,7 @@ export default function Login({ onLoginSuccess }) {
           <div ref={cardLogoRef} className={`lx-card-logo${flipDone ? ' lx-card-logo--on' : ''}`}>
             <Wordmark height={30} />
           </div>
-          <div className="lx-sub">Secure Operations Center</div>
+          <div className="lx-sub">{academy ? 'Academy · ruang belajar SOC' : 'Secure Operations Center'}</div>
         </div>
 
         <form className="lx-form" onSubmit={submit} autoComplete="off">
@@ -168,7 +169,7 @@ export default function Login({ onLoginSuccess }) {
             <span className="lx-label">Username</span>
             <input
               type="text" value={username} onChange={(e) => setUsername(e.target.value)}
-              placeholder="admin" maxLength="50" autoComplete="username"
+              placeholder={academy ? 'username dari guru' : 'admin'} maxLength="50" autoComplete="username"
               disabled={loading} required
             />
           </label>
@@ -197,7 +198,7 @@ export default function Login({ onLoginSuccess }) {
 
           <div className="lx-foot" style={{ '--i': 3 }}>
             <span className="lx-online"><span className="lx-dot" />Sistem online</span>
-            <span>Akses tanpa izin dilarang</span>
+            <span>{academy ? 'Lupa kata sandi? Minta guru me-reset' : 'Akses tanpa izin dilarang'}</span>
           </div>
         </form>
       </div>

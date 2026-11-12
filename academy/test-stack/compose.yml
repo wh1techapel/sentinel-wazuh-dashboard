@@ -1,0 +1,62 @@
+# Stack uji SENTINEL Academy (ADR-02, ADR-11): image produksi -13 dengan kode backend dan build frontend dari worktree
+# di-mount read-only. Membaca fixture alert sintetis di folder ini; tidak punya akses ke volume Wazuh produksi;
+# backend tanpa jalur keluar; hanya terbuka di 127.0.0.1:9447. Banner LINGKUNGAN UJI selalu tampil.
+#   STACK_MODE=academy (bawaan) atau protect, untuk uji regresi tampilan Protect dengan kode yang sama.
+name: sentinel-academy-test
+services:
+  sentinel-backend:
+    image: project-sentinel-backend:2e59b5f-13
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --disable-warning=ExperimentalWarning
+      PORT: "3001"
+      BIND_HOST: 0.0.0.0
+      TRUST_PROXY: "loopback, 172.30.47.0/24"
+      CORS_ORIGINS: https://127.0.0.1:9447
+      SENTINEL_MODE: ${STACK_MODE:-academy}
+      ACADEMY_DB_PATH: /data/academy.db
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+      ALERTS_JSON_PATH: /fixture/alerts.json
+      CLIENT_KEYS_PATH: /fixture/agents.list
+      SENTINEL_ENV_LABEL: "Stack uji SENTINEL (${STACK_MODE:-academy}): alert fixture sintetis, bukan serangan jaringan nyata."
+      SERVER_LAT: "-7.4333"
+      SERVER_LON: "109.2333"
+      SERVER_CITY: Purwokerto
+      SERVER_COUNTRY: Indonesia
+    tmpfs:
+      - /tmp:size=16m
+      - /app/.cache:size=4m,mode=1777
+    volumes:
+      - ../../backend/server.js:/app/server.js:ro
+      - ../../backend/lib:/app/lib:ro
+      - ../../backend/academy:/app/academy:ro
+      - ./fixture:/fixture:ro
+      - ./data:/data
+    networks:
+      a-internal:
+        ipv4_address: 172.30.47.10
+  sentinel-frontend:
+    image: project-sentinel-frontend:2e59b5f-13
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:9447:8443"
+    tmpfs:
+      - /tmp:size=32m
+    volumes:
+      - ../../frontend/build:/usr/share/nginx/html:ro
+      - ./certs/sentinel.pem:/etc/nginx/certs/sentinel.pem:ro
+      - ./certs/sentinel-key.pem:/etc/nginx/certs/sentinel-key.pem:ro
+    depends_on: [sentinel-backend]
+    networks: [a-internal, a-edge]
+networks:
+  a-internal:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.47.0/24 }] }
+  a-edge: {}

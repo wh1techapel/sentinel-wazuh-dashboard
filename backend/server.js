@@ -72,8 +72,31 @@ app.use(helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: false 
 // read. Rejecting with an error here would turn it into a confusing 500.
 app.use(cors({ origin: (origin, cb) => cb(null, isAllowedOrigin(origin)) }));
 app.use(express.json());
-const { router: authRouter, authenticateToken } = require("./auth");
-app.use("/api/auth", authRouter);
+
+// Mode runtime (docs/academy/DECISIONS.md, ADR-01). protect = perilaku build 2e59b5f-13 persis (satu admin dari .env,
+// tanpa database). academy = akun majemuk, peran, dan Personal SOC Workspace; modulnya hanya dimuat di mode ini.
+const MODE = (process.env.SENTINEL_MODE || 'protect').trim().toLowerCase();
+if (MODE !== 'protect' && MODE !== 'academy') {
+  console.error(`FATAL: SENTINEL_MODE harus "protect" atau "academy", bukan "${MODE}"`);
+  process.exit(1);
+}
+
+let academy = null;
+let authenticateToken;
+if (MODE === 'academy') {
+  try {
+    academy = require('./academy').createAcademy({ env: process.env });
+  } catch (err) {
+    console.error(`FATAL: ${err.message}`);
+    process.exit(1);
+  }
+  app.use('/api/auth', academy.authRouter);
+  authenticateToken = academy.authenticate;
+} else {
+  const protectAuth = require("./auth");
+  app.use("/api/auth", protectAuth.router);
+  authenticateToken = protectAuth.authenticateToken;
+}
 
 // Health probe publik & ringan untuk indikator status live di dashboard.
 // Sengaja TANPA auth supaya frontend bisa polling murni untuk tahu "backend
@@ -81,7 +104,10 @@ app.use("/api/auth", authRouter);
 const STARTED_AT = Date.now();
 app.get('/api/health', (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json({ status: 'ok', uptime_s: Math.floor((Date.now() - STARTED_AT) / 1000), ts: Date.now() });
+  const body = { status: 'ok', uptime_s: Math.floor((Date.now() - STARTED_AT) / 1000), ts: Date.now() };
+  // Hanya Academy yang menyebut modenya; respons Protect tetap sama seperti sebelumnya.
+  if (academy) body.mode = 'academy';
+  res.json(body);
 });
 
 const TARGET = {
@@ -152,7 +178,9 @@ app.get('/api/alerts', authenticateToken, async (req, res) => {
 // "MODE DEMO". The target is an RFC 5737 documentation address, never SERVER_IP: inside Docker that is
 // the backend container's own IP, which is not the machine any attack would hit.
 const DEMO_TARGET_IP = '192.0.2.10';
-app.get('/api/alerts/demo', authenticateToken, (req, res) => {
+// Di Academy, data contoh hanya untuk admin dan guru (ADR-09): siswa belajar dari alert Wazuh sungguhan.
+const demoGuard = academy ? [academy.requireRole('admin', 'teacher')] : [];
+app.get('/api/alerts/demo', authenticateToken, ...demoGuard, (req, res) => {
   const SERVER_LAT = parseFloat(process.env.SERVER_LAT || -7.4333);
   const SERVER_LON = parseFloat(process.env.SERVER_LON || 109.2333);
   const SERVER_CITY = process.env.SERVER_CITY || 'Purwokerto';
@@ -253,6 +281,20 @@ app.get('/api/alerts/demo', authenticateToken, (req, res) => {
 // firewall alone. Defaults to 0.0.0.0 to keep the homelab LAN setup working.
 const BIND_HOST = process.env.BIND_HOST || '0.0.0.0';
 
-app.listen(PORT, BIND_HOST, () => {
-  console.log(`Backend running on http://${BIND_HOST}:${PORT}`);
-});
+// Route Personal SOC Workspace dan manajemen kelas (mode academy saja).
+if (academy) academy.mount(app, { alertsService });
+
+// require.main: tes memuat app tanpa membuka port. Saat dijalankan sebagai `node server.js`, perilakunya sama.
+if (require.main === module) {
+  app.listen(PORT, BIND_HOST, () => {
+    console.log(`Backend running on http://${BIND_HOST}:${PORT}`);
+  });
+  if (academy) {
+    // Tutup database dengan rapi saat container dihentikan (WAL di-checkpoint).
+    for (const sig of ['SIGTERM', 'SIGINT']) {
+      process.on(sig, () => { academy.close(); process.exit(0); });
+    }
+  }
+}
+
+module.exports = { app, academy, alertsService, MODE };

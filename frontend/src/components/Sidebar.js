@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from 'react';
 import Icon from './Icon';
 import { Wordmark, MonogramS } from './Logo';
 import { Link } from '../utils/router';
-import { NAV_GROUPS } from '../nav';
+import { navGroups } from '../nav';
 import { useSentinel } from '../context';
 import { fmtRelative, fmtNumber } from '../utils/format';
 import { wazuhDashboardUrl } from '../utils/settings';
+import { roleLabel, initials } from '../utils/academy';
 import './Sidebar.css';
 
 function NavItem({ item, active, badge, onClick }) {
@@ -37,7 +38,9 @@ function NavItem({ item, active, badge, onClick }) {
 /* Pemilih konteks data: mode (Demo/Real) + sumber (semua / agent tertentu).
    Semua halaman membaca konteks yang sama, jadi pilihan ini ada di atas navigasi. */
 function SourceSwitcher() {
-  const { dataSource, agentScope, agents, scopeLabel, changeSource } = useSentinel();
+  const { dataSource, agentScope, agents, scopeLabel, changeSource, isAcademy, user } = useSentinel();
+  // Academy: siswa hanya memakai alert Wazuh sungguhan (ADR-09).
+  const canDemo = !(isAcademy && user?.role === 'student');
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
 
@@ -86,15 +89,17 @@ function SourceSwitcher() {
             <span className="sb-pop-text">Real alerts<small>Event Wazuh dari alerts.json</small></span>
             {dataSource === 'real' && <Icon name="check" size={15} className="sb-pop-check" />}
           </button>
-          <button
-            type="button" role="menuitemradio" aria-checked={dataSource === 'demo'}
-            className={`sb-pop-item${dataSource === 'demo' ? ' active' : ''}`}
-            onClick={() => { changeSource('demo'); setOpen(false); }}
-          >
-            <span className="sb-source-dot demo" />
-            <span className="sb-pop-text">Demo data<small>Contoh statis, bukan serangan nyata</small></span>
-            {dataSource === 'demo' && <Icon name="check" size={15} className="sb-pop-check" />}
-          </button>
+          {canDemo && (
+            <button
+              type="button" role="menuitemradio" aria-checked={dataSource === 'demo'}
+              className={`sb-pop-item${dataSource === 'demo' ? ' active' : ''}`}
+              onClick={() => { changeSource('demo'); setOpen(false); }}
+            >
+              <span className="sb-source-dot demo" />
+              <span className="sb-pop-text">Demo data<small>Contoh statis, bukan serangan nyata</small></span>
+              {dataSource === 'demo' && <Icon name="check" size={15} className="sb-pop-check" />}
+            </button>
+          )}
 
           {dataSource === 'real' && (
             <>
@@ -169,9 +174,11 @@ function SystemStatus() {
 }
 
 export default function Sidebar({ mode, activeId, criticalCount, jagadOpen, onToggle, onJagad, isOverlay }) {
-  const { settings, user, logout } = useSentinel();
+  const { settings, user, logout, mode: appMode, isAcademy } = useSentinel();
   const rail = mode === 'rail';
   const username = user?.username || 'admin';
+  const displayName = user?.display_name || username;
+  const groups = navGroups(appMode, user?.role);
   const toggleIcon = isOverlay && !rail ? 'close' : rail ? 'expand' : 'collapse';
   const toggleLabel = isOverlay && !rail ? 'Tutup menu' : rail ? 'Lebarkan sidebar' : 'Ciutkan sidebar';
 
@@ -182,7 +189,7 @@ export default function Sidebar({ mode, activeId, criticalCount, jagadOpen, onTo
           <MonogramS size={30} className="sb-brand-mark" />
           <span className="sb-brand-text">
             <Wordmark height={21} className="sb-wordmark" />
-            <span className="sb-brand-sub">Wazuh SOC platform</span>
+            <span className="sb-brand-sub">{isAcademy ? 'Academy · belajar SOC' : 'Wazuh SOC platform'}</span>
           </span>
         </Link>
         <button type="button" className="sb-toggle" onClick={onToggle} aria-label={toggleLabel} title={`${toggleLabel} ( [ )`}>
@@ -193,7 +200,7 @@ export default function Sidebar({ mode, activeId, criticalCount, jagadOpen, onTo
       <SourceSwitcher />
 
       <nav className="sb-nav">
-        {NAV_GROUPS.map((g) => (
+        {groups.map((g) => (
           <div className="sb-group" key={g.label}>
             <div className="sb-group-label">{g.label}</div>
             {g.items.map((item) => (
@@ -210,26 +217,31 @@ export default function Sidebar({ mode, activeId, criticalCount, jagadOpen, onTo
       </nav>
 
       <div className="sb-foot">
-        <a
-          className="sb-item"
-          href={wazuhDashboardUrl(settings)}
-          target="_blank"
-          rel="noopener noreferrer"
-          data-tip="Wazuh dashboard"
-        >
-          <Icon name="external" />
-          <span className="sb-label">Wazuh dashboard</span>
-        </a>
+        {/* Wazuh Academy tidak memakai Wazuh dashboard (ADR-09, ADR-10), jadi link-nya hanya ada di Protect. */}
+        {!isAcademy && (
+          <a
+            className="sb-item"
+            href={wazuhDashboardUrl(settings)}
+            target="_blank"
+            rel="noopener noreferrer"
+            data-tip="Wazuh dashboard"
+          >
+            <Icon name="external" />
+            <span className="sb-label">Wazuh dashboard</span>
+          </a>
+        )}
         <NavItem
           item={{ id: 'settings', path: '/settings', label: 'Pengaturan', icon: 'settings' }}
           active={activeId === 'settings'}
         />
         <SystemStatus />
         <div className="sb-user">
-          <span className="sb-avatar" aria-hidden="true">{username.slice(0, 2).toUpperCase()}</span>
+          <span className="sb-avatar" aria-hidden="true">{isAcademy ? initials(user) : username.slice(0, 2).toUpperCase()}</span>
           <span className="sb-user-text">
-            <span className="sb-user-name">{username}</span>
-            <span className="sb-user-role">{user?.role === 'admin' ? 'Administrator' : 'Analis SOC'}</span>
+            <span className="sb-user-name" title={isAcademy ? username : undefined}>{isAcademy ? displayName : username}</span>
+            <span className="sb-user-role">
+              {roleLabel(user)}{isAcademy && user?.class_name ? ` · ${user.class_name}` : ''}
+            </span>
           </span>
           <button type="button" className="sb-logout" onClick={logout} aria-label="Keluar" data-tip="Keluar">
             <Icon name="logout" size={17} />

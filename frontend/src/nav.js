@@ -24,11 +24,36 @@ export const NAV_GROUPS = [
   },
 ];
 
-const PAGES = [
-  ...NAV_GROUPS.flatMap((g) => g.items.filter((i) => i.path).map((i) => ({ ...i, group: g.label }))),
-  { id: 'settings', path: '/settings', label: 'Pengaturan', icon: 'settings', group: 'Sistem' },
-];
+// Mode Academy (ADR-01): workspace pribadi untuk semua peran, kelola kelas untuk guru dan admin.
+const WORKSPACE_GROUP = {
+  label: 'Workspace',
+  items: [
+    { id: 'cases', path: '/cases', label: 'Kasus', icon: 'briefcase' },
+    { id: 'history', path: '/history', label: 'Riwayat', icon: 'clock' },
+  ],
+};
+const CLASS_GROUP = {
+  label: 'Kelas',
+  items: [
+    { id: 'classes', path: '/classes', label: 'Kelola kelas', icon: 'users' },
+    { id: 'review', path: '/review', label: 'Tinjau siswa', icon: 'clipboard' },
+  ],
+};
 
-export function pageFor(path) {
-  return PAGES.find((p) => p.path === path) || null;
+export function navGroups(mode = 'protect', role = null) {
+  if (mode !== 'academy') return NAV_GROUPS;
+  const groups = [NAV_GROUPS[0], NAV_GROUPS[1], WORKSPACE_GROUP, NAV_GROUPS[2]];
+  if (role === 'admin' || role === 'teacher') groups.push(CLASS_GROUP);
+  return groups;
+}
+
+const SETTINGS_PAGE = { id: 'settings', path: '/settings', label: 'Pengaturan', icon: 'settings', group: 'Sistem' };
+
+// Halaman yang boleh dibuka di mode dan peran ini. Path lain dianggap tidak ada (dashboard kembali ke Overview).
+export function pageFor(path, mode = 'protect', role = null) {
+  const pages = [
+    ...navGroups(mode, role).flatMap((g) => g.items.filter((i) => i.path).map((i) => ({ ...i, group: g.label }))),
+    SETTINGS_PAGE,
+  ];
+  return pages.find((p) => p.path === path) || null;
 }

@@ -9,6 +9,8 @@ import {
   DEFAULT_SETTINGS, REFRESH_OPTIONS, HOURS_OPTIONS, LIMIT_OPTIONS, isHttpUrl, wazuhDashboardUrl,
 } from '../utils/settings';
 import { fmtNumber, fmtDateTime } from '../utils/format';
+import { roleLabel } from '../utils/academy';
+import ChangePasswordForm from '../academy/ChangePasswordForm';
 import './pages.css';
 
 const hoursLabel = (h) => (h % 24 === 0 && h >= 24 ? `${h / 24} hari` : `${h} jam`);
@@ -54,7 +56,9 @@ const fmtUptime = (s) => {
 };
 
 export default function Settings() {
-  const { settings, updateSettings, backendStatus, backendUptime, alertsMeta, lastFetch, dataSource } = useSentinel();
+  const {
+    settings, updateSettings, backendStatus, backendUptime, alertsMeta, lastFetch, dataSource, isAcademy, user, updateUser,
+  } = useSentinel();
   const [url, setUrl] = useState(settings.wazuhUrl);
   const [urlError, setUrlError] = useState('');
   const [urlSaved, setUrlSaved] = useState(false);
@@ -84,7 +88,9 @@ export default function Settings() {
     <>
       <div className="page-intro">
         <div className="page-intro-text">
-          Preferensi tersimpan di browser ini saja dan tidak mengubah konfigurasi server atau Wazuh.
+          {isAcademy
+            ? 'Preferensi tersimpan di akun Anda, jadi ikut ke komputer mana pun Anda masuk. Pengaturan ini tidak mengubah server atau Wazuh.'
+            : 'Preferensi tersimpan di browser ini saja dan tidak mengubah konfigurasi server atau Wazuh.'}
         </div>
         <div className="page-actions">
           <button
@@ -96,6 +102,21 @@ export default function Settings() {
           </button>
         </div>
       </div>
+
+      {isAcademy && (
+        <Card title="Akun">
+          <div className="grid-2 acx-account">
+            <dl className="kv">
+              <dt>Nama</dt><dd>{user?.display_name || '-'}</dd>
+              <dt>Username</dt><dd className="mono">{user?.username || '-'}</dd>
+              <dt>Peran</dt><dd>{roleLabel(user)}</dd>
+              {user?.class_name && <><dt>Kelas</dt><dd>{user.class_name}</dd></>}
+              <dt>Login terakhir</dt><dd>{user?.last_login_at ? fmtDateTime(user.last_login_at) : '-'}</dd>
+            </dl>
+            <ChangePasswordForm user={user} onDone={updateUser} />
+          </div>
+        </Card>
+      )}
 
       <Card title="Data & pembaruan">
         <Row
@@ -120,7 +141,7 @@ export default function Settings() {
         </Row>
       </Card>
 
-      <Card title="Integrasi">
+      {!isAcademy && <Card title="Integrasi">
         <Row
           title="URL Wazuh dashboard"
           help={<>Tujuan link &ldquo;Wazuh dashboard&rdquo; di sidebar. Kosongkan untuk memakai <span className="mono">{`https://${window.location.hostname}/`}</span>.</>}
@@ -142,7 +163,7 @@ export default function Settings() {
             {!urlError && <div className="set-help mono">Aktif: {wazuhDashboardUrl(settings)}</div>}
           </form>
         </Row>
-      </Card>
+      </Card>}
 
       <div className="grid-2">
         <Card title="Status sistem">

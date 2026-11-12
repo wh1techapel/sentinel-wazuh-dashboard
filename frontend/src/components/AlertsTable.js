@@ -55,7 +55,8 @@ const IconSort = ({ dir }) => (
   </svg>
 );
 
-function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selectedId, onSelectId, onInvestigateIp, onAnalyzeIp }) {
+// detailActions: tombol tambahan di panel detail (mis. "Tambah ke kasus" di mode Academy).
+function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selectedId, onSelectId, onInvestigateIp, onAnalyzeIp, detailActions }) {
   const [inputValue, setInputValue] = useState(searchTerm || '');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
@@ -477,6 +478,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
               {onAnalyzeIp && (
                 <button className="ld-action" onClick={() => onAnalyzeIp(selectedLog.source_ip)}>Analisis JAGAD</button>
               )}
+              {detailActions && detailActions(selectedLog)}
               <button className="ld-close" onClick={() => setSelectedLog(null)} aria-label="Tutup detail">✕</button>
             </div>
           </div>

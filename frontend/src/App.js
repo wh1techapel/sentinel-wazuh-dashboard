@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback, lazy, Suspense } from 'react';
 import axios from 'axios';
 import Login from './components/Login';
 import JAGAD from './components/JAGAD';
@@ -19,8 +19,17 @@ import { setDisplayTz } from './utils/format';
 import { summarize } from './utils/aggregate';
 import { SentinelContext } from './context';
 import { pageFor } from './nav';
+import { fetchMode, modeFromUser } from './utils/mode';
+import { academyApi, prefsPayload, splitPrefs, clearPersonalStorage } from './utils/academy';
+import ForcedPasswordChange from './academy/ForcedPasswordChange';
 import './App.css';
 import './Layout.css';
+
+// Halaman Academy dimuat terpisah (code splitting): dashboard Protect tidak pernah mengunduhnya.
+const Cases = lazy(() => import('./academy/pages/Cases'));
+const History = lazy(() => import('./academy/pages/History'));
+const Classes = lazy(() => import('./academy/pages/Classes'));
+const Review = lazy(() => import('./academy/pages/Review'));
 
 const PAGES = {
   overview: Overview,
@@ -30,6 +39,10 @@ const PAGES = {
   agents: Agents,
   reports: Reports,
   settings: Settings,
+  cases: Cases,
+  history: History,
+  classes: Classes,
+  review: Review,
 };
 
 function useMedia(query) {
@@ -50,6 +63,17 @@ const isTypingTarget = (el) =>
 function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [authChecking, setAuthChecking] = useState(true);
+  const [user, setUser] = useState(() => auth.getUser());
+  // Mode backend (ADR-01): dari /api/health, atau dari bentuk akun bila health belum terjangkau. Bawaan: protect.
+  const [healthMode, setHealthMode] = useState(null);
+  const mode = healthMode || modeFromUser(user) || 'protect';
+  const isAcademy = mode === 'academy';
+  const modeRef = useRef(mode);
+  modeRef.current = mode;
+  // Akun Academy dengan kata sandi awal: hanya layar ganti kata sandi, belum ada data yang dimuat.
+  const mustChangePassword = isAcademy && !!user?.must_change_password;
+  const active = isAuthenticated && !mustChangePassword;
+  const [prefsReady, setPrefsReady] = useState(false);
   // allAlerts = apa adanya dari backend, termasuk event uji stack-verify (synthetic). alerts = tanpa event uji;
   // dipakai semua ringkasan, peta, penyerang, MITRE, dan JAGAD supaya uji sistem tidak terbaca sebagai serangan.
   const [allAlerts, setAlerts] = useState([]);
@@ -83,15 +107,22 @@ function App() {
   const closeTimerRef = useRef(null);
 
   const { path, query } = useLocation();
-  const page = pageFor(path);
+  const page = pageFor(path, mode, user?.role);
 
   setDisplayTz(settings.tz);
+
+  useEffect(() => {
+    let cancelled = false;
+    fetchMode().then((m) => { if (!cancelled && m) setHealthMode(m); });
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     const checkAuth = async () => {
       if (auth.isAuthenticated()) {
         const valid = await auth.verifyToken(API_BASE);
         if (valid) {
+          setUser(auth.getUser());
           setIsAuthenticated(true);
         } else {
           auth.removeToken();
@@ -106,7 +137,10 @@ function App() {
     const interceptor = axios.interceptors.response.use(
       (response) => response,
       (error) => {
-        if (error.response?.status === 401 || error.response?.status === 403) {
+        // Protect: 401/403 = token tidak sah. Academy: 403 berarti "tidak diizinkan" (sesi tetap sah),
+        // jadi hanya 401 yang mengakhiri sesi.
+        const status = error.response?.status;
+        if (status === 401 || (status === 403 && modeRef.current !== 'academy')) {
           auth.removeToken();
           setIsAuthenticated(false);
         }
@@ -178,17 +212,71 @@ function App() {
   }, [dataSource, settings.hours, settings.limit]);
 
   useEffect(() => {
-    if (isAuthenticated) fetchAlerts();
-  }, [isAuthenticated, fetchAlerts]);
+    if (active) fetchAlerts();
+  }, [active, fetchAlerts]);
 
   // Polling real-time: pada mode Real, ambil ulang alerts secara SENYAP
   // (tanpa spinner / tanpa mengosongkan peta), sehingga serangan baru muncul
   // sendiri lewat animasi pop-in di peta tanpa perlu refresh manual.
   useEffect(() => {
-    if (!isAuthenticated || dataSource !== 'real' || !settings.refreshSec) return;
+    if (!active || dataSource !== 'real' || !settings.refreshSec) return;
     const id = setInterval(() => fetchAlerts(true), settings.refreshSec * 1000);
     return () => clearInterval(id);
-  }, [isAuthenticated, dataSource, settings.refreshSec, fetchAlerts]);
+  }, [active, dataSource, settings.refreshSec, fetchAlerts]);
+
+  // ── Academy: profil terbaru dan preferensi akun ─────────────────────────
+  // Preferensi mengikuti akun, bukan browser (ADR-07), jadi siswa mendapat tampilannya sendiri di komputer lab mana pun.
+  useEffect(() => {
+    if (!isAuthenticated || !isAcademy) return undefined;
+    let cancelled = false;
+    (async () => {
+      try {
+        const { user: fresh } = await academyApi.me();
+        if (cancelled) return;
+        auth.setToken(auth.getToken(), fresh);
+        setUser(fresh);
+        if (fresh.must_change_password) return;
+        const prefs = await academyApi.getPreferences();
+        if (cancelled) return;
+        const { settingsPatch, dataSource: ds, agentScope: scope, sidebarCollapsed } = splitPrefs(prefs.data);
+        if (Object.keys(settingsPatch).length) {
+          setSettings((prev) => {
+            const next = { ...prev, ...settingsPatch };
+            saveSettings(next);
+            return next;
+          });
+        }
+        if (ds) setDataSource(ds);
+        if (scope) setAgentScope(scope);
+        if (sidebarCollapsed !== undefined) setSbCollapsed(sidebarCollapsed);
+      } catch {
+        /* preferensi lokal tetap dipakai */
+      } finally {
+        if (!cancelled) setPrefsReady(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isAuthenticated, isAcademy, user?.must_change_password]);
+
+  const accountPrefs = useMemo(
+    () => prefsPayload({ settings, dataSource, agentScope, sidebarCollapsed: sbCollapsed }),
+    [settings, dataSource, agentScope, sbCollapsed]
+  );
+  const savedPrefsRef = useRef('');
+  useEffect(() => {
+    if (!isAcademy || !active || !prefsReady) return undefined;
+    const key = JSON.stringify(accountPrefs);
+    if (key === savedPrefsRef.current) return undefined;
+    const t = setTimeout(() => {
+      academyApi.savePreferences(accountPrefs).then(() => { savedPrefsRef.current = key; }).catch(() => {});
+    }, 800);
+    return () => clearTimeout(t);
+  }, [isAcademy, active, prefsReady, accountPrefs]);
+
+  // Siswa belajar dari alert Wazuh sungguhan; data contoh hanya untuk guru dan admin (ADR-09).
+  useEffect(() => {
+    if (isAcademy && user?.role === 'student' && dataSource !== 'real') setDataSource('real');
+  }, [isAcademy, user?.role, dataSource]);
 
   // Daftar sumber terpantau (Local + agent Wazuh) untuk pemilih sumber.
   // Hanya relevan di mode Real; demo tidak punya agent.
@@ -202,8 +290,8 @@ function App() {
   }, []);
 
   useEffect(() => {
-    if (isAuthenticated && dataSource === 'real') fetchAgents();
-  }, [isAuthenticated, dataSource, fetchAgents]);
+    if (active && dataSource === 'real') fetchAgents();
+  }, [active, dataSource, fetchAgents]);
 
   // Status backend real-time: polling ringan ke /api/health (publik) tiap 10s.
   // Online = backend menjawab, Offline = tidak terjangkau. Tidak ada status
@@ -221,6 +309,7 @@ function App() {
         if (!cancelled) {
           setBackendStatus(res.ok ? 'online' : 'offline');
           setBackendUptime(body?.uptime_s ?? null);
+          if (body?.mode === 'academy') setHealthMode('academy');
         }
       } catch {
         if (!cancelled) setBackendStatus('offline');
@@ -270,6 +359,16 @@ function App() {
     setAlerts([]);
     setAlertsKey('');
     loadedKeyRef.current = '';
+    if (modeRef.current === 'academy') {
+      // Komputer lab dipakai bergantian: preferensi akun ini tidak boleh terbawa ke pengguna berikutnya.
+      clearPersonalStorage();
+      setSettings(loadSettings());
+      setDataSource('real');
+      setAgentScope('all');
+      setPrefsReady(false);
+      savedPrefsRef.current = '';
+      setUser(null);
+    }
   }, []);
 
   const changeSource = useCallback((source, scope) => {
@@ -277,10 +376,10 @@ function App() {
     if (scope !== undefined) setAgentScope(scope);
   }, []);
 
-  // Path tak dikenal → kembali ke Overview (tanpa menambah riwayat).
+  // Path tak dikenal (atau tidak tersedia untuk mode/peran ini) → kembali ke Overview (tanpa menambah riwayat).
   useEffect(() => {
-    if (isAuthenticated && !page) navigate('/', { replace: true });
-  }, [isAuthenticated, page]);
+    if (active && !page) navigate('/', { replace: true });
+  }, [active, page]);
 
   // Pindah halaman: tutup sidebar overlay, scroll ke atas, perbarui judul tab.
   useEffect(() => {
@@ -293,7 +392,7 @@ function App() {
 
   // Shortcut keyboard: [ sidebar, J JAGAD, / cari alert, Esc tutup overlay.
   useEffect(() => {
-    if (!isAuthenticated) return;
+    if (!active) return;
     const onKey = (e) => {
       if (e.key === 'Escape') { setSbOverlay(false); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
@@ -307,7 +406,7 @@ function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [isAuthenticated, toggleSidebar, toggleJagad, path]);
+  }, [active, toggleSidebar, toggleJagad, path]);
 
   const summary = useMemo(() => summarize(alerts, alertsMeta?.rollups), [alerts, alertsMeta]);
 
@@ -319,14 +418,19 @@ function App() {
     return a.local ? `Local · ${a.name}` : a.name;
   }, [dataSource, agentScope, agents]);
 
+  const updateUser = useCallback((next) => {
+    auth.setToken(auth.getToken(), next);
+    setUser(next);
+  }, []);
+
   const ctx = useMemo(() => ({
     alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource, setAgentScope,
     settings, updateSettings, backendStatus, backendUptime,
-    openJagad, user: auth.getUser(), logout: handleLogout, query,
+    openJagad, user, updateUser, logout: handleLogout, query, mode, isAcademy,
   }), [alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource,
-    settings, updateSettings, backendStatus, backendUptime, openJagad, handleLogout, query]);
+    settings, updateSettings, backendStatus, backendUptime, openJagad, user, updateUser, handleLogout, query, mode, isAcademy]);
 
   if (authChecking) {
     return (
@@ -348,7 +452,11 @@ function App() {
   }
 
   if (!isAuthenticated) {
-    return <Login onLoginSuccess={() => setIsAuthenticated(true)} />;
+    return <Login mode={mode} onLoginSuccess={() => { setUser(auth.getUser()); setIsAuthenticated(true); }} />;
+  }
+
+  if (mustChangePassword) {
+    return <ForcedPasswordChange user={user} onDone={updateUser} onLogout={handleLogout} />;
   }
 
   const Page = page ? PAGES[page.id] : null;
@@ -405,7 +513,9 @@ function App() {
           )}
 
           <main className={`sn-page page-${page?.id || 'none'}`}>
-            {Page && <Page />}
+            <Suspense fallback={<div className="sn-empty"><span className="sn-empty-text">Memuat halaman…</span></div>}>
+              {Page && <Page />}
+            </Suspense>
           </main>
         </div>
 

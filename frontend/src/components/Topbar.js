@@ -13,7 +13,7 @@ const TZ_LIST = [
 /* Topbar = status + aksi global untuk halaman yang sedang dibuka.
    Navigasi dan pemilihan sumber data ada di sidebar. */
 export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad }) {
-  const { backendStatus, dataSource, lastFetch, refresh, isLoading, settings, updateSettings } = useSentinel();
+  const { backendStatus, dataSource, lastFetch, refresh, isLoading, settings, updateSettings, isAcademy } = useSentinel();
   const [tzOpen, setTzOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
   const clockRef = useRef(null);
@@ -49,6 +49,11 @@ export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad }) {
         {page && <span className="tb-crumb-group">{page.group}</span>}
         {page && <Icon name="chevronRight" size={14} className="tb-crumb-sep" />}
         <h1 className="tb-crumb-title">{page?.label || ''}</h1>
+        {isAcademy && (
+          <span className="tb-academy" title="SENTINEL Academy: lingkungan belajar, terpisah dari pemantauan produksi">
+            Academy
+          </span>
+        )}
         {dataSource === 'demo' && (
           <span className="tb-demo" title="Data contoh statis, bukan serangan nyata. Ganti di Sumber data pada sidebar.">
             Demo

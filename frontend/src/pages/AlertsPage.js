@@ -3,6 +3,8 @@ import AlertsTable from '../components/AlertsTable';
 import KpiStrip from '../components/KpiStrip';
 import DataNotice from '../components/DataNotice';
 import Icon from '../components/Icon';
+import AddToCase from '../academy/AddToCase';
+import SavedQueries from '../academy/SavedQueries';
 import { useSentinel } from '../context';
 import { navigate, buildUrl } from '../utils/router';
 import { summarize, matchesText } from '../utils/aggregate';
@@ -24,7 +26,9 @@ const FILTERS = [
 export default function AlertsPage() {
   // allAlerts memuat event uji stack-verify (berlabel), alerts tidak. Tabel menampilkan semuanya agar tidak ada
   // yang disembunyikan; ringkasan di atasnya hanya menghitung event nyata.
-  const { alerts: realAlerts, allAlerts: alerts, alertsMeta, isLoading, query, openJagad } = useSentinel();
+  const { alerts: realAlerts, allAlerts: alerts, alertsMeta, isLoading, query, openJagad, isAcademy, dataSource } = useSentinel();
+  // Academy: alert Wazuh sungguhan bisa dijadikan bukti kasus (data contoh tidak).
+  const detailActions = isAcademy && dataSource === 'real' ? (a) => <AddToCase alert={a} /> : undefined;
 
   const active = FILTERS.filter((f) => query[f.key]);
   const q = query.q || '';
@@ -58,6 +62,8 @@ export default function AlertsPage() {
       />
       <DataNotice meta={alertsMeta} />
 
+      {isAcademy && <SavedQueries path="/alerts" />}
+
       {active.length > 0 && (
         <div className="filter-bar">
           <span className="filter-bar-label"><Icon name="filter" size={13} /> Filter</span>
@@ -85,6 +91,7 @@ export default function AlertsPage() {
         onSelectId={(id) => setQuery({ id: id ?? undefined })}
         onInvestigateIp={(ip) => navigate(buildUrl('/attackers', { ip }))}
         onAnalyzeIp={(ip) => openJagad(realAlerts.filter((a) => a.source_ip === ip), `IP ${ip}`)}
+        detailActions={detailActions}
       />
     </>
   );

@@ -1,0 +1,7 @@
+# Dibuat oleh make-env.sh dan run-e2e.sh; berisi rahasia sekali pakai atau hasil uji.
+.env
+secrets/
+certs/
+fixture/
+data/
+out/
