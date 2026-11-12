@@ -1,15 +1,21 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import Icon from '../components/Icon';
 import { Card, Empty, Notice, SevTag } from '../components/ui';
 import { Link, buildUrl } from '../utils/router';
+import { useSentinel } from '../context';
 import { fmtDateTime } from '../utils/format';
 import { destinationText } from '../utils/scenarios';
 import { SEV_LABEL } from '../utils/severity';
-import { VERDICTS, VERDICT_LABEL, CASE_SEVERITIES, errorText } from '../utils/academy';
+import {
+  VERDICTS, VERDICT_LABEL, CASE_SEVERITIES, CASE_CATEGORIES, CATEGORY_LABEL, CONFIDENCE, CONFIDENCE_LABEL,
+  FEEDBACK_KINDS, FEEDBACK_LABEL, errorText,
+} from '../utils/academy';
+import { reportChecklist, wazuhArchiveHint } from '../utils/incident';
 import './academy.css';
 
-/* Satu kasus investigasi: penilaian, bukti (urut waktu kejadian = linimasa), catatan, dan kesimpulan.
-   readOnly dipakai guru saat meninjau; tanpa readOnly, actions berisi pemanggil API milik siswa sendiri. */
+/* Satu kasus investigasi: penilaian dan klasifikasi, kelengkapan laporan, tinjauan guru, bukti (urut waktu kejadian =
+   linimasa), catatan, dan kesimpulan. readOnly dipakai guru saat meninjau; actions berisi pemanggil API milik siswa.
+   feedback (opsional, mode tinjauan): { add(kind, body), remove(id), canDelete(fb) }. */
 
 function Seg({ value, options, onChange, disabled, label }) {
   return (
@@ -24,7 +30,7 @@ function Seg({ value, options, onChange, disabled, label }) {
   );
 }
 
-function EvidenceItem({ ev, readOnly, actions, onChanged }) {
+function EvidenceItem({ ev, readOnly, actions, onChanged, present }) {
   const a = ev.alert || {};
   const [note, setNote] = useState(ev.note || '');
   const [state, setState] = useState('');
@@ -33,6 +39,7 @@ function EvidenceItem({ ev, readOnly, actions, onChanged }) {
   const source = a.has_source_ip === false ? 'Tidak ada di log (event lokal host)' : `${a.source_ip || '-'}${a.source_port ? `:${a.source_port}` : ''}`;
   const where = a.has_external_ip ? ` · ${a.source_city || '?'}, ${a.source_country || '?'}` : '';
   const mitre = (a.mitre_technique || []).map((t, i) => (a.mitre_id?.[i] ? `${a.mitre_id[i]} ${t}` : t)).join(', ');
+  const archive = wazuhArchiveHint(a.timestamp);
 
   const saveNote = async () => {
     if (readOnly || note === (ev.note || '')) return;
@@ -59,6 +66,13 @@ function EvidenceItem({ ev, readOnly, actions, onChanged }) {
           <dt>Tujuan</dt><dd>{dst.main}{dst.note ? <span className="ld-sub"> · {dst.note}</span> : null}</dd>
           <dt>Agent</dt><dd>{a.agent_name ? `${a.agent_name} (#${a.agent_id})` : '-'}</dd>
           {mitre && <><dt>MITRE</dt><dd>{mitre}</dd></>}
+          <dt>Referensi</dt>
+          <dd className="ev-ref">
+            <span className="mono">Wazuh alert {ev.alert_id}</span>
+            {present
+              ? <span className="ev-live"> · ada di data yang sedang dimuat</span>
+              : <span className="ev-gone"> · tidak ada di data yang sedang dimuat (di luar rentang waktu atau sudah dirotasi Wazuh); salinan ini tetap tersimpan{archive ? <>, arsip asli: <span className="mono">{archive}</span></> : null}</span>}
+          </dd>
         </dl>
         {(a.full_log || a.correlation?.previous_output) && (
           <details className="ev-log">
@@ -75,7 +89,7 @@ function EvidenceItem({ ev, readOnly, actions, onChanged }) {
               onChange={(e) => { setNote(e.target.value); setState(''); }} onBlur={saveNote} aria-label="Catatan bukti" />
             <div className="ev-note-foot">
               <span className="acx-help">{state}</span>
-              <Link to={buildUrl('/alerts', { id: ev.alert_id })} className="sn-card-link">Cari di Security alerts</Link>
+              {present && <Link to={buildUrl('/alerts', { id: ev.alert_id })} className="sn-card-link">Buka di Security alerts</Link>}
               <button type="button" className="sn-btn acx-danger" onClick={async () => {
                 if (!window.confirm('Hapus bukti ini dari kasus?')) return;
                 try { await actions.deleteEvidence(ev.id); onChanged(); } catch (err) { setState(errorText(err)); }
@@ -131,9 +145,93 @@ function NoteItem({ note, readOnly, actions, onChanged }) {
   );
 }
 
-export default function CaseView({ data, readOnly = false, actions, onChanged, onDeleted, backTo, backLabel }) {
+export function ReviewBadge({ state }) {
+  if (!state) return null;
+  return <span className={`fb-badge fb-${state}`}>{FEEDBACK_LABEL[state]}</span>;
+}
+
+// Tinjauan guru: siswa membaca, guru kelasnya menulis (komentar, perlu perbaikan, disetujui). Bukan nilai.
+function FeedbackCard({ data, feedback, onChanged }) {
+  const [kind, setKind] = useState('comment');
+  const [body, setBody] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const items = data.feedback || [];
+  const needsBody = kind !== 'approved';
+
+  const submit = async (e) => {
+    e.preventDefault();
+    setBusy(true);
+    setError('');
+    try { await feedback.add(kind, body.trim()); setBody(''); onChanged(); } catch (err) { setError(errorText(err)); } finally { setBusy(false); }
+  };
+
+  return (
+    <Card title="Tinjauan guru" sub={feedback ? 'Umpan balik Anda tersimpan terpisah dan tidak mengubah tulisan siswa.' : 'Umpan balik dari guru kelas Anda.'}
+      action={<ReviewBadge state={data.review_state} />}>
+      {items.length === 0 && <div className="sn-empty-text fb-empty">{feedback ? 'Belum ada umpan balik.' : 'Belum ada umpan balik guru.'}</div>}
+      {items.length > 0 && (
+        <ul className="fb-list">
+          {items.map((f) => (
+            <li key={f.id} className={`fb-item fb-item-${f.kind}`}>
+              <div className="fb-meta">
+                <span className={`fb-badge fb-${f.kind}`}>{FEEDBACK_LABEL[f.kind]}</span>
+                <span>{f.author_name || 'Guru'} · {fmtDateTime(f.created_at)}</span>
+                {feedback?.canDelete(f) && (
+                  <button type="button" className="acx-link acx-link-danger" onClick={async () => {
+                    if (!window.confirm('Hapus umpan balik ini?')) return;
+                    try { await feedback.remove(f.id); onChanged(); } catch (err) { setError(errorText(err)); }
+                  }}>Hapus</button>
+                )}
+              </div>
+              {f.body && <p className="fb-body">{f.body}</p>}
+            </li>
+          ))}
+        </ul>
+      )}
+      {feedback && (
+        <form className="fb-form" onSubmit={submit}>
+          <Seg label="Jenis umpan balik" value={kind} options={FEEDBACK_KINDS} onChange={setKind} />
+          <textarea className="sn-input acx-textarea" rows={3} maxLength={5000} value={body} aria-label="Isi umpan balik"
+            placeholder={kind === 'approved' ? 'Catatan persetujuan (opsional)' : 'Apa yang sudah baik, apa yang perlu dilengkapi atau diperbaiki?'}
+            onChange={(e) => setBody(e.target.value)} />
+          {error && <div className="set-error" role="alert">{error}</div>}
+          <div>
+            <button type="submit" className="sn-btn primary" disabled={busy || (needsBody && !body.trim())}>
+              <Icon name="check" size={15} /> Kirim umpan balik
+            </button>
+          </div>
+        </form>
+      )}
+      {!feedback && error && <div className="set-error">{error}</div>}
+    </Card>
+  );
+}
+
+function Checklist({ data }) {
+  const items = reportChecklist(data);
+  const done = items.filter((i) => i.ok).length;
+  return (
+    <Card title="Kelengkapan laporan" sub={`${done} dari ${items.length} bagian sudah terisi`}>
+      <ul className="chk-list">
+        {items.map((i) => (
+          <li key={i.id} className={i.ok ? 'ok' : 'todo'}>
+            <Icon name={i.ok ? 'check' : 'info'} size={14} /> {i.label}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
+export default function CaseView({
+  data, readOnly = false, actions, onChanged, onDeleted, backTo, backLabel, reportTo, feedback,
+}) {
+  const { allAlerts } = useSentinel();
+  const liveIds = useMemo(() => new Set((allAlerts || []).map((a) => String(a.id))), [allAlerts]);
   const [title, setTitle] = useState(data.title);
   const [summary, setSummary] = useState(data.summary);
+  const [impact, setImpact] = useState(data.impact || '');
   const [recommendation, setRecommendation] = useState(data.recommendation);
   const [newNote, setNewNote] = useState('');
   const [status, setStatus] = useState('');
@@ -142,8 +240,9 @@ export default function CaseView({ data, readOnly = false, actions, onChanged, o
   useEffect(() => {
     setTitle(data.title);
     setSummary(data.summary);
+    setImpact(data.impact || '');
     setRecommendation(data.recommendation);
-  }, [data.id, data.title, data.summary, data.recommendation]);
+  }, [data.id, data.title, data.summary, data.impact, data.recommendation]);
 
   const patch = async (fields, okText = 'Tersimpan') => {
     setError('');
@@ -156,8 +255,9 @@ export default function CaseView({ data, readOnly = false, actions, onChanged, o
     }
   };
 
-  const conclusionDirty = summary !== data.summary || recommendation !== data.recommendation;
+  const conclusionDirty = summary !== data.summary || impact !== (data.impact || '') || recommendation !== data.recommendation;
   const closed = data.status === 'closed';
+  const reviewed = (data.feedback || []).length > 0;
 
   return (
     <div className="case-view">
@@ -165,19 +265,24 @@ export default function CaseView({ data, readOnly = false, actions, onChanged, o
         <div className="page-intro-text">
           {backTo && <Link to={backTo} className="sn-card-link">← {backLabel || 'Kembali'}</Link>}
         </div>
-        {!readOnly && (
-          <div className="page-actions">
+        <div className="page-actions">
+          {reportTo && (
+            <Link to={reportTo} className="sn-btn"><Icon name="file" size={15} /> Laporan insiden</Link>
+          )}
+          {!readOnly && (
             <button type="button" className="sn-btn" onClick={() => patch({ status: closed ? 'open' : 'closed' }, closed ? 'Kasus dibuka lagi' : 'Kasus ditutup')}>
               <Icon name={closed ? 'refresh' : 'check'} size={15} /> {closed ? 'Buka lagi' : 'Tutup kasus'}
             </button>
+          )}
+          {!readOnly && !reviewed && (
             <button type="button" className="sn-btn acx-danger" onClick={async () => {
               if (!window.confirm(`Hapus kasus "${data.title}" beserta bukti dan catatannya?`)) return;
               try { await actions.deleteCase(data.id); onDeleted?.(); } catch (err) { setError(errorText(err)); }
             }}>
               <Icon name="trash" size={15} /> Hapus kasus
             </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {readOnly && (
@@ -214,20 +319,45 @@ export default function CaseView({ data, readOnly = false, actions, onChanged, o
               ? <strong>{VERDICT_LABEL[data.verdict]}</strong>
               : <Seg label="Penilaian kasus" value={data.verdict} options={VERDICTS} onChange={(v) => patch({ verdict: v })} />}
           </div>
+          <div className="acx-field">
+            <span>Kategori insiden</span>
+            {readOnly
+              ? <strong>{data.category ? CATEGORY_LABEL[data.category] : 'Belum ditentukan'}</strong>
+              : (
+                <select className="sn-input acx-select" value={data.category || ''} aria-label="Kategori insiden"
+                  onChange={(e) => patch({ category: e.target.value || null })}>
+                  <option value="">Belum ditentukan</option>
+                  {CASE_CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+                </select>
+              )}
+          </div>
+          <div className="acx-field">
+            <span>Keyakinan</span>
+            {readOnly
+              ? <strong>{data.confidence ? CONFIDENCE_LABEL[data.confidence] : 'Belum ditentukan'}</strong>
+              : <Seg label="Keyakinan analisis" value={data.confidence || ''}
+                  options={[{ id: '', label: '–' }, ...CONFIDENCE]} onChange={(v) => patch({ confidence: v || null })} />}
+          </div>
         </div>
         {status && !error && <div className="acx-help" role="status">{status}</div>}
       </Card>
 
+      <div className="grid-2">
+        <Checklist data={data} />
+        <FeedbackCard data={data} feedback={feedback} onChanged={onChanged} />
+      </div>
+
       <Card title={`Bukti (${data.evidence.length})`} sub="Urut waktu kejadian, jadi sekaligus menjadi linimasa insiden. Salinan alert disimpan saat ditambahkan.">
         {data.evidence.length === 0 ? (
           <Empty icon="search" title="Belum ada bukti"
-            text={readOnly ? 'Siswa belum menambahkan alert ke kasus ini.' : 'Buka detail sebuah alert di Security alerts, lalu pilih Tambah ke kasus.'}>
+            text={readOnly ? 'Siswa belum menambahkan alert ke kasus ini.' : 'Buka detail sebuah alert di Security alerts, atau pilih IP di Penyerang, lalu pilih Tambah ke kasus.'}>
             {!readOnly && <Link to="/alerts" className="sn-card-link">Buka Security alerts →</Link>}
           </Empty>
         ) : (
           <ol className="ev-list">
             {data.evidence.map((ev) => (
-              <EvidenceItem key={ev.id} ev={ev} readOnly={readOnly} actions={actions} onChanged={onChanged} />
+              <EvidenceItem key={ev.id} ev={ev} readOnly={readOnly} actions={actions} onChanged={onChanged}
+                present={liveIds.has(String(ev.alert_id))} />
             ))}
           </ol>
         )}
@@ -255,23 +385,29 @@ export default function CaseView({ data, readOnly = false, actions, onChanged, o
           )}
         </Card>
 
-        <Card title="Kesimpulan" sub="Apa yang terjadi, dampaknya, dan langkah respons yang Anda sarankan.">
+        <Card title="Kesimpulan" sub="Bagian utama laporan insiden: apa yang terjadi, dampaknya, dan respons yang disarankan.">
           {readOnly ? (
             <div className="conclusion-ro">
-              <h3>Apa yang terjadi</h3>
+              <h3>Ringkasan insiden</h3>
               <p>{data.summary || <span className="sn-empty-text">Belum diisi.</span>}</p>
+              <h3>Dampak dan cakupan</h3>
+              <p>{data.impact || <span className="sn-empty-text">Belum diisi.</span>}</p>
               <h3>Rekomendasi respons</h3>
               <p>{data.recommendation || <span className="sn-empty-text">Belum diisi.</span>}</p>
             </div>
           ) : (
-            <form className="conclusion-form" onSubmit={(e) => { e.preventDefault(); patch({ summary, recommendation }, 'Kesimpulan tersimpan'); }}>
+            <form className="conclusion-form" onSubmit={(e) => { e.preventDefault(); patch({ summary, impact, recommendation }, 'Kesimpulan tersimpan'); }}>
               <label className="acx-field">
-                <span>Apa yang terjadi?</span>
-                <textarea className="sn-input acx-textarea" rows={5} maxLength={20000} value={summary} onChange={(e) => setSummary(e.target.value)} />
+                <span>Ringkasan insiden: apa yang terjadi?</span>
+                <textarea className="sn-input acx-textarea" rows={4} maxLength={20000} value={summary} onChange={(e) => setSummary(e.target.value)} />
               </label>
               <label className="acx-field">
-                <span>Rekomendasi respons</span>
-                <textarea className="sn-input acx-textarea" rows={4} maxLength={20000} value={recommendation} onChange={(e) => setRecommendation(e.target.value)} />
+                <span>Dampak dan cakupan: sistem, akun, dan data apa yang terdampak?</span>
+                <textarea className="sn-input acx-textarea" rows={3} maxLength={20000} value={impact} onChange={(e) => setImpact(e.target.value)} />
+              </label>
+              <label className="acx-field">
+                <span>Rekomendasi respons: penahanan, pemulihan, pencegahan</span>
+                <textarea className="sn-input acx-textarea" rows={3} maxLength={20000} value={recommendation} onChange={(e) => setRecommendation(e.target.value)} />
               </label>
               <div>
                 <button type="submit" className="sn-btn primary" disabled={!conclusionDirty}>

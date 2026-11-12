@@ -201,3 +201,122 @@ a.sn-btn { text-decoration: none; }
   .ev-item { grid-template-columns: minmax(0, 1fr); gap: var(--space-2); }
   .case-title-form { flex-direction: column; align-items: stretch; }
 }
+
+/* ── Tahap 2: triase per workspace ──────────────────────────────────────── */
+.tri-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  color: var(--text-muted);
+  background: rgba(0, 0, 0, 0.2);
+}
+.tri-chip.tri-investigating { color: var(--accent-2); border-color: rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.12); }
+.tri-chip.tri-true_positive { color: #ff8fa3; border-color: rgba(255, 45, 85, 0.5); background: rgba(255, 45, 85, 0.1); }
+.tri-chip.tri-false_positive { color: var(--text-secondary); border-color: var(--border-strong); background: rgba(255, 255, 255, 0.04); }
+.tri-chip.tri-benign { color: var(--sev-low); border-color: rgba(34, 211, 166, 0.45); background: rgba(34, 211, 166, 0.08); }
+.tri-chip.tri-escalated { color: #ffb15c; border-color: rgba(255, 136, 0, 0.5); background: rgba(255, 136, 0, 0.1); }
+.col-triage { white-space: nowrap; }
+
+.tri-panel-body { display: grid; gap: 8px; min-width: 0; }
+.tri-seg { flex-wrap: wrap; }
+.tri-opt.active.tri-opt-true_positive { color: #ffc2cd; }
+.tri-opt.active.tri-opt-escalated { color: #ffd3a1; }
+.tri-note { height: 32px; font-size: 12.5px; }
+.tri-panel .acx-help { font-family: var(--font-ui); }
+
+.tri-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.tri-bulk { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin-left: auto; font-size: 12.5px; color: var(--text-secondary); }
+.tri-bulk .acx-select { height: 30px; min-width: 140px; flex: 0 0 auto; }
+.tri-bulk .sn-btn { height: 30px; font-size: 12px; }
+.tri-filter.active.tri-f-true_positive { border-color: rgba(255, 45, 85, 0.6); }
+.tri-filter.active.tri-f-escalated { border-color: rgba(255, 136, 0, 0.6); }
+.tri-summary { margin-bottom: var(--space-3); }
+.feed-row .tri-chip { margin-left: auto; align-self: center; }
+
+/* ── Tambah ke kasus di kartu sempit yang bisa digulir (Penyerang, MITRE, Agents): panel mengalir di bawah baris
+   tombol, bukan melayang, supaya kartu tidak ikut tergulir ke samping. ───────────────────────────────────── */
+.atc-inline { display: contents; }
+.atc-inline .atc-pop, .atc-inline .atc-done {
+  position: static; order: 99; flex: 1 1 100%; width: auto; max-width: 100%; white-space: normal; box-shadow: none;
+}
+.atc .sn-btn { gap: 7px; }
+.tech-actions { padding: 0 14px 12px; }
+.tech-actions .sn-btn { height: 28px; padding: 0 10px; font-size: 12px; }
+
+/* ── Kasus: referensi alert, kelengkapan, tinjauan guru ─────────────────── */
+.ev-ref { font-size: 12px; }
+.ev-live { color: var(--text-muted); }
+.ev-gone { color: #ffcf4d; }
+.chk-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 13px; }
+.chk-list li { display: flex; align-items: center; gap: 8px; }
+.chk-list li.ok { color: var(--text-secondary); }
+.chk-list li.ok .sn-icon { color: var(--sev-low); }
+.chk-list li.todo { color: var(--text-muted); }
+.chk-list li.todo .sn-icon { color: #ffcf4d; }
+
+.fb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 12px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+.fb-badge.fb-approved { color: var(--sev-low); border-color: rgba(34, 211, 166, 0.5); background: rgba(34, 211, 166, 0.08); }
+.fb-badge.fb-revision { color: #ffcf4d; border-color: rgba(255, 204, 0, 0.5); background: rgba(255, 204, 0, 0.08); }
+.fb-badge.fb-comment { color: var(--accent-2); border-color: rgba(var(--accent-rgb), 0.5); }
+.fb-empty { margin-bottom: var(--space-3); }
+.fb-list { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; gap: var(--space-3); }
+.fb-item { display: grid; gap: 6px; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); background: rgba(0, 0, 0, 0.15); }
+.fb-item-revision { border-color: rgba(255, 204, 0, 0.35); }
+.fb-item-approved { border-color: rgba(34, 211, 166, 0.35); }
+.fb-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); }
+.fb-meta .acx-link { margin-left: auto; }
+.fb-body { margin: 0; white-space: pre-wrap; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
+.fb-form { display: grid; gap: var(--space-2); }
+
+/* ── Laporan insiden (dokumen; dicetak lewat gaya cetak Laporan) ────────── */
+.ir { display: grid; gap: var(--space-4); }
+.ir-pre { white-space: pre-wrap; }
+.ir-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px 18px; margin: 0; }
+.ir-facts div { display: grid; gap: 3px; }
+.ir-facts dt { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; font-family: var(--font-mono); }
+.ir-facts dd { margin: 0; font-size: 13.5px; color: var(--text-primary); }
+.ir-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: var(--space-4); }
+.ir-h4 { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+.ir-list { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; color: var(--text-primary); }
+.ir-none { margin: 0; font-size: 13px; color: var(--text-muted); }
+.ir-sub { color: var(--text-muted); font-size: 12px; }
+.ir-note { margin-top: 4px; font-size: 12.5px; color: var(--text-secondary); }
+.ir-analyst td { background: rgba(var(--accent-rgb), 0.05); }
+.ir-timeline td { vertical-align: top; }
+.ir-evidence { display: grid; gap: 6px; padding: var(--space-3) 0; border-top: 1px solid var(--border-subtle); }
+.ir-evidence:first-of-type { border-top: none; padding-top: 0; }
+.ir-ev-head { font-size: 13.5px; color: var(--text-primary); }
+.ir-evidence pre { margin: 0; }
+
+@media print {
+  .ir-doc pre.ld-log { white-space: pre-wrap; word-break: break-all; color: #111 !important; background: #f4f8fa !important; border-color: #c9d3dc !important; }
+  .ir-doc .sev-tag { border: 1px solid #999; }
+  .ir-analyst td { background: #f4f8fa !important; }
+  .ir-evidence, .ir-timeline tr { break-inside: avoid; }
+}
+
+/* ── Analisis log: cari di baris log mentah (Academy) ───────────────────── */
+.log-search { display: flex; align-items: center; gap: var(--space-2); font-size: 12.5px; color: var(--text-secondary); }
+.log-search .sn-icon { color: var(--text-muted); flex-shrink: 0; }
+.log-search-label { font-family: var(--font-mono); font-size: 11px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-muted); white-space: nowrap; }
+.log-search .sn-input { height: 30px; max-width: 420px; font-size: 12.5px; }

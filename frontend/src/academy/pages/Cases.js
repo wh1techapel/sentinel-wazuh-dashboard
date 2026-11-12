@@ -5,7 +5,8 @@ import { useSentinel } from '../../context';
 import { navigate, buildUrl } from '../../utils/router';
 import { fmtDateTime, fmtNumber } from '../../utils/format';
 import { academyApi, errorText, VERDICT_LABEL } from '../../utils/academy';
-import CaseView from '../CaseView';
+import CaseView, { ReviewBadge } from '../CaseView';
+import IncidentReport from '../IncidentReport';
 import '../academy.css';
 import '../../pages/pages.css';
 
@@ -27,7 +28,8 @@ export function CaseTable({ cases, onOpen, emptyText }) {
       <table className="sn-table">
         <thead>
           <tr>
-            <th>Judul</th><th>Status</th><th>Penilaian</th><th className="num">Bukti</th><th className="num">Catatan</th><th>Diperbarui</th>
+            <th>Judul</th><th>Status</th><th>Penilaian</th><th className="num">Bukti</th><th className="num">Catatan</th>
+            <th>Tinjauan guru</th><th>Diperbarui</th>
           </tr>
         </thead>
         <tbody>
@@ -39,6 +41,11 @@ export function CaseTable({ cases, onOpen, emptyText }) {
               <td>{VERDICT_LABEL[c.verdict]}</td>
               <td className="num">{fmtNumber(c.evidence_count)}</td>
               <td className="num">{fmtNumber(c.note_count)}</td>
+              <td>
+                {c.review_state ? <ReviewBadge state={c.review_state} />
+                  : c.feedback_count ? <span className="acx-help">{fmtNumber(c.feedback_count)} komentar</span>
+                    : <span className="acx-help">–</span>}
+              </td>
               <td className="mono">{fmtDateTime(c.updated_at)}</td>
             </tr>
           ))}
@@ -100,7 +107,8 @@ function CaseList() {
   );
 }
 
-function CaseEditor({ id }) {
+function CaseEditor({ id, view }) {
+  const { user } = useSentinel();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
 
@@ -120,6 +128,9 @@ function CaseEditor({ id }) {
     );
   }
   if (!data) return <div className="sn-empty"><span className="sn-empty-text">Memuat kasus…</span></div>;
+  if (view === 'report') {
+    return <IncidentReport data={data} owner={user} backTo={buildUrl('/cases', { id })} />;
+  }
   return (
     <CaseView
       data={data}
@@ -128,6 +139,7 @@ function CaseEditor({ id }) {
       onDeleted={() => navigate('/cases')}
       backTo="/cases"
       backLabel="Semua kasus"
+      reportTo={buildUrl('/cases', { id, view: 'report' })}
     />
   );
 }
@@ -135,5 +147,5 @@ function CaseEditor({ id }) {
 export default function Cases() {
   const { query } = useSentinel();
   const id = Number(query.id);
-  return Number.isInteger(id) && id > 0 ? <CaseEditor id={id} /> : <CaseList />;
+  return Number.isInteger(id) && id > 0 ? <CaseEditor id={id} view={query.view} /> : <CaseList />;
 }

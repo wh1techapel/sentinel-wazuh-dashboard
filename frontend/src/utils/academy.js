@@ -30,6 +30,11 @@ export const academyApi = {
   updateNote: (id, text) => body(axios.patch(u(`/api/workspace/notes/${id}`), { body: text }, cfg())),
   deleteNote: (id) => body(axios.delete(u(`/api/workspace/notes/${id}`), cfg())),
   addEvidence: (caseId, payload) => body(axios.post(u(`/api/workspace/cases/${caseId}/evidence`), payload, cfg())),
+  addEvidenceBulk: (caseId, payload) => body(axios.post(u(`/api/workspace/cases/${caseId}/evidence/bulk`), payload, cfg())),
+  triageMarks: (since) =>
+    body(axios.get(u(`/api/workspace/triage${since ? `?since=${encodeURIComponent(since)}` : ''}`), cfg())),
+  setTriage: (payload) => body(axios.put(u('/api/workspace/triage'), payload, cfg())),
+  triageList: (params = {}) => body(axios.get(u(`/api/workspace/triage/list?${new URLSearchParams(params)}`), cfg())),
   updateEvidence: (id, note) => body(axios.patch(u(`/api/workspace/evidence/${id}`), { note }, cfg())),
   deleteEvidence: (id) => body(axios.delete(u(`/api/workspace/evidence/${id}`), cfg())),
   activity: () => body(axios.get(u('/api/workspace/activity'), cfg())),
@@ -46,7 +51,50 @@ export const academyApi = {
   reviewClass: (id) => body(axios.get(u(`/api/academy/review/classes/${id}`), cfg())),
   reviewUser: (id) => body(axios.get(u(`/api/academy/review/users/${id}`), cfg())),
   reviewCase: (userId, caseId) => body(axios.get(u(`/api/academy/review/users/${userId}/cases/${caseId}`), cfg())),
+  addFeedback: (userId, caseId, payload) =>
+    body(axios.post(u(`/api/academy/review/users/${userId}/cases/${caseId}/feedback`), payload, cfg())),
+  deleteFeedback: (id) => body(axios.delete(u(`/api/academy/review/feedback/${id}`), cfg())),
 };
+
+/* Triase per workspace (ADR-13). "new" berarti belum ada tanda; server tidak menyimpannya. */
+export const TRIAGE = [
+  { id: 'new', label: 'Baru', short: 'Baru' },
+  { id: 'investigating', label: 'Diselidiki', short: 'Diselidiki' },
+  { id: 'true_positive', label: 'True positive', short: 'TP' },
+  { id: 'false_positive', label: 'False positive', short: 'FP' },
+  { id: 'benign', label: 'Aktivitas sah', short: 'Sah' },
+  { id: 'escalated', label: 'Dieskalasi', short: 'Eskalasi' },
+];
+export const TRIAGE_LABEL = Object.fromEntries(TRIAGE.map((t) => [t.id, t.label]));
+export const TRIAGE_SHORT = Object.fromEntries(TRIAGE.map((t) => [t.id, t.short]));
+
+/* Isian laporan insiden (ADR-14). */
+export const CASE_CATEGORIES = [
+  { id: 'brute_force', label: 'Brute force / tebak kata sandi' },
+  { id: 'unauthorized_access', label: 'Akses tidak sah' },
+  { id: 'reconnaissance', label: 'Pemindaian / pengintaian' },
+  { id: 'web_attack', label: 'Serangan aplikasi web' },
+  { id: 'malware', label: 'Malware' },
+  { id: 'dos', label: 'DoS / banjir trafik' },
+  { id: 'integrity', label: 'Perubahan berkas / integritas' },
+  { id: 'policy_violation', label: 'Pelanggaran kebijakan' },
+  { id: 'other', label: 'Lainnya' },
+];
+export const CATEGORY_LABEL = Object.fromEntries(CASE_CATEGORIES.map((c) => [c.id, c.label]));
+export const CONFIDENCE = [
+  { id: 'low', label: 'Rendah' },
+  { id: 'medium', label: 'Sedang' },
+  { id: 'high', label: 'Tinggi' },
+];
+export const CONFIDENCE_LABEL = Object.fromEntries(CONFIDENCE.map((c) => [c.id, c.label]));
+
+/* Umpan balik guru (ADR-15): bukan nilai, melainkan tinjauan seperti QA di SOC. */
+export const FEEDBACK_KINDS = [
+  { id: 'comment', label: 'Komentar' },
+  { id: 'revision', label: 'Perlu perbaikan' },
+  { id: 'approved', label: 'Disetujui' },
+];
+export const FEEDBACK_LABEL = Object.fromEntries(FEEDBACK_KINDS.map((k) => [k.id, k.label]));
 
 export const errorText = (err, fallback = 'Terjadi kesalahan. Coba lagi.') =>
   err?.response?.data?.error || (err?.response ? fallback : 'Tidak bisa menghubungi server');
@@ -84,10 +132,13 @@ const ACTIVITY_LABEL = {
   'note.update': 'Mengubah catatan',
   'note.delete': 'Menghapus catatan',
   'evidence.add': 'Menambah bukti',
+  'evidence.add_bulk': 'Menambah bukti sekaligus',
   'evidence.update': 'Mengubah catatan bukti',
   'evidence.remove': 'Menghapus bukti',
   'query.save': 'Menyimpan filter',
   'query.delete': 'Menghapus filter',
+  'triage.set': 'Menandai triase',
+  'triage.clear': 'Mengembalikan triase ke Baru',
 };
 
 export function activityText(entry) {
@@ -96,6 +147,8 @@ export function activityText(entry) {
   const parts = [];
   if (d.title) parts.push(`"${d.title}"`);
   if (d.name) parts.push(`"${d.name}"`);
+  if (d.status) parts.push(TRIAGE_LABEL[d.status] || d.status);
+  if (d.count !== undefined && d.count !== null) parts.push(`${d.count} alert`);
   if (d.rule_id) parts.push(`rule ${d.rule_id}`);
   return { label, detail: parts.join(' · ') };
 }

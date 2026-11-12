@@ -6,6 +6,8 @@ import { navigate, buildUrl, Link } from '../utils/router';
 import { aggregateSources, aggregateCountries, aggregateServices, topEntries, timeBuckets, isHostEvent } from '../utils/aggregate';
 import { sevTier, sevColor } from '../utils/severity';
 import { fmtRelative, fmtDateTime, fmtNumber, fmtShort } from '../utils/format';
+import AddToCase from '../academy/AddToCase';
+import { AlertTriageChip, TriageSummary } from '../academy/Triage';
 import './pages.css';
 
 const SORTS = {
@@ -15,6 +17,9 @@ const SORTS = {
 };
 
 function AttackerDetail({ src, alerts, onAnalyze }) {
+  const { isAcademy, dataSource } = useSentinel();
+  // Academy dengan alert Wazuh sungguhan: triase pribadi dan bukti kasus untuk seluruh jejak IP ini.
+  const workspace = isAcademy && dataSource === 'real';
   const [copied, setCopied] = useState(false);
   const own = useMemo(
     () => alerts.filter((a) => (a.source_ip || 'unknown') === src.ip)
@@ -98,6 +103,13 @@ function AttackerDetail({ src, alerts, onAnalyze }) {
         </div>
       )}
 
+      {workspace && (
+        <div className="atk-section">
+          <div className="atk-section-title">Triase saya untuk IP ini</div>
+          <TriageSummary alerts={own} baseQuery={{ ip: src.ip }} />
+        </div>
+      )}
+
       <div className="atk-section">
         <div className="atk-section-title">Event terbaru</div>
         <ul className="feed compact">
@@ -109,6 +121,7 @@ function AttackerDetail({ src, alerts, onAnalyze }) {
                   <span className="feed-desc">{a.rule_description}</span>
                   <span className="feed-meta">{fmtDateTime(a.timestamp)} · {a.service}</span>
                 </span>
+                {workspace && <AlertTriageChip alert={a} />}
               </Link>
             </li>
           ))}
@@ -119,6 +132,11 @@ function AttackerDetail({ src, alerts, onAnalyze }) {
         <Link to={buildUrl('/alerts', { ip: src.ip })} className="sn-btn primary">
           Lihat semua alert <Icon name="arrowRight" size={14} />
         </Link>
+        {workspace && (
+          <AddToCase alerts={own} buttonClass="sn-btn" placement="inline"
+            label={`Tambah ${fmtNumber(Math.min(own.length, 50))} alert ke kasus`}
+            title={`Aktivitas mencurigakan dari ${src.ip}`} />
+        )}
         <button type="button" className="sn-btn" onClick={() => onAnalyze(own)}>
           <Icon name="eye" size={15} /> Analisis JAGAD
         </button>

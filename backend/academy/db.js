@@ -121,6 +121,44 @@ const MIGRATIONS = [
   CREATE INDEX audit_subject ON audit(subject_user_id, id);
   CREATE INDEX audit_actor ON audit(actor_id, id);
   `,
+
+  // v2 (tahap 2): triase alert per workspace, isian laporan insiden, umpan balik guru.
+  `
+  -- Status triase milik satu siswa untuk satu alert Wazuh (ADR-13). Snapshot ringkas disimpan agar daftar triase
+  -- tetap terbaca setelah alerts.json dirotasi.
+  CREATE TABLE alert_triage (
+    user_id     INTEGER NOT NULL REFERENCES users(id),
+    alert_id    TEXT NOT NULL,
+    status      TEXT NOT NULL
+                CHECK (status IN ('investigating', 'true_positive', 'false_positive', 'benign', 'escalated')),
+    note        TEXT NOT NULL DEFAULT '',
+    alert_ts    TEXT,
+    snapshot    TEXT NOT NULL,
+    created_at  TEXT NOT NULL,
+    updated_at  TEXT NOT NULL,
+    PRIMARY KEY (user_id, alert_id)
+  );
+  CREATE INDEX alert_triage_user_ts ON alert_triage(user_id, alert_ts);
+  CREATE INDEX alert_triage_user_updated ON alert_triage(user_id, updated_at);
+
+  -- Isian laporan insiden (ADR-14).
+  ALTER TABLE cases ADD COLUMN category TEXT CHECK (category IS NULL OR category IN (
+    'brute_force', 'unauthorized_access', 'reconnaissance', 'web_attack', 'malware', 'dos', 'integrity',
+    'policy_violation', 'other'));
+  ALTER TABLE cases ADD COLUMN confidence TEXT CHECK (confidence IS NULL OR confidence IN ('low', 'medium', 'high'));
+  ALTER TABLE cases ADD COLUMN impact TEXT NOT NULL DEFAULT '';
+
+  -- Umpan balik guru, terpisah dari tulisan siswa (ADR-15).
+  CREATE TABLE case_feedback (
+    id          INTEGER PRIMARY KEY,
+    case_id     INTEGER NOT NULL REFERENCES cases(id) ON DELETE CASCADE,
+    author_id   INTEGER NOT NULL REFERENCES users(id),
+    kind        TEXT NOT NULL CHECK (kind IN ('comment', 'approved', 'revision')),
+    body        TEXT NOT NULL DEFAULT '',
+    created_at  TEXT NOT NULL
+  );
+  CREATE INDEX case_feedback_case ON case_feedback(case_id, id);
+  `,
 ];
 
 function schemaVersion(db) {
@@ -174,4 +212,4 @@ function tx(db, fn) {
   }
 }
 
-module.exports = { openDb, migrate, schemaVersion, tx, SCHEMA_VERSION: MIGRATIONS.length };
+module.exports = { openDb, migrate, schemaVersion, tx, MIGRATIONS, SCHEMA_VERSION: MIGRATIONS.length };

@@ -57,6 +57,21 @@ sudo bash academy/test-stack/stack.sh up academy
 sudo bash academy/test-stack/run-e2e.sh academy
 ```
 
+Uji rotasi `alerts.json` (setelah E2E `academy`, dengan stack yang sama): ganti isinya dengan "hari berikutnya", tunggu
+beberapa detik, lalu jalankan E2E `academy-rotated`.
+
+```bash
+cd academy/test-stack && node make-fixture.js fixture rotated
+```
+
+```bash
+sudo bash academy/test-stack/run-e2e.sh academy-rotated
+```
+
+```bash
+cd academy/test-stack && node make-fixture.js fixture
+```
+
 ```bash
 sudo bash academy/test-stack/stack.sh up protect
 ```

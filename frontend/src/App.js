@@ -22,6 +22,7 @@ import { pageFor } from './nav';
 import { fetchMode, modeFromUser } from './utils/mode';
 import { academyApi, prefsPayload, splitPrefs, clearPersonalStorage } from './utils/academy';
 import ForcedPasswordChange from './academy/ForcedPasswordChange';
+import useTriage from './academy/useTriage';
 import './App.css';
 import './Layout.css';
 
@@ -273,6 +274,9 @@ function App() {
     return () => clearTimeout(t);
   }, [isAcademy, active, prefsReady, accountPrefs]);
 
+  // Triase per workspace (ADR-13): hanya untuk alert Wazuh sungguhan, tidak pernah untuk data contoh.
+  const triage = useTriage({ enabled: isAcademy && active && dataSource === 'real', hours: settings.hours });
+
   // Siswa belajar dari alert Wazuh sungguhan; data contoh hanya untuk guru dan admin (ADR-09).
   useEffect(() => {
     if (isAcademy && user?.role === 'student' && dataSource !== 'real') setDataSource('real');
@@ -427,10 +431,11 @@ function App() {
     alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource, setAgentScope,
     settings, updateSettings, backendStatus, backendUptime,
-    openJagad, user, updateUser, logout: handleLogout, query, mode, isAcademy,
+    openJagad, user, updateUser, logout: handleLogout, query, mode, isAcademy, triage,
   }), [alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource,
-    settings, updateSettings, backendStatus, backendUptime, openJagad, user, updateUser, handleLogout, query, mode, isAcademy]);
+    settings, updateSettings, backendStatus, backendUptime, openJagad, user, updateUser, handleLogout, query, mode, isAcademy,
+    triage]);
 
   if (authChecking) {
     return (

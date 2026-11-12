@@ -136,3 +136,67 @@ Dasar: [visi produk](../SENTINEL-FOR-SCHOOL-VISION.md), audit kode build `2e59b5
     jadi sesi tetap berjalan. Di Protect, perilaku lama dipertahankan (401 dan 403 sama-sama mengakhiri sesi).
 - **Alasan:** satu PC lab bisa dipakai beberapa siswa dalam sehari, dan siswa yang membuka halaman terlarang tidak
   boleh terlempar keluar.
+
+## ADR-13. Triase alert per workspace
+
+- **Status:** Diterima (tahap 2)
+- **Keputusan:**
+  - Setiap siswa memberi status triasenya sendiri pada alert Wazuh yang sama: Baru (tanpa tanda), Diselidiki,
+    True positive, False positive, Aktivitas sah, atau Dieskalasi, ditambah alasan singkat.
+  - Tanda disimpan per `(user_id, alert_id)` beserta snapshot ringkas alert. Server mengambil alert itu sendiri dari
+    data Wazuh dengan rentang data yang sama seperti browser, jadi id rekaan atau data contoh tidak bisa ditandai.
+  - Tandai massal dibatasi 200 alert yang sedang tampil per permintaan.
+  - Alert yang dijadikan bukti otomatis berstatus Diselidiki, kecuali siswa sudah memberinya status lain.
+- **Alasan:** di SOC, triase adalah langkah pertama. Status triase tidak dibagi antarsiswa, supaya setiap siswa
+  menilai sendiri (visi §6.4). Snapshot ringkas (tanpa log panjang) membuat daftar triase tetap terbaca setelah rotasi
+  dengan biaya penyimpanan kecil.
+
+## ADR-14. Laporan insiden disusun di browser dari salinan bukti
+
+- **Status:** Diterima (tahap 2)
+- **Keputusan:**
+  - Kasus mendapat tiga isian laporan baru: kategori insiden, tingkat keyakinan, serta dampak dan cakupan.
+  - Laporan insiden (ringkasan, cakupan dan indikator, linimasa, dampak, rekomendasi, lampiran bukti, tinjauan guru)
+    disusun di browser dari kasus beserta salinan alertnya. Tidak ada endpoint atau pembacaan Wazuh baru.
+  - Indikator (IP, aset, akun, berkas, teknik ATT&CK, rule) dibaca otomatis dari bukti.
+  - Laporan memakai gaya dan cara cetak halaman Laporan yang sudah ada (cetak atau PDF lewat browser).
+  - Daftar periksa "Kelengkapan laporan" menunjukkan bagian yang belum terisi. Ini daftar periksa seperti QA laporan
+    di SOC, bukan skor.
+- **Alasan:** struktur laporan mengikuti alur kerja analis SOC (deteksi, analisis, dampak, respons) tanpa menambah
+  komponen server. Karena hanya memakai salinan, laporan tetap valid setelah rotasi.
+
+## ADR-15. Umpan balik guru terpisah dari tulisan siswa
+
+- **Status:** Diterima (tahap 2)
+- **Keputusan:**
+  - Guru kelas (atau admin) memberi umpan balik pada kasus siswa: Komentar, Perlu perbaikan, atau Disetujui.
+  - Umpan balik disimpan di tabel sendiri dan tidak pernah mengubah tulisan siswa.
+  - Status tinjauan kasus adalah umpan balik Disetujui atau Perlu perbaikan yang terakhir.
+  - Siswa membacanya di kasusnya, tetapi tidak bisa menulis umpan balik.
+  - Kasus yang sudah diberi umpan balik tidak bisa dihapus siswa.
+  - Penulis umpan balik (atau admin) bisa menghapusnya. Setiap tindakan tercatat di audit.
+- **Alasan:** meniru tinjauan QA oleh analis senior, tanpa nilai atau poin (bukan kuis atau CTF).
+
+## ADR-16. Referensi alert tahan rotasi
+
+- **Status:** Diterima (tahap 2)
+- **Keputusan:**
+  - Setiap bukti menampilkan id alert Wazuh dan waktunya.
+  - Bila alert tidak ada di data yang sedang dimuat, bukti diberi keterangan jujur: di luar rentang waktu atau sudah
+    dirotasi, salinan tetap tersimpan. Keterangan itu disertai perkiraan lokasi arsip harian Wazuh
+    (`logs/alerts/<tahun>/<Bln>/ossec-alerts-<tgl>.json.gz`, menurut tanggal UTC).
+  - Bukti dan triase tidak pernah dihapus karena rotasi.
+- **Alasan:** prioritas 5 Tahap 2. SENTINEL membaca berkas alert yang aktif saja, jadi rujukan ke arsip asli memberi
+  jalan bagi guru atau admin untuk memverifikasi bukti di Wazuh.
+
+## ADR-17. Kesiapan untuk Attack Replay Engine
+
+- **Status:** Arah (tahap 3)
+- **Keputusan:** semua fitur workspace (triase, bukti, laporan, tinjauan) bekerja di atas `alert_id` dan snapshot alert
+  yang diambil server dari `alerts.json`. Alert hasil replay di Wazuh Academy otomatis bisa ditriase, dijadikan bukti,
+  dilaporkan, dan ditinjau tanpa perubahan. Tahap 3 menambahkan:
+  - label sesi replay pada alert dan snapshot, mengikuti pola `synthetic` yang ada;
+  - perbandingan kesimpulan siswa dengan ground truth skenario di halaman tinjauan guru.
+  Untuk itu cukup migrasi skema tambahan (v3); skema v2 tidak perlu diubah.
+- **Alasan:** prinsip ini mencegah data latihan diperlakukan berbeda dari data Wazuh sungguhan; siswa tetap memakai
+  alur investigasi yang sama.

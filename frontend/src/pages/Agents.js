@@ -6,12 +6,17 @@ import { navigate } from '../utils/router';
 import { aggregateAgents, topEntries, timeBuckets } from '../utils/aggregate';
 import { fmtNumber, fmtRelative, fmtShort } from '../utils/format';
 import { wazuhDashboardUrl } from '../utils/settings';
+import AddToCase from '../academy/AddToCase';
 import './pages.css';
 
 export default function Agents() {
   const {
-    alerts, agents, agentScope, dataSource, changeSource, fetchAlertsRaw, settings, lastFetch,
+    alerts, agents, agentScope, dataSource, changeSource, fetchAlertsRaw, settings, lastFetch, isAcademy,
   } = useSentinel();
+  // Academy: alert satu agent bisa langsung dijadikan bukti kasus. Halaman ini memuat semua agent, jadi server
+  // mencari alert dengan cakupan "all" (bukan pilihan sumber di sidebar).
+  const workspace = isAcademy && dataSource === 'real';
+  const allScope = { hours: settings.hours, limit: settings.limit, agent: 'all' };
 
   // Statistik per agent butuh alert dari SEMUA sumber. Bila sumber aktif sudah
   // "semua", pakai data global; bila tidak, ambil sekali secara terpisah.
@@ -78,11 +83,14 @@ export default function Agents() {
           <strong>{fmtNumber(agents.length)} sumber terdaftar</strong> (manager + agent).{' '}
           <strong>{fmtNumber(reporting)}</strong> mengirim alert dalam {fmtNumber(settings.hours)} jam terakhir.
         </div>
-        <div className="page-actions">
-          <a className="sn-btn" href={wazuhDashboardUrl(settings)} target="_blank" rel="noopener noreferrer">
-            Status koneksi di Wazuh <Icon name="external" size={13} />
-          </a>
-        </div>
+        {/* Wazuh Academy tidak memakai Wazuh dashboard (ADR-09, ADR-10). */}
+        {!isAcademy && (
+          <div className="page-actions">
+            <a className="sn-btn" href={wazuhDashboardUrl(settings)} target="_blank" rel="noopener noreferrer">
+              Status koneksi di Wazuh <Icon name="external" size={13} />
+            </a>
+          </div>
+        )}
       </div>
 
       <Notice>
@@ -140,6 +148,13 @@ export default function Agents() {
                   >
                     <Icon name="alert" size={15} /> Lihat alert
                   </button>
+                  {workspace && st?.count > 0 && (
+                    <AddToCase
+                      alerts={sourceAlerts.filter((x) => (x.agent_id || '000') === a.id)}
+                      buttonClass="sn-btn" placement="inline" label="Tambah ke kasus" scope={allScope}
+                      title={`Aktivitas pada ${a.name}`}
+                    />
+                  )}
                 </div>
               </section>
             );

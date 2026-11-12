@@ -4,10 +4,11 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { openDb, schemaVersion, SCHEMA_VERSION } = require('../academy/db');
+const { DatabaseSync } = require('node:sqlite');
+const { openDb, schemaVersion, SCHEMA_VERSION, MIGRATIONS } = require('../academy/db');
 const { createStore } = require('../academy/store');
 const { passwordProblem, generatePassword, createLoginLimiter, USERNAME_RE } = require('../academy/auth');
-const { sanitizePreferences, normalizeQuery, snapshotAlert } = require('../academy/routes');
+const { sanitizePreferences, normalizeQuery, snapshotAlert, triageSnapshot, alertIdList } = require('../academy/routes');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'academy-store-'));
 const fresh = (name) => createStore(openDb(path.join(tmp, `${name}.db`)));
@@ -163,4 +164,85 @@ test('evidence snapshot keeps the investigation fields and clips long logs', () 
   assert.ok(snap.full_log.length <= 8001);
   assert.ok(snap.correlation.previous_output.length <= 4001);
   assert.strictEqual(snap.scenario.code, 'S1');
+});
+
+// ── Tahap 2 ─────────────────────────────────────────────────────────────────
+
+test('upgrading a stage 1 database (schema v1) keeps the data and adds the stage 2 tables', () => {
+  const file = path.join(tmp, 'upgrade.db');
+  const v1 = new DatabaseSync(file);
+  v1.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  v1.exec(MIGRATIONS[0]);
+  v1.exec("INSERT INTO meta (key, value) VALUES ('schema_version', '1')");
+  v1.exec("INSERT INTO users (username, display_name, role, password_hash, created_at) VALUES ('siswa', 'S', 'student', 'x', '2026-11-12T00:00:00Z')");
+  v1.exec("INSERT INTO cases (user_id, title, created_at, updated_at) VALUES (1, 'Kasus lama', '2026-11-12T00:00:00Z', '2026-11-12T00:00:00Z')");
+  v1.close();
+
+  const s = createStore(openDb(file));
+  assert.strictEqual(schemaVersion(s.db), SCHEMA_VERSION);
+  const c = s.caseDetail(1, 1);
+  assert.strictEqual(c.title, 'Kasus lama');
+  assert.strictEqual(c.category, null);
+  assert.strictEqual(c.impact, '');
+  assert.deepStrictEqual(c.feedback, []);
+  assert.deepStrictEqual(s.triageMarks(1), {});
+  s.close();
+});
+
+test('triage: upsert, keep-if-present, clear, window filter and summary', () => {
+  const s = fresh('triage');
+  const u = s.createUser({ username: 'siswa', display_name: 'S', role: 'student', password_hash: 'x' });
+  const other = s.createUser({ username: 'siswa2', display_name: 'S2', role: 'student', password_hash: 'x' });
+  const snap = { id: 'a1', rule_id: '5712' };
+  s.setTriage(u, { alert_id: 'a1', status: 'investigating', alert_ts: '2026-11-12T01:00:00.000Z', snapshot: snap });
+  s.setTriage(u, { alert_id: 'a1', status: 'true_positive', note: 'pasti', alert_ts: '2026-11-12T01:00:00.000Z', snapshot: snap });
+  assert.strictEqual(s.setTriageIfAbsent(u, { alert_id: 'a1', status: 'investigating', snapshot: snap }), 0);
+  s.setTriage(u, { alert_id: 'old', status: 'benign', alert_ts: '2026-11-01T01:00:00.000Z', snapshot: { id: 'old' } });
+  assert.deepStrictEqual(Object.keys(s.triageMarks(u, '2026-11-11T00:00:00.000Z')), ['a1']);
+  assert.strictEqual(s.triageMarks(u).a1.status, 'true_positive');
+  assert.strictEqual(s.triageMarks(u).a1.note, 'pasti');
+  assert.deepStrictEqual(s.triageMarks(other), {});
+  assert.deepStrictEqual(s.triageSummary(u), { total: 2, investigating: 0, true_positive: 1, false_positive: 0, benign: 1, escalated: 0 });
+  assert.strictEqual(s.triageList(u, { status: 'benign' })[0].alert.id, 'old');
+  assert.strictEqual(s.clearTriage(u, ['a1', 'tidak-ada']), 1);
+  assert.strictEqual(s.triageSummary(u).total, 1);
+});
+
+test('feedback: review state follows the latest approve/revision, cases list counts it', () => {
+  const s = fresh('feedback');
+  const t = s.createUser({ username: 'guru', display_name: 'Guru Satu', role: 'teacher', password_hash: 'x' });
+  const u = s.createUser({ username: 'siswa', display_name: 'S', role: 'student', password_hash: 'x' });
+  const c = s.createCase(u, { title: 'K' });
+  assert.strictEqual(s.caseHasFeedback(c), false);
+  s.addFeedback(c, t, { kind: 'comment', body: 'bagus' });
+  assert.strictEqual(s.listCases(u)[0].review_state, null);
+  s.addFeedback(c, t, { kind: 'revision', body: 'lengkapi' });
+  assert.strictEqual(s.listCases(u)[0].review_state, 'revision');
+  s.addFeedback(c, t, { kind: 'approved', body: '' });
+  const row = s.listCases(u)[0];
+  assert.deepStrictEqual([row.review_state, row.feedback_count], ['approved', 3]);
+  const detail = s.caseDetail(u, c);
+  assert.deepStrictEqual(detail.feedback.map((f) => f.author_name), ['Guru Satu', 'Guru Satu', 'Guru Satu']);
+  assert.strictEqual(s.caseOwner(c), u);
+  s.updateCase(u, c, { category: 'brute_force', confidence: 'high', impact: 'akun dikuasai' });
+  assert.deepStrictEqual([s.caseOf(u, c).category, s.caseOf(u, c).confidence, s.caseOf(u, c).impact], ['brute_force', 'high', 'akun dikuasai']);
+  assert.throws(() => s.updateCase(u, c, { category: 'hacking' }), /CHECK/);
+});
+
+test('triage snapshot is compact but keeps what a reviewer needs', () => {
+  const snap = triageSnapshot({
+    id: 'x.1', timestamp: 't', rule_id: '5712', rule_description: 'brute', rule_level: 10, source_ip: '10.0.0.5',
+    agent_id: '001', agent_name: 'lab', full_log: 'z'.repeat(2000), scenario: { code: 'S1', name: 'SSH', reason: 'r' }, correlation: {},
+  });
+  assert.strictEqual(snap.rule_id, '5712');
+  assert.ok(snap.full_log.length <= 501);
+  assert.deepStrictEqual(snap.scenario, { code: 'S1', name: 'SSH' });
+  assert.strictEqual(snap.correlation, undefined);
+});
+
+test('alert id lists are de-duplicated and bounded', () => {
+  assert.deepStrictEqual(alertIdList(['a', 'a', ' b '], 5), ['a', 'b']);
+  assert.throws(() => alertIdList([], 5), /minimal satu/);
+  assert.throws(() => alertIdList(['a', 'b', 'c'], 2), /Maksimal 2/);
+  assert.throws(() => alertIdList('a', 5), /minimal satu/);
 });

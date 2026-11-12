@@ -5,6 +5,9 @@ import DataNotice from '../components/DataNotice';
 import Icon from '../components/Icon';
 import AddToCase from '../academy/AddToCase';
 import SavedQueries from '../academy/SavedQueries';
+import { TriageBar, TriagePanel, AlertTriageChip } from '../academy/Triage';
+import LogSearch, { matchesLog } from '../academy/LogSearch';
+import { filterByTriage } from '../utils/triage';
 import { useSentinel } from '../context';
 import { navigate, buildUrl } from '../utils/router';
 import { summarize, matchesText } from '../utils/aggregate';
@@ -26,25 +29,38 @@ const FILTERS = [
 export default function AlertsPage() {
   // allAlerts memuat event uji stack-verify (berlabel), alerts tidak. Tabel menampilkan semuanya agar tidak ada
   // yang disembunyikan; ringkasan di atasnya hanya menghitung event nyata.
-  const { alerts: realAlerts, allAlerts: alerts, alertsMeta, isLoading, query, openJagad, isAcademy, dataSource } = useSentinel();
-  // Academy: alert Wazuh sungguhan bisa dijadikan bukti kasus (data contoh tidak).
-  const detailActions = isAcademy && dataSource === 'real' ? (a) => <AddToCase alert={a} /> : undefined;
+  const {
+    alerts: realAlerts, allAlerts: alerts, alertsMeta, isLoading, query, openJagad, isAcademy, dataSource, triage,
+  } = useSentinel();
+  // Academy dengan alert Wazuh sungguhan: triase pribadi dan bukti kasus. Data contoh tidak pernah ikut (ADR-09).
+  const workspace = isAcademy && dataSource === 'real';
+  const detailActions = workspace ? (a) => <AddToCase alert={a} /> : undefined;
+  const detailTop = workspace ? (a) => <TriagePanel alert={a} /> : undefined;
+  const extraColumn = workspace ? { key: 'triage', label: 'Triase', render: (a) => <AlertTriageChip alert={a} /> } : undefined;
 
   const active = FILTERS.filter((f) => query[f.key]);
   const q = query.q || '';
 
-  const filtered = useMemo(() => {
+  // Semua filter kecuali status triase; chip triase menghitung di atas daftar ini.
+  const logTerm = isAcademy ? (query.log || '').trim() : '';
+  const baseFiltered = useMemo(() => {
     let list = alerts;
     for (const f of FILTERS) {
       const v = query[f.key];
       if (v) list = list.filter((a) => f.test(a, v));
     }
     if (q.trim()) list = list.filter((a) => matchesText(a, q.trim()));
+    if (logTerm) list = list.filter((a) => matchesLog(a, logTerm));
     return list;
-  }, [alerts, query, q]);
+  }, [alerts, query, q, logTerm]);
+  const triageFilter = workspace ? query.triage || '' : '';
+  const filtered = useMemo(
+    () => (triageFilter ? filterByTriage(baseFiltered, triage.marks, triageFilter) : baseFiltered),
+    [baseFiltered, triageFilter, triage]
+  );
 
   // Tanpa filter, ringkasan mencakup alert berulang yang diringkas backend.
-  const unfiltered = active.length === 0 && !q.trim();
+  const unfiltered = active.length === 0 && !q.trim() && !triageFilter && !logTerm;
   const summary = useMemo(
     () => summarize(filtered.filter((a) => !a.synthetic), unfiltered ? alertsMeta?.rollups : undefined),
     [filtered, unfiltered, alertsMeta]
@@ -63,6 +79,8 @@ export default function AlertsPage() {
       <DataNotice meta={alertsMeta} />
 
       {isAcademy && <SavedQueries path="/alerts" />}
+      {isAcademy && <LogSearch />}
+      {workspace && <TriageBar alerts={baseFiltered} visible={filtered} />}
 
       {active.length > 0 && (
         <div className="filter-bar">
@@ -92,6 +110,8 @@ export default function AlertsPage() {
         onInvestigateIp={(ip) => navigate(buildUrl('/attackers', { ip }))}
         onAnalyzeIp={(ip) => openJagad(realAlerts.filter((a) => a.source_ip === ip), `IP ${ip}`)}
         detailActions={detailActions}
+        detailTop={detailTop}
+        extraColumn={extraColumn}
       />
     </>
   );

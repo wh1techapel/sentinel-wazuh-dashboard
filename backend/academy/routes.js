@@ -13,9 +13,17 @@ const ROLES = ['admin', 'teacher', 'student'];
 const CASE_STATUS = ['open', 'closed'];
 const CASE_SEVERITY = ['low', 'medium', 'high', 'critical'];
 const CASE_VERDICT = ['undetermined', 'true_positive', 'false_positive', 'benign'];
+const CASE_CATEGORY = ['brute_force', 'unauthorized_access', 'reconnaissance', 'web_attack', 'malware', 'dos', 'integrity',
+  'policy_violation', 'other'];
+const CASE_CONFIDENCE = ['low', 'medium', 'high'];
+const TRIAGE_STATUS = ['investigating', 'true_positive', 'false_positive', 'benign', 'escalated'];
+const FEEDBACK_KIND = ['comment', 'approved', 'revision'];
 const QUERY_PATHS = ['/', '/alerts', '/attackers', '/mitre', '/agents'];
 
-const LIMITS = { queries: 50, cases: 500, notesPerCase: 200, evidencePerCase: 100, bulkStudents: 100 };
+const LIMITS = {
+  queries: 50, cases: 500, notesPerCase: 200, evidencePerCase: 100, bulkStudents: 100,
+  triageBatch: 200, evidenceBatch: 50,
+};
 
 // ── Preferensi: hanya kunci dan nilai yang dikenal dashboard ──────────────────
 const PREFERENCE_RULES = {
@@ -80,6 +88,55 @@ function snapshotAlert(a) {
     };
   }
   return s;
+}
+
+// Snapshot ringkas untuk triase (ADR-13): cukup untuk daftar dan tinjauan guru setelah rotasi, tanpa log panjang.
+function triageSnapshot(a) {
+  return {
+    id: a.id,
+    timestamp: a.timestamp,
+    rule_id: a.rule_id,
+    rule_description: clip(a.rule_description, 300),
+    rule_level: a.rule_level,
+    source_ip: a.source_ip,
+    has_source_ip: a.has_source_ip,
+    agent_id: a.agent_id,
+    agent_name: a.agent_name,
+    service: a.service,
+    mitre_id: a.mitre_id || [],
+    mitre_technique: a.mitre_technique || [],
+    scenario: a.scenario ? { code: a.scenario.code, name: a.scenario.name } : null,
+    synthetic: !!a.synthetic,
+    full_log: clip(a.full_log, 500),
+  };
+}
+
+const isoOf = (ts) => {
+  const t = Date.parse(ts);
+  return Number.isFinite(t) ? new Date(t).toISOString() : null;
+};
+
+// Daftar id alert dari body: teks, unik, dibatasi jumlahnya.
+function alertIdList(value, max) {
+  if (!Array.isArray(value) || !value.length) throw bad('Pilih minimal satu alert');
+  const ids = [...new Set(value.map((v) => (typeof v === 'string' ? v.trim() : '')).filter(Boolean))];
+  if (!ids.length || ids.some((id) => id.length > 120)) throw bad('Id alert tidak valid');
+  if (ids.length > max) throw bad(`Maksimal ${max} alert sekali proses`);
+  return ids;
+}
+
+// Alert diambil server dari data Wazuh dengan rentang yang sama seperti yang dipakai browser. Data contoh (demo)
+// tidak pernah ikut: hanya alertsService (alerts.json) yang dibaca (prinsip "alert lahir dari Wazuh").
+async function lookupAlerts(alertsService, body, ids) {
+  const hours = clampInt(body.hours, 1, 168, 24);
+  const limit = clampInt(body.limit, 1, 5000, 1000);
+  const rawAgent = String(body.agent ?? 'all');
+  const agentId = /^(all|\d{1,5})$/.test(rawAgent) ? rawAgent : 'all';
+  const { alerts } = await alertsService.getAlerts({ hours, limit, agentId });
+  const wanted = new Set(ids);
+  const found = new Map();
+  for (const a of alerts) if (wanted.has(String(a.id))) found.set(String(a.id), a);
+  return found;
 }
 
 function parseUsername(value) {
@@ -154,7 +211,10 @@ function workspaceRouter({ store, authenticate, alertsService }) {
     if ('status' in body) f.status = oneOf(body.status, CASE_STATUS, 'Status');
     if ('severity' in body) f.severity = body.severity === null ? null : oneOf(body.severity, CASE_SEVERITY, 'Severity');
     if ('verdict' in body) f.verdict = oneOf(body.verdict, CASE_VERDICT, 'Penilaian');
+    if ('category' in body) f.category = body.category === null ? null : oneOf(body.category, CASE_CATEGORY, 'Kategori');
+    if ('confidence' in body) f.confidence = body.confidence === null ? null : oneOf(body.confidence, CASE_CONFIDENCE, 'Keyakinan');
     if ('summary' in body) f.summary = text(body.summary ?? '', { field: 'Kesimpulan', max: 20000, multiline: true });
+    if ('impact' in body) f.impact = text(body.impact ?? '', { field: 'Dampak', max: 20000, multiline: true });
     if ('recommendation' in body) {
       f.recommendation = text(body.recommendation ?? '', { field: 'Rekomendasi', max: 20000, multiline: true });
     }
@@ -167,6 +227,8 @@ function workspaceRouter({ store, authenticate, alertsService }) {
   });
   r.delete('/cases/:id', (req, res) => {
     const c = ownCase(req);
+    // Kasus yang sudah diberi umpan balik guru adalah catatan belajar bersama; tidak bisa dihapus siswa (ADR-15).
+    if (store.caseHasFeedback(c.id)) throw conflict('Kasus yang sudah ditinjau guru tidak bisa dihapus. Tutup saja kasusnya.');
     store.deleteCase(uid(req), c.id);
     store.logActivity(uid(req), 'case.delete', { case_id: c.id, detail: { title: c.title } });
     res.status(204).end();
@@ -209,33 +271,102 @@ function workspaceRouter({ store, authenticate, alertsService }) {
     if (store.countEvidence(c.id) >= LIMITS.evidencePerCase) throw bad(`Maksimal ${LIMITS.evidencePerCase} bukti per kasus`);
     if (store.hasEvidence(c.id, alertId)) throw conflict('Alert ini sudah menjadi bukti di kasus tersebut');
 
-    const hours = clampInt(body.hours, 1, 168, 24);
-    const limit = clampInt(body.limit, 1, 5000, 1000);
-    const rawAgent = String(body.agent ?? 'all');
-    const agentId = /^(all|\d{1,5})$/.test(rawAgent) ? rawAgent : 'all';
-    const { alerts } = await alertsService.getAlerts({ hours, limit, agentId });
-    const alert = alerts.find((a) => String(a.id) === alertId);
+    const alert = (await lookupAlerts(alertsService, body, [alertId])).get(alertId);
     if (!alert) throw notFound('Alert tidak ditemukan di data Wazuh saat ini. Muat ulang data, lalu coba lagi.');
 
-    const ts = Date.parse(alert.timestamp);
     let id;
     try {
-      id = store.addEvidence(c.id, {
-        alert_id: alertId,
-        alert_ts: Number.isFinite(ts) ? new Date(ts).toISOString() : null,
-        snapshot: snapshotAlert(alert),
-        note,
-      });
+      id = store.addEvidence(c.id, { alert_id: alertId, alert_ts: isoOf(alert.timestamp), snapshot: snapshotAlert(alert), note });
     } catch (err) {
       if (isUniqueViolation(err)) throw conflict('Alert ini sudah menjadi bukti di kasus tersebut');
       throw err;
     }
+    // Alert yang dijadikan bukti sedang diselidiki, kecuali siswa sudah memberinya status lain (ADR-13).
+    store.setTriageIfAbsent(uid(req), {
+      alert_id: alertId, status: 'investigating', alert_ts: isoOf(alert.timestamp), snapshot: triageSnapshot(alert),
+    });
     store.touchCase(c.id);
     store.logActivity(uid(req), 'evidence.add', {
       case_id: c.id, detail: { title: c.title, alert_id: alertId, rule_id: alert.rule_id ?? null },
     });
     res.status(201).json({ evidence: store.evidenceById(id) });
   });
+  // Banyak alert sekaligus (dari halaman Penyerang, MITRE ATT&CK, Agents). Alert yang sudah ada di kasus atau tidak
+  // ditemukan di data Wazuh dilewati dan dilaporkan, bukan membatalkan seluruh permintaan.
+  r.post('/cases/:id/evidence/bulk', async (req, res) => {
+    const c = ownCase(req);
+    const body = req.body || {};
+    const ids = alertIdList(body.alert_ids, LIMITS.evidenceBatch);
+    const note = text(body.note ?? '', { field: 'Catatan bukti', max: 2000, multiline: true });
+    const room = LIMITS.evidencePerCase - store.countEvidence(c.id);
+    const found = await lookupAlerts(alertsService, body, ids);
+
+    const added = [];
+    const skipped = [];
+    store.transaction(() => {
+      for (const alertId of ids) {
+        const alert = found.get(alertId);
+        if (!alert) { skipped.push({ alert_id: alertId, reason: 'tidak ditemukan di data Wazuh saat ini' }); continue; }
+        if (store.hasEvidence(c.id, alertId)) { skipped.push({ alert_id: alertId, reason: 'sudah ada di kasus ini' }); continue; }
+        if (added.length >= room) { skipped.push({ alert_id: alertId, reason: `batas ${LIMITS.evidencePerCase} bukti per kasus` }); continue; }
+        const evId = store.addEvidence(c.id, { alert_id: alertId, alert_ts: isoOf(alert.timestamp), snapshot: snapshotAlert(alert), note });
+        store.setTriageIfAbsent(uid(req), {
+          alert_id: alertId, status: 'investigating', alert_ts: isoOf(alert.timestamp), snapshot: triageSnapshot(alert),
+        });
+        added.push(evId);
+      }
+    });
+    if (added.length) {
+      store.touchCase(c.id);
+      store.logActivity(uid(req), 'evidence.add_bulk', { case_id: c.id, detail: { title: c.title, count: added.length } });
+    }
+    res.status(added.length ? 201 : 200).json({ added: added.map((id) => store.evidenceById(id)), skipped });
+  });
+
+  // ── Triase per workspace (ADR-13) ──
+  r.get('/triage', (req, res) => {
+    const since = typeof req.query.since === 'string' && isoOf(req.query.since) ? isoOf(req.query.since) : null;
+    res.json({ marks: store.triageMarks(uid(req), since) });
+  });
+  r.get('/triage/list', (req, res) => {
+    const status = req.query.status ? oneOf(req.query.status, TRIAGE_STATUS, 'Status triase') : null;
+    res.json({
+      items: store.triageList(uid(req), { status, limit: clampInt(req.query.limit, 1, 1000, 200) }),
+      summary: store.triageSummary(uid(req)),
+    });
+  });
+  // status null = kembalikan ke "Baru" (hapus tanda). Selain itu alert diambil dari data Wazuh dan disimpan ringkas.
+  r.put('/triage', async (req, res) => {
+    const body = req.body || {};
+    const ids = alertIdList(body.alert_ids, LIMITS.triageBatch);
+    const status = body.status === null ? null : oneOf(body.status, TRIAGE_STATUS, 'Status triase');
+    const note = text(body.note ?? '', { field: 'Catatan triase', max: 500 });
+
+    if (status === null) {
+      const cleared = store.clearTriage(uid(req), ids);
+      store.logActivity(uid(req), 'triage.clear', { detail: { count: cleared } });
+      return res.json({ updated: 0, cleared, missing: [], marks: {} });
+    }
+
+    const found = await lookupAlerts(alertsService, body, ids);
+    const missing = ids.filter((id) => !found.has(id));
+    const marks = {};
+    store.transaction(() => {
+      for (const [alertId, alert] of found) {
+        store.setTriage(uid(req), {
+          alert_id: alertId, status, note, alert_ts: isoOf(alert.timestamp), snapshot: triageSnapshot(alert),
+        });
+        marks[alertId] = store.triageOf(uid(req), alertId);
+      }
+    });
+    if (found.size) {
+      store.logActivity(uid(req), 'triage.set', {
+        detail: { status, count: found.size, ...(found.size === 1 ? { rule_id: [...found.values()][0].rule_id ?? null } : {}) },
+      });
+    }
+    return res.json({ updated: found.size, cleared: 0, missing, marks });
+  });
+
   r.patch('/evidence/:id', (req, res) => {
     const ev = store.evidenceOf(uid(req), pathId(req.params.id));
     if (!ev) throw notFound('Bukti tidak ditemukan');
@@ -458,7 +589,12 @@ function managementRouter({ store, authenticate, requireRole, hashPassword }) {
   r.get('/review/users/:id', (req, res) => {
     const u = reviewTarget(req, pathId(req.params.id));
     store.audit(req.user.id, 'review.user', u.id);
-    res.json({ user: u, cases: store.listCases(u.id), activity: store.listActivity(u.id, 200) });
+    res.json({
+      user: u,
+      cases: store.listCases(u.id),
+      activity: store.listActivity(u.id, 200),
+      triage: { summary: store.triageSummary(u.id), items: store.triageList(u.id, { limit: 200 }) },
+    });
   });
   r.get('/review/users/:id/cases/:caseId', (req, res) => {
     const u = reviewTarget(req, pathId(req.params.id));
@@ -466,6 +602,32 @@ function managementRouter({ store, authenticate, requireRole, hashPassword }) {
     if (!c) throw notFound('Kasus tidak ditemukan');
     store.audit(req.user.id, 'review.case', u.id, { case_id: c.id });
     res.json({ user: u, case: c });
+  });
+
+  // Umpan balik guru pada kasus siswa: komentar, disetujui, atau perlu perbaikan. Disimpan terpisah dari tulisan
+  // siswa dan tidak pernah mengubahnya (ADR-15).
+  r.post('/review/users/:id/cases/:caseId/feedback', (req, res) => {
+    const u = reviewTarget(req, pathId(req.params.id));
+    const c = store.caseOf(u.id, pathId(req.params.caseId));
+    if (!c) throw notFound('Kasus tidak ditemukan');
+    const body = req.body || {};
+    const kind = oneOf(body.kind ?? 'comment', FEEDBACK_KIND, 'Jenis umpan balik');
+    const textBody = text(body.body ?? '', {
+      field: 'Umpan balik', min: kind === 'approved' ? 0 : 1, max: 5000, multiline: true,
+    });
+    const id = store.addFeedback(c.id, req.user.id, { kind, body: textBody });
+    store.audit(req.user.id, 'review.feedback', u.id, { case_id: c.id, kind });
+    res.status(201).json({ feedback: store.feedbackById(id), case: store.caseDetail(u.id, c.id) });
+  });
+  r.delete('/review/feedback/:id', (req, res) => {
+    const fb = store.feedbackById(pathId(req.params.id));
+    if (!fb) throw notFound('Umpan balik tidak ditemukan');
+    // Hanya penulisnya (atau admin) yang boleh menghapus, dan guru hanya untuk siswa di kelasnya.
+    reviewTarget(req, store.caseOwner(fb.case_id));
+    if (!isAdmin(req) && fb.author_id !== req.user.id) throw forbidden('Hanya penulis umpan balik yang bisa menghapusnya');
+    store.deleteFeedback(fb.id);
+    store.audit(req.user.id, 'review.feedback_delete', store.caseOwner(fb.case_id), { case_id: fb.case_id });
+    res.status(204).end();
   });
 
   r.get('/audit', requireRole('admin'), (req, res) => {
@@ -476,5 +638,6 @@ function managementRouter({ store, authenticate, requireRole, hashPassword }) {
 }
 
 module.exports = {
-  meRouter, workspaceRouter, managementRouter, sanitizePreferences, normalizeQuery, snapshotAlert, LIMITS,
+  meRouter, workspaceRouter, managementRouter, sanitizePreferences, normalizeQuery, snapshotAlert, triageSnapshot,
+  alertIdList, LIMITS, TRIAGE_STATUS, CASE_CATEGORY,
 };

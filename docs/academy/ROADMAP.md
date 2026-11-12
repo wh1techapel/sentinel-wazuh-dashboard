@@ -59,11 +59,14 @@ Setiap tahap ditutup dengan pengujian dan laporan hasilnya di bagian 4.
 
 ### Tahap 2. Investigasi SOC
 
-- Status triase per workspace: sudah ditinjau, true positive, false positive, dieskalasi. Tampil di tabel alert.
-- "Tambah ke kasus" juga dari halaman Penyerang dan dari kelompok alert per IP.
-- Linimasa kasus yang lebih kaya dan laporan insiden siswa (cetak/PDF/CSV, memakai gaya Laporan yang ada).
-- Umpan balik guru pada kasus, disimpan terpisah dari tulisan siswa.
-- Pencarian log yang lebih nyaman di Security alerts (teks penuh `full_log` sudah ada).
+- Status triase per workspace: Diselidiki, True positive, False positive, Aktivitas sah, Dieskalasi. Tampil di
+  tabel alert (ADR-13).
+- "Tambah ke kasus" juga dari halaman Penyerang, MITRE ATT&CK, dan Agents, termasuk banyak alert sekaligus.
+- Laporan insiden siswa ala analis SOC, dicetak memakai gaya Laporan yang ada (ADR-14).
+- Umpan balik guru pada kasus, disimpan terpisah dari tulisan siswa (ADR-15).
+- Pencarian di baris log mentah. Koreksi: dokumen ini sebelumnya menyebut pencarian `full_log` "sudah ada". Itu keliru;
+  pencarian yang ada hanya mencocokkan deskripsi, IP, rule, dan kolom sejenis.
+- Bukti dan triase tetap terbaca setelah rotasi `alerts.json` (ADR-16).
 - **Selesai bila:** tes backend dan frontend lolos; E2E alur triase, kasus, laporan, dan umpan balik lolos.
 
 ### Tahap 3. Wazuh Academy dan Attack Replay Engine
@@ -90,8 +93,8 @@ Setiap tahap ditutup dengan pengujian dan laporan hasilnya di bagian 4.
 
 | Tahap | Status | Hasil uji |
 |---|---|---|
-| 1. Fondasi multi-user dan workspace | **Selesai** (12 Nov 2026), belum di-commit | Backend 45/45 (+2 tes lama yang butuh berkas lab dilewati), frontend 24/24, build lolos, E2E Academy 32/32, E2E Protect 11/11 |
-| 2. Investigasi SOC | Belum mulai | – |
+| 1. Fondasi multi-user dan workspace | **Selesai**, commit lokal `cf67ea2` (12 Nov 2026) | Backend 45/45 (+2 tes lama yang butuh berkas lab dilewati), frontend 24/24, build lolos, E2E Academy 32/32, E2E Protect 11/11 |
+| 2. Investigasi SOC | **Selesai**, commit lokal di branch `academy` (12 Nov 2026, disetujui pemilik) | Backend 58/58 (+2 dilewati), frontend 32/32, build lolos, E2E Academy 53/53, E2E rotasi 8/8, E2E Protect 15/15 |
 | 3. Wazuh Academy dan Attack Replay | Belum mulai | – |
 | 4. Deployment dan operasi | Belum mulai | – |
 
@@ -122,14 +125,68 @@ Setiap tahap ditutup dengan pengujian dan laporan hasilnya di bagian 4.
 **Keterbatasan yang diketahui (masuk tahap berikutnya)**
 - Bukti hanya bisa diambil dari alert yang masih ada di jendela data saat ini. Setelah tersimpan, bukti tetap
   terbaca walau `alerts.json` dirotasi (ADR-08).
-- Status triase per alert, umpan balik guru, dan laporan insiden siswa: Tahap 2.
+- Status triase per alert, umpan balik guru, dan laporan insiden siswa: selesai di Tahap 2.
 - Belum ada Wazuh Academy; stack uji membaca fixture sintetis: Tahap 3.
 - Belum diuji dengan 30 pengguna bersamaan. Cache alert backend menyimpan satu bentuk permintaan: Tahap 4.
 - Backup database Academy belum otomatis: Tahap 4.
+
+### Hasil Tahap 2
+
+**Yang dibangun**
+- Backend: migrasi skema v2 (data v1 tetap utuh). Tabel `alert_triage` dengan snapshot ringkas, tabel `case_feedback`,
+  dan isian laporan di `cases` (kategori, keyakinan, dampak). Endpoint triase (peta, daftar, tandai massal maksimal
+  200), bukti massal (maksimal 50 per permintaan), dan umpan balik guru. Kasus yang sudah ditinjau tidak bisa dihapus.
+  Ringkasan kelas memuat angka triase dan tinjauan.
+- Frontend (hanya di Academy; Protect tidak berubah):
+  - Kolom dan panel triase di Security alerts; bar Triase saya dengan filter per status dan tandai massal.
+  - Cari di baris log mentah.
+  - "Tambah ke kasus" di Penyerang (semua alert satu IP), MITRE ATT&CK (per teknik), dan Agents (per agent).
+  - Isian laporan, daftar periksa kelengkapan, tinjauan guru, dan referensi alert tahan rotasi di halaman kasus.
+  - Laporan insiden yang bisa dicetak.
+  - Tabel triase di Riwayat dan di Tinjau siswa.
+- Alat uji: fixture "setelah rotasi" (`make-fixture.js fixture rotated`) dan E2E `academy-rotated`.
+
+**Bukti pengujian (12 November 2026)**
+
+| Uji | Lingkungan | Hasil |
+|---|---|---|
+| Tes backend: store (termasuk migrasi v1→v2), integrasi tahap 1 dan 2, regresi Protect, tes lama | Image backend `2e59b5f-13`, tanpa jaringan | 60 tes: 58 lolos, 0 gagal, 2 dilewati |
+| Isolasi: triase siswa lain kosong; guru lain 404 untuk umpan balik; siswa 403 untuk menulis umpan balik; data demo dan id rekaan tidak bisa ditriase atau dijadikan bukti | Termasuk di atas | Lolos |
+| Rotasi `alerts.json` di tes integrasi: bukti, triase, dan tinjauan tetap utuh; alert lama tidak bisa ditambahkan lagi (404) | Termasuk di atas | Lolos |
+| Tes unit frontend (Jest): penyusunan laporan, daftar periksa, petunjuk arsip, triase, pencarian log | Host | 32/32 |
+| Build produksi frontend | Host | Lolos; hanya 2 peringatan lama di `Map2D.js` |
+| E2E Academy: tahap 1, triase (panel, massal, filter), pencarian log, Penyerang, MITRE, Agents, laporan, isolasi, umpan balik guru | Stack uji, database baru | 53/53 |
+| E2E setelah rotasi (`alerts.json` diganti isi hari berikutnya) | Stack uji yang sama | 8/8 |
+| E2E Protect: tanpa kolom triase, tanpa tombol kasus, tanpa pencarian log; Demo dan Wazuh dashboard tetap ada | Stack uji, `SENTINEL_MODE` kosong | 15/15 |
+| Produksi tidak tersentuh | `project-sentinel` dan `wazuh` | Image -13 dan uptime sama, bundle tetap `main.f5338be8.js`, checkout produksi bersih |
+| Uji ulang sebelum commit (setelah persetujuan pemilik) | Sama seperti di atas | Backend 58/58 (+2 dilewati), Jest 32/32, build lolos, E2E Academy 53/53 (dua kali), rotasi 8/8, Protect 15/15. Percobaan E2E Academy pertama gagal di langkah login admin (batas 30 detik) karena `stack.sh` menganggap jawaban 502 sebagai tanda siap; dua percobaan berikutnya, termasuk urutan start dingin yang sama, lolos |
+
+**Keterbatasan yang diketahui**
+- Tandai massal maksimal 200 alert dan bukti massal maksimal 50 alert per permintaan (yang terbaru), sesuai batas
+  server.
+- Indikator akun dan berkas di laporan dibaca dengan pola log umum (sshd, sudo, FIM). Format log lain belum dikenali.
+- Pencarian log hanya di alert yang sedang dimuat (jendela waktu dan batas jumlah di Pengaturan), sama seperti filter
+  lain.
+- Cache alert backend masih menyimpan satu bentuk permintaan; pengaruhnya pada 30 pengguna diukur di Tahap 4.
+
+### Hambatan dan keputusan menuju Tahap 3
+
+1. **Wazuh Academy perlu manager Wazuh kedua.** Image `wazuh/wazuh-manager:4.14.8` sudah ada di Mini PC. Untuk uji, cukup
+   stack loopback tanpa port publik. Menjalankannya permanen, atau membuka port agent lain (1514/1515 sudah dipakai
+   produksi), butuh persetujuan pemilik.
+2. **Mekanisme replay belum diuji.** Dua kandidat dibandingkan dengan manager sandbox kit deteksi:
+   - berkas log yang dibaca logcollector: atribusinya paling mirip log asli;
+   - Wazuh API: alert tercatat dengan lokasi `API-Webhook`, dan butuh kredensial API.
+3. **Penanda sesi replay.** Perlu cara menandai alert milik satu sesi atau kelas, misalnya lokasi log atau field decoder
+   khusus. Ini juga menjawab pertanyaan visi Q15: dua kelas yang memakai Academy bersamaan.
+4. **Isi pustaka skenario butuh masukan guru.** Skenario awal (SSH brute force, login mencurigakan, FIM) bisa dimulai
+   dari rule kit deteksi S1–S6 dan fixture yang ada; urutan dan ground truth sebaiknya disepakati dengan guru.
+5. **Aktivitas langsung ke target lab tetap di luar Tahap 3.** Audit sebelumnya mencatat segmentasi jaringan lab belum
+   memisahkan segmen penyerang dari server SOC. Tahap 3 hanya memakai replay sintetis.
 
 ## 5. Butuh persetujuan pemilik
 
 - Menjalankan Academy secara permanen di Mini PC lab: port baru, aturan firewall, watchdog, dan backup. Sampai
   disetujui, Academy hanya berjalan sebagai stack uji di loopback.
-- Commit dan push branch `academy`.
+- Push atau merge branch `academy`. Tahap 1 (`cf67ea2`) dan Tahap 2 sudah di-commit, hanya di branch lokal.
 - Segala perubahan pada deployment produksi `project-sentinel` atau `wazuh`. Tidak ada yang direncanakan di tahap 1–3.

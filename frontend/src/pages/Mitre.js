@@ -6,6 +6,7 @@ import { navigate, buildUrl } from '../utils/router';
 import { aggregateTechniques, aggregateTactics, topEntries } from '../utils/aggregate';
 import { sevTier, sevColor, SEV_LABEL } from '../utils/severity';
 import { fmtNumber, fmtRelative } from '../utils/format';
+import AddToCase from '../academy/AddToCase';
 import './pages.css';
 
 // Urutan taktik Enterprise ATT&CK (alur serangan dari kiri ke kanan).
@@ -21,8 +22,10 @@ const attackUrl = (id) => {
 };
 
 export default function Mitre() {
-  const { alerts, query, isLoading } = useSentinel();
+  const { alerts, query, isLoading, isAcademy, dataSource } = useSentinel();
   const tactic = query.tactic || '';
+  // Academy dengan alert Wazuh sungguhan: alert satu teknik bisa langsung dijadikan bukti kasus.
+  const workspace = isAcademy && dataSource === 'real';
 
   const tacticCounts = useMemo(() => aggregateTactics(alerts), [alerts]);
   const scoped = useMemo(
@@ -147,6 +150,15 @@ export default function Mitre() {
                     <a className="tech-ext" href={attackUrl(t.id)} target="_blank" rel="noopener noreferrer" title="Buka di attack.mitre.org" aria-label={`Referensi ${t.id} di attack.mitre.org`}>
                       <Icon name="external" size={14} />
                     </a>
+                  )}
+                  {workspace && (
+                    <div className="tech-actions">
+                      <AddToCase
+                        alerts={scoped.filter((a) => (a.mitre_technique || []).includes(t.name))}
+                        buttonClass="sn-btn" placement="inline" label="Tambah ke kasus"
+                        title={`Teknik ${t.id ? `${t.id} ` : ''}${t.name}`}
+                      />
+                    </div>
                   )}
                 </div>
               );

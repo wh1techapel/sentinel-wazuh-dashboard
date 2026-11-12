@@ -55,8 +55,14 @@ const IconSort = ({ dir }) => (
   </svg>
 );
 
-// detailActions: tombol tambahan di panel detail (mis. "Tambah ke kasus" di mode Academy).
-function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selectedId, onSelectId, onInvestigateIp, onAnalyzeIp, detailActions }) {
+// Prop opsional untuk mode Academy (tanpa prop ini tabel tampil persis seperti di Protect):
+//   detailActions(alert) tombol tambahan di kepala panel detail (mis. "Tambah ke kasus");
+//   detailTop(alert)     isian di atas panel detail (mis. triase);
+//   extraColumn          { key, label, render(alert) } kolom tambahan di ujung kanan tabel.
+function AlertsTable({
+  alerts, allAlerts, searchTerm, onSearch, loading, selectedId, onSelectId, onInvestigateIp, onAnalyzeIp,
+  detailActions, detailTop, extraColumn,
+}) {
   const [inputValue, setInputValue] = useState(searchTerm || '');
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [activeSuggestion, setActiveSuggestion] = useState(-1);
@@ -268,6 +274,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
     { key: 'desc', label: 'Rule Description', sortable: false },
     { key: 'level', label: 'Level', sortable: true },
     { key: 'mitre', label: 'MITRE ATT&CK', sortable: false },
+    ...(extraColumn ? [{ key: extraColumn.key, label: extraColumn.label, sortable: false }] : []),
   ];
 
   return (
@@ -390,7 +397,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
             ))
           ) : sortedAlerts.length === 0 ? (
             <tr>
-              <td colSpan={8}>
+              <td colSpan={COLUMNS.length}>
                 <div className="table-empty">
                   <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor"
                        strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -447,6 +454,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
                       ? highlightMatch(alert.mitre_technique.join(', '), searchTerm)
                       : '-'}
                   </td>
+                  {extraColumn && <td className={`col-${extraColumn.key}`}>{extraColumn.render(alert)}</td>}
                 </tr>
               );
             })
@@ -484,6 +492,7 @@ function AlertsTable({ alerts, allAlerts, searchTerm, onSearch, loading, selecte
           </div>
 
           <div className="ld-body">
+            {detailTop && detailTop(selectedLog)}
             {selectedLog.synthetic && (
               <div className="ld-field ld-field-wide ld-note">
                 <span className="ld-key">Uji sistem</span>

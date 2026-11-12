@@ -52,15 +52,47 @@ function publicCase(row) {
     status: row.status,
     severity: row.severity ?? null,
     verdict: row.verdict,
+    category: row.category ?? null,
+    confidence: row.confidence ?? null,
     summary: row.summary,
+    impact: row.impact ?? '',
     recommendation: row.recommendation,
     created_at: row.created_at,
     updated_at: row.updated_at,
     closed_at: row.closed_at ?? null,
     ...(row.evidence_count !== undefined ? { evidence_count: row.evidence_count } : {}),
     ...(row.note_count !== undefined ? { note_count: row.note_count } : {}),
+    ...(row.feedback_count !== undefined ? { feedback_count: row.feedback_count } : {}),
+    ...(row.review_state !== undefined ? { review_state: row.review_state ?? null } : {}),
   };
 }
+
+const publicFeedback = (row) => ({
+  id: row.id,
+  case_id: row.case_id,
+  kind: row.kind,
+  body: row.body,
+  created_at: row.created_at,
+  author_id: row.author_id,
+  author_name: row.author_name ?? null,
+  author_role: row.author_role ?? null,
+});
+
+const publicTriage = (row) => ({
+  alert_id: row.alert_id,
+  status: row.status,
+  note: row.note,
+  alert_ts: row.alert_ts ?? null,
+  created_at: row.created_at,
+  updated_at: row.updated_at,
+  ...(row.snapshot !== undefined ? { alert: parseJson(row.snapshot, {}) } : {}),
+});
+
+// Status tinjauan terakhir guru (disetujui / perlu perbaikan) dan jumlah umpan balik, untuk daftar kasus.
+const CASE_REVIEW_COLS = `
+  (SELECT COUNT(*) FROM case_feedback f WHERE f.case_id = c.id) AS feedback_count,
+  (SELECT f.kind FROM case_feedback f WHERE f.case_id = c.id AND f.kind IN ('approved', 'revision')
+     ORDER BY f.id DESC LIMIT 1) AS review_state`;
 
 const publicEvidence = (row) => ({
   id: row.id,
@@ -214,17 +246,18 @@ function createStore(db) {
     // ── Kasus ───────────────────────────────────────────────────────────────
     listCases: (userId) => all(
       `SELECT c.*, (SELECT COUNT(*) FROM case_evidence e WHERE e.case_id = c.id) AS evidence_count,
-              (SELECT COUNT(*) FROM case_notes n WHERE n.case_id = c.id) AS note_count
+              (SELECT COUNT(*) FROM case_notes n WHERE n.case_id = c.id) AS note_count, ${CASE_REVIEW_COLS}
        FROM cases c WHERE c.user_id = ? ORDER BY c.status = 'closed', c.updated_at DESC`, userId
     ).map(publicCase),
     countCases: (userId) => one('SELECT COUNT(*) AS n FROM cases WHERE user_id = ?', userId).n,
     caseOf: (userId, caseId) => publicCase(one('SELECT * FROM cases WHERE id = ? AND user_id = ?', caseId, userId)),
     caseDetail(userId, caseId) {
-      const c = publicCase(one('SELECT * FROM cases WHERE id = ? AND user_id = ?', caseId, userId));
+      const c = publicCase(one(`SELECT c.*, ${CASE_REVIEW_COLS} FROM cases c WHERE c.id = ? AND c.user_id = ?`, caseId, userId));
       if (!c) return null;
       c.notes = all('SELECT * FROM case_notes WHERE case_id = ? ORDER BY created_at, id', caseId).map(publicNote);
       // Diurutkan menurut waktu kejadian alert: daftar bukti sekaligus menjadi linimasa kasus.
       c.evidence = all('SELECT * FROM case_evidence WHERE case_id = ? ORDER BY alert_ts, id', caseId).map(publicEvidence);
+      c.feedback = store.feedbackFor(caseId);
       return c;
     },
     createCase(userId, { title }) {
@@ -234,7 +267,7 @@ function createStore(db) {
     updateCase(userId, caseId, fields) {
       const sets = [];
       const params = [];
-      for (const key of ['title', 'severity', 'verdict', 'summary', 'recommendation']) {
+      for (const key of ['title', 'severity', 'verdict', 'category', 'confidence', 'summary', 'impact', 'recommendation']) {
         if (fields[key] !== undefined) { sets.push(`${key} = ?`); params.push(fields[key]); }
       }
       const at = now();
@@ -279,6 +312,79 @@ function createStore(db) {
     updateEvidenceNote: (evidenceId, note) => run('UPDATE case_evidence SET note = ? WHERE id = ?', note, evidenceId).changes,
     deleteEvidence: (evidenceId) => run('DELETE FROM case_evidence WHERE id = ?', evidenceId).changes,
 
+    // ── Triase per workspace (ADR-13) ───────────────────────────────────────
+    // Peta status untuk alert yang terjadi sejak `since` (jendela data yang sedang dimuat dashboard).
+    triageMarks(userId, since = null) {
+      const rows = since
+        ? all(`SELECT alert_id, status, note, updated_at FROM alert_triage
+               WHERE user_id = ? AND (alert_ts IS NULL OR alert_ts >= ?) LIMIT 20000`, userId, since)
+        : all('SELECT alert_id, status, note, updated_at FROM alert_triage WHERE user_id = ? LIMIT 20000', userId);
+      const marks = {};
+      for (const r of rows) marks[r.alert_id] = { status: r.status, note: r.note, updated_at: r.updated_at };
+      return marks;
+    },
+    triageOf: (userId, alertId) =>
+      one('SELECT alert_id, status, note, updated_at FROM alert_triage WHERE user_id = ? AND alert_id = ?', userId, alertId) ?? null,
+    setTriage(userId, { alert_id, status, note = '', alert_ts = null, snapshot }) {
+      const at = now();
+      return run(
+        `INSERT INTO alert_triage (user_id, alert_id, status, note, alert_ts, snapshot, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+         ON CONFLICT(user_id, alert_id) DO UPDATE SET status = excluded.status, note = excluded.note,
+           alert_ts = excluded.alert_ts, snapshot = excluded.snapshot, updated_at = excluded.updated_at`,
+        userId, alert_id, status, note, alert_ts, JSON.stringify(snapshot), at, at
+      ).changes;
+    },
+    // Hanya mengisi bila alert belum pernah ditriase (dipakai saat alert dijadikan bukti).
+    setTriageIfAbsent(userId, { alert_id, status, alert_ts = null, snapshot }) {
+      const at = now();
+      return run(
+        `INSERT INTO alert_triage (user_id, alert_id, status, note, alert_ts, snapshot, created_at, updated_at)
+         VALUES (?, ?, ?, '', ?, ?, ?, ?) ON CONFLICT(user_id, alert_id) DO NOTHING`,
+        userId, alert_id, status, alert_ts, JSON.stringify(snapshot), at, at
+      ).changes;
+    },
+    clearTriage(userId, alertIds) {
+      if (!alertIds.length) return 0;
+      return run(`DELETE FROM alert_triage WHERE user_id = ? AND alert_id IN (${placeholders(alertIds.length)})`,
+        userId, ...alertIds).changes;
+    },
+    triageList(userId, { status = null, limit = 200 } = {}) {
+      const rows = status
+        ? all('SELECT * FROM alert_triage WHERE user_id = ? AND status = ? ORDER BY updated_at DESC LIMIT ?', userId, status, limit)
+        : all('SELECT * FROM alert_triage WHERE user_id = ? ORDER BY updated_at DESC LIMIT ?', userId, limit);
+      return rows.map(publicTriage);
+    },
+    triageSummary(userId) {
+      const out = { total: 0, investigating: 0, true_positive: 0, false_positive: 0, benign: 0, escalated: 0 };
+      for (const r of all('SELECT status, COUNT(*) AS n FROM alert_triage WHERE user_id = ? GROUP BY status', userId)) {
+        out[r.status] = r.n;
+        out.total += r.n;
+      }
+      return out;
+    },
+
+    // ── Umpan balik guru (ADR-15) ───────────────────────────────────────────
+    feedbackFor: (caseId) => all(
+      `SELECT f.*, u.display_name AS author_name, u.role AS author_role
+       FROM case_feedback f LEFT JOIN users u ON u.id = f.author_id WHERE f.case_id = ? ORDER BY f.id`, caseId
+    ).map(publicFeedback),
+    feedbackById(id) {
+      const row = one(
+        `SELECT f.*, u.display_name AS author_name, u.role AS author_role
+         FROM case_feedback f LEFT JOIN users u ON u.id = f.author_id WHERE f.id = ?`, id
+      );
+      return row ? publicFeedback(row) : null;
+    },
+    addFeedback: (caseId, authorId, { kind, body }) => newId(run(
+      'INSERT INTO case_feedback (case_id, author_id, kind, body, created_at) VALUES (?, ?, ?, ?, ?)',
+      caseId, authorId, kind, body, now()
+    )),
+    deleteFeedback: (id) => run('DELETE FROM case_feedback WHERE id = ?', id).changes,
+    caseHasFeedback: (caseId) => !!one('SELECT 1 AS x FROM case_feedback WHERE case_id = ?', caseId),
+    // Pemilik kasus (untuk memeriksa kewenangan guru atas umpan balik).
+    caseOwner: (caseId) => one('SELECT user_id FROM cases WHERE id = ?', caseId)?.user_id ?? null,
+
     // ── Riwayat dan audit ───────────────────────────────────────────────────
     logActivity: (userId, action, { case_id = null, detail = null } = {}) =>
       run('INSERT INTO activity (user_id, at, action, case_id, detail) VALUES (?, ?, ?, ?, ?)',
@@ -304,6 +410,13 @@ function createStore(db) {
               (SELECT COUNT(*) FROM cases c WHERE c.user_id = u.id AND c.status = 'open') AS cases_open,
               (SELECT COUNT(*) FROM case_evidence e JOIN cases c ON c.id = e.case_id WHERE c.user_id = u.id) AS evidence_total,
               (SELECT COUNT(*) FROM case_notes n JOIN cases c ON c.id = n.case_id WHERE c.user_id = u.id) AS notes_total,
+              (SELECT COUNT(*) FROM cases c WHERE c.user_id = u.id AND c.status = 'closed') AS cases_closed,
+              (SELECT COUNT(*) FROM cases c WHERE c.user_id = u.id
+                 AND EXISTS (SELECT 1 FROM case_feedback f WHERE f.case_id = c.id AND f.kind IN ('approved', 'revision'))) AS cases_reviewed,
+              (SELECT COUNT(*) FROM alert_triage t WHERE t.user_id = u.id) AS triage_total,
+              (SELECT COUNT(*) FROM alert_triage t WHERE t.user_id = u.id AND t.status = 'true_positive') AS triage_tp,
+              (SELECT COUNT(*) FROM alert_triage t WHERE t.user_id = u.id AND t.status = 'false_positive') AS triage_fp,
+              (SELECT COUNT(*) FROM alert_triage t WHERE t.user_id = u.id AND t.status = 'escalated') AS triage_escalated,
               (SELECT MAX(a.at) FROM activity a WHERE a.user_id = u.id) AS last_activity_at
        FROM users u WHERE u.class_id = ? AND u.role = 'student' ORDER BY u.display_name COLLATE NOCASE`, classId
     ).map((r) => ({ ...r, active: bool(r.active) })),
