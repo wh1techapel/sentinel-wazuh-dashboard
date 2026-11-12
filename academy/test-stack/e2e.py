@@ -107,14 +107,15 @@ def add_to_case(page, scope_sel, title_contains=None):
 # ════════════════════════════════════════════════════════════════════════════
 def stage1_accounts(page):
     login_form(page)
-    page.wait_for_function("() => (document.querySelector('.lx-sub')?.innerText || '').toLowerCase().includes('academy')", timeout=10000)
-    check("Halaman login menyebut SENTINEL Academy", "academy" in low(page, ".lx-sub"))
+    page.wait_for_function("() => (document.querySelector('.lx-sub')?.innerText || '').toLowerCase().includes('for school')", timeout=10000)
+    check("Halaman login menyebut SENTINEL for School", "for school" in low(page, ".lx-sub"))
     page.screenshot(path=f"{OUT}/01-login-academy.png")
 
     login(page, "admin", ADMIN_PW)
     check("Sidebar admin: Pantau, Selidiki, Workspace, Analisis, Kelas, Sistem",
           groups(page) == ["pantau", "selidiki", "workspace", "analisis", "kelas", "sistem"], str(groups(page)))
     check("Penanda Academy di topbar", page.locator(".tb-academy").count() == 1)
+    check("JAGAD AI tersedia untuk admin (tombol topbar)", page.locator(".jagad-trigger-btn").count() == 1)
     check("Banner LINGKUNGAN UJI tampil", page.locator(".env-banner").count() == 1)
     check("Link Wazuh dashboard tidak ada di Academy", page.locator("a.sb-item", has_text="Wazuh dashboard").count() == 0)
     check("Peran Administrator di sidebar", "administrator" in low(page, ".sb-user-role"))
@@ -159,6 +160,8 @@ def stage1_first_case(page, creds):
     login(page, "ani.e2e", creds["ani.e2e"])
     change_initial(page, creds["ani.e2e"], ANI_PW)
     check("Sidebar siswa tanpa grup Kelas", groups(page) == ["pantau", "selidiki", "workspace", "analisis"], str(groups(page)))
+    check("JAGAD AI disembunyikan untuk siswa (topbar)", page.locator(".jagad-trigger-btn").count() == 0,
+          f"jagad btn={page.locator('.jagad-trigger-btn').count()}")
     page.click(".sb-source-btn")
     page.wait_for_selector(".sb-pop")
     check("Siswa tidak ditawari Demo data", page.locator(".sb-pop-item", has_text="Demo data").count() == 0)

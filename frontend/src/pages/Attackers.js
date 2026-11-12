@@ -17,7 +17,7 @@ const SORTS = {
 };
 
 function AttackerDetail({ src, alerts, onAnalyze }) {
-  const { isAcademy, dataSource } = useSentinel();
+  const { isAcademy, dataSource, canJagad } = useSentinel();
   // Academy dengan alert Wazuh sungguhan: triase pribadi dan bukti kasus untuk seluruh jejak IP ini.
   const workspace = isAcademy && dataSource === 'real';
   const [copied, setCopied] = useState(false);
@@ -137,9 +137,11 @@ function AttackerDetail({ src, alerts, onAnalyze }) {
             label={`Tambah ${fmtNumber(Math.min(own.length, 50))} alert ke kasus`}
             title={`Aktivitas mencurigakan dari ${src.ip}`} />
         )}
-        <button type="button" className="sn-btn" onClick={() => onAnalyze(own)}>
-          <Icon name="eye" size={15} /> Analisis JAGAD
-        </button>
+        {canJagad && (
+          <button type="button" className="sn-btn" onClick={() => onAnalyze(own)}>
+            <Icon name="eye" size={15} /> Analisis JAGAD
+          </button>
+        )}
         <button type="button" className={`sn-btn${copied ? ' ok' : ''}`} onClick={copy}>
           <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? 'Tersalin' : 'Salin IP'}
         </button>

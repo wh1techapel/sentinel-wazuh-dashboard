@@ -73,6 +73,8 @@ function App() {
   const [healthMode, setHealthMode] = useState(null);
   const mode = healthMode || modeFromUser(user) || 'protect';
   const isAcademy = mode === 'academy';
+  // JAGAD AI disembunyikan untuk siswa di mode Academy (keputusan pedagogis): hanya guru dan admin.
+  const canJagad = !isAcademy || user?.role === 'teacher' || user?.role === 'admin';
   const modeRef = useRef(mode);
   modeRef.current = mode;
   // Akun Academy dengan kata sandi awal: hanya layar ganti kata sandi, belum ada data yang dimuat.
@@ -334,11 +336,12 @@ function App() {
   }, [fetchAlerts, fetchAgents, dataSource]);
 
   const openJagad = useCallback((ctxAlerts, label) => {
+    if (!canJagad) return;
     if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     setJagadCtx(ctxAlerts ? { alerts: ctxAlerts, label } : null);
     setJagadClosing(false);
     setJagadOpen(true);
-  }, []);
+  }, [canJagad]);
 
   const closeJagad = useCallback(() => {
     setJagadClosing(true);
@@ -405,7 +408,7 @@ function App() {
       if (e.key === 'Escape') { setSbOverlay(false); return; }
       if (e.ctrlKey || e.metaKey || e.altKey || isTypingTarget(e.target)) return;
       if (e.key === '[') { e.preventDefault(); toggleSidebar(); }
-      else if (e.key === 'j' || e.key === 'J') { e.preventDefault(); toggleJagad(); }
+      else if ((e.key === 'j' || e.key === 'J') && canJagad) { e.preventDefault(); toggleJagad(); }
       else if (e.key === '/') {
         e.preventDefault();
         if (path !== '/alerts') navigate('/alerts');
@@ -414,7 +417,7 @@ function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [active, toggleSidebar, toggleJagad, path]);
+  }, [active, toggleSidebar, toggleJagad, path, canJagad]);
 
   const summary = useMemo(() => summarize(alerts, alertsMeta?.rollups), [alerts, alertsMeta]);
 
@@ -435,10 +438,10 @@ function App() {
     alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource, setAgentScope,
     settings, updateSettings, backendStatus, backendUptime,
-    openJagad, user, updateUser, logout: handleLogout, query, mode, isAcademy, triage,
+    openJagad, canJagad, user, updateUser, logout: handleLogout, query, mode, isAcademy, triage,
   }), [alerts, allAlerts, alertsMeta, alertsKey, summary, isLoading, lastFetch, refresh, fetchAlertsRaw,
     dataSource, agentScope, agents, scopeLabel, changeSource,
-    settings, updateSettings, backendStatus, backendUptime, openJagad, user, updateUser, handleLogout, query, mode, isAcademy,
+    settings, updateSettings, backendStatus, backendUptime, openJagad, canJagad, user, updateUser, handleLogout, query, mode, isAcademy,
     triage]);
 
   if (authChecking) {
@@ -499,6 +502,7 @@ function App() {
             showMenu={isMobile}
             jagadOpen={jagadOpen && !jagadClosing}
             onJagad={toggleJagad}
+            showJagad={canJagad}
           />
 
           {dataSource === 'demo' && (

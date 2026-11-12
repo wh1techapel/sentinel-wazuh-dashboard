@@ -57,7 +57,7 @@ const fmtUptime = (s) => {
 
 export default function Settings() {
   const {
-    settings, updateSettings, backendStatus, backendUptime, alertsMeta, lastFetch, dataSource, isAcademy, user, updateUser,
+    settings, updateSettings, backendStatus, backendUptime, alertsMeta, lastFetch, dataSource, isAcademy, user, updateUser, canJagad,
   } = useSentinel();
   const [url, setUrl] = useState(settings.wazuhUrl);
   const [urlError, setUrlError] = useState('');
@@ -191,7 +191,7 @@ export default function Settings() {
         <Card title="Shortcut keyboard">
           <dl className="kv kbd-list">
             <dt><kbd>[</kbd></dt><dd>Ciutkan / lebarkan sidebar</dd>
-            <dt><kbd>J</kbd></dt><dd>Buka / tutup JAGAD AI</dd>
+            {canJagad && (<><dt><kbd>J</kbd></dt><dd>Buka / tutup JAGAD AI</dd></>)}
             <dt><kbd>/</kbd></dt><dd>Cari di Security alerts</dd>
             <dt><kbd>Esc</kbd></dt><dd>Tutup menu dan popup</dd>
           </dl>

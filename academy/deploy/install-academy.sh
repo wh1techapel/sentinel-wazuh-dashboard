@@ -289,7 +289,17 @@ prepare_dirs() {
 
 write_config() {
   local envf=$OPT_DIR/.env
-  if [[ -f $envf ]]; then ok "Keeping existing configuration $envf (not rewritten)"; return 0; fi
+  if [[ -f $envf ]]; then
+    # Redeploy: keep all secrets (admin password, JWT, TLS), but advance ACADEMY_VERSION to the
+    # freshly built images so new code actually ships (compose pins images by this tag).
+    if grep -qE '^ACADEMY_VERSION=' "$envf"; then
+      sed -i -E "s|^ACADEMY_VERSION=.*|ACADEMY_VERSION=$VERSION|" "$envf"
+    else
+      printf 'ACADEMY_VERSION=%s\n' "$VERSION" >>"$envf"
+    fi
+    ok "Keeping existing configuration $envf (secrets preserved); ACADEMY_VERSION -> $VERSION"
+    return 0
+  fi
   step "Generating configuration and the first admin password"
   local pw hash jwt lat lon city country
   pw=$(rand_chars 20); hash=$(printf '%s' "$pw" | bcrypt_hash) || die "Could not hash the admin password."
@@ -469,6 +479,7 @@ cmd_plan() { cmd_check || return $?; version_from_src; print_plan; }
 
 cmd_install() {
   cmd_check || { say ""; err "Resolve the problems above first."; return 2; }
+  [[ -f $OPT_DIR/.env ]] && WAS_INSTALLED=1 || WAS_INSTALLED=0
   version_from_src; print_plan; say ""
   confirm "Apply this plan?" || { say "  Cancelled; nothing changed."; exit 3; }
   ensure_cert_group
@@ -488,6 +499,13 @@ cmd_install() {
 
 print_summary() {
   local url_host=$OPT_BIND; [[ $url_host == 0.0.0.0 ]] && url_host=$SN_HOSTNAME
+  if [[ ${WAS_INSTALLED:-0} == 1 ]]; then
+    title "SENTINEL Academy redeployed"
+    ok "Dashboard:  https://${url_host}:${OPT_PORT}/   (version $VERSION)"
+    ok "Existing admin credentials, TLS and data kept."
+    say ""
+    return 0
+  fi
   title "SENTINEL Academy is installed"
   ok "Dashboard:  https://${url_host}:${OPT_PORT}/"
   ok "Admin user: $OPT_ADMIN_USER"

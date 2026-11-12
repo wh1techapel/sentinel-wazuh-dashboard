@@ -122,6 +122,26 @@
 }
 .lx-tagline--in { opacity: 1; transform: none; }
 
+/* "for School" — kunci merek SENTINEL for School (Academy): italic, bukan mono kapital. */
+.lx-tagline--brand {
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 23px;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: #DCEBFF;
+}
+.lx-sub--brand {
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 15px;
+  letter-spacing: 0.005em;
+  text-transform: none;
+  color: #C3E2F4;
+}
+
 /* Keluar (serah-terima): perisai & tagline mengecil + memudar dengan kurva
    accelerate; logo TIDAK ikut — ia terbang ke kartu lewat FLIP. */
 .lx-scene--out .lx-shield,

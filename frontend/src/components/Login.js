@@ -152,7 +152,7 @@ export default function Login({ onLoginSuccess, mode = 'protect' }) {
           </div>
         )}
         <IntroShield />
-        <div className={`lx-tagline${tagIn ? ' lx-tagline--in' : ''}`}>Secure Operations Center</div>
+        <div className={`lx-tagline${academy ? ' lx-tagline--brand' : ''}${tagIn ? ' lx-tagline--in' : ''}`}>{academy ? 'for School' : 'Secure Operations Center'}</div>
       </div>
 
       {/* ── KARTU LOGIN ── */}
@@ -161,7 +161,7 @@ export default function Login({ onLoginSuccess, mode = 'protect' }) {
           <div ref={cardLogoRef} className={`lx-card-logo${flipDone ? ' lx-card-logo--on' : ''}`}>
             <Wordmark height={30} />
           </div>
-          <div className="lx-sub">{academy ? 'Academy · ruang belajar SOC' : 'Secure Operations Center'}</div>
+          <div className={`lx-sub${academy ? ' lx-sub--brand' : ''}`}>{academy ? 'for School' : 'Secure Operations Center'}</div>
         </div>
 
         <form className="lx-form" onSubmit={submit} autoComplete="off">

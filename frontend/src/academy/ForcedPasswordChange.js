@@ -11,7 +11,7 @@ export default function ForcedPasswordChange({ user, onDone, onLogout }) {
     <div className="acx-gate">
       <div className="acx-gate-card" role="main">
         <Wordmark height={28} />
-        <div className="acx-gate-kicker">SENTINEL Academy</div>
+        <div className="acx-gate-kicker acx-gate-kicker--brand">for School</div>
         <h1 className="acx-gate-title">Ganti kata sandi awal</h1>
         <p className="acx-gate-text">
           Halo, <strong>{user?.display_name || user?.username}</strong> ({roleLabel(user)}). Akun Anda masih memakai

@@ -189,7 +189,7 @@ export default function Sidebar({ mode, activeId, criticalCount, jagadOpen, onTo
           <MonogramS size={30} className="sb-brand-mark" />
           <span className="sb-brand-text">
             <Wordmark height={21} className="sb-wordmark" />
-            <span className="sb-brand-sub">{isAcademy ? 'Academy · belajar SOC' : 'Wazuh SOC platform'}</span>
+            <span className={`sb-brand-sub${isAcademy ? ' sb-brand-sub--brand' : ''}`}>{isAcademy ? 'for School' : 'Wazuh SOC platform'}</span>
           </span>
         </Link>
         <button type="button" className="sb-toggle" onClick={onToggle} aria-label={toggleLabel} title={`${toggleLabel} ( [ )`}>

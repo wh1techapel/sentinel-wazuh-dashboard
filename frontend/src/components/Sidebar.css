@@ -67,6 +67,16 @@
   text-transform: uppercase;
   white-space: nowrap;
 }
+/* "for School" di sidebar: italic merek, bukan mono kapital (Academy). */
+.sb-brand-sub--brand {
+  font-family: var(--font-ui);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 12px;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  color: #9FC6E8;
+}
 .sb-toggle {
   display: inline-flex;
   align-items: center;

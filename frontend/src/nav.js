@@ -50,7 +50,12 @@ const SYSTEM_GROUP = {
 
 export function navGroups(mode = 'protect', role = null) {
   if (mode !== 'academy') return NAV_GROUPS;
-  const groups = [NAV_GROUPS[0], NAV_GROUPS[1], WORKSPACE_GROUP, NAV_GROUPS[2]];
+  // JAGAD AI hanya untuk guru dan admin di Academy; siswa tidak, agar latihan tidak punya "kunci jawaban" instan.
+  const canJagad = role === 'admin' || role === 'teacher';
+  const analisis = canJagad
+    ? NAV_GROUPS[2]
+    : { ...NAV_GROUPS[2], items: NAV_GROUPS[2].items.filter((i) => i.id !== 'jagad') };
+  const groups = [NAV_GROUPS[0], NAV_GROUPS[1], WORKSPACE_GROUP, analisis];
   if (role === 'admin' || role === 'teacher') groups.push(CLASS_GROUP);
   if (role === 'admin') groups.push(SYSTEM_GROUP);
   return groups;

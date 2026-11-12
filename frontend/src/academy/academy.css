@@ -74,6 +74,7 @@ a.sn-btn { text-decoration: none; }
 }
 .acx-gate-card .acx-pw { max-width: none; }
 .acx-gate-kicker { font-family: var(--font-mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--accent); }
+.acx-gate-kicker--brand { font-family: var(--font-ui); font-style: italic; font-weight: 600; font-size: 15px; letter-spacing: 0.01em; text-transform: none; color: #C3E2F4; }
 .acx-gate-title { margin: 0; font-size: 20px; color: var(--text-primary); }
 .acx-gate-text { margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-secondary); }
 .acx-gate-text strong { color: var(--text-primary); }

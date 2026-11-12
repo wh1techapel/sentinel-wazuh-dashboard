@@ -12,7 +12,7 @@ const TZ_LIST = [
 
 /* Topbar = status + aksi global untuk halaman yang sedang dibuka.
    Navigasi dan pemilihan sumber data ada di sidebar. */
-export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad }) {
+export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad, showJagad = true }) {
   const { backendStatus, dataSource, lastFetch, refresh, isLoading, settings, updateSettings, isAcademy } = useSentinel();
   const [tzOpen, setTzOpen] = useState(false);
   const [now, setNow] = useState(() => new Date());
@@ -111,15 +111,17 @@ export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad }) {
           </button>
         </div>
 
-        <button
-          type="button"
-          className={`jagad-trigger-btn ${jagadOpen ? 'active' : ''}`}
-          onClick={onJagad}
-          title={jagadOpen ? 'Tutup JAGAD AI (J)' : 'Buka JAGAD AI Analyzer (J)'}
-        >
-          <Icon name="eye" size={15} className="jagad-trigger-eye" strokeWidth={2} />
-          <span className="jagad-trigger-text">{jagadOpen ? 'CLOSE' : 'JAGAD AI'}</span>
-        </button>
+        {showJagad && (
+          <button
+            type="button"
+            className={`jagad-trigger-btn ${jagadOpen ? 'active' : ''}`}
+            onClick={onJagad}
+            title={jagadOpen ? 'Tutup JAGAD AI (J)' : 'Buka JAGAD AI Analyzer (J)'}
+          >
+            <Icon name="eye" size={15} className="jagad-trigger-eye" strokeWidth={2} />
+            <span className="jagad-trigger-text">{jagadOpen ? 'CLOSE' : 'JAGAD AI'}</span>
+          </button>
+        )}
       </div>
     </header>
   );

@@ -31,6 +31,18 @@ test('Protect navigation is unchanged; Academy adds workspace and, for staff, cl
   expect(labels(navGroups('academy', 'teacher'))).toEqual(['Pantau', 'Selidiki', 'Workspace', 'Analisis', 'Kelas']);
 });
 
+test('JAGAD AI is hidden for Academy students but kept for staff and Protect', () => {
+  const analisisItems = (mode, role) => {
+    const g = navGroups(mode, role).find((x) => x.label === 'Analisis');
+    return g ? g.items.map((i) => i.id) : [];
+  };
+  expect(analisisItems('academy', 'student')).not.toContain('jagad');
+  expect(analisisItems('academy', 'student')).toContain('reports');
+  expect(analisisItems('academy', 'teacher')).toContain('jagad');
+  expect(analisisItems('academy', 'admin')).toContain('jagad');
+  expect(analisisItems('protect', 'admin')).toContain('jagad');
+});
+
 test('pages outside the mode or role do not exist for that user', () => {
   expect(pageFor('/cases', 'protect', 'admin')).toBe(null);
   expect(pageFor('/cases', 'academy', 'student').id).toBe('cases');
