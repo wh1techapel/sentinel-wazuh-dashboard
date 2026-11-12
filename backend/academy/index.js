@@ -7,6 +7,8 @@ const { openDb } = require('./db');
 const { createStore } = require('./store');
 const { createAuth, bootstrapAdmin } = require('./auth');
 const { meRouter, workspaceRouter, managementRouter } = require('./routes');
+const { createReplay } = require('./replay');
+const { replayRouter } = require('./replayRoutes');
 const { errorHandler, clampInt } = require('./http');
 
 function createAcademy({ env = process.env, log = console } = {}) {
@@ -23,6 +25,7 @@ function createAcademy({ env = process.env, log = console } = {}) {
   store.pruneSessions();
 
   const auth = createAuth({ store, secret, sessionHours, bcryptCost, log });
+  const replay = createReplay({ env, store, log });
   const authenticate = auth.authenticate();
   const authenticatePending = auth.authenticate({ allowPending: true });
 
@@ -30,13 +33,25 @@ function createAcademy({ env = process.env, log = console } = {}) {
 
   return {
     store,
+    replay,
     authRouter: auth.router,
     authenticate,
     requireRole: auth.requireRole,
+    // Alert dari sesi Attack Replay diberi label latihan (ADR-20) di satu titik: semua pemakai alertsService (route
+    // alert, bukti, triase) melihat label yang sama. Mode Protect tidak pernah memanggil ini.
+    attachAlerts(alertsService) {
+      const getAlerts = alertsService.getAlerts.bind(alertsService);
+      alertsService.getAlerts = async (opts) => {
+        const payload = await getAlerts(opts);
+        replay.label(payload.alerts);
+        return payload;
+      };
+    },
     // Route workspace dan manajemen butuh alertsService (untuk mengambil bukti), jadi dipasang setelah dibuat.
     mount(app, { alertsService }) {
       app.use('/api/me', meRouter({ store, authenticate, authenticatePending }));
       app.use('/api/workspace', workspaceRouter({ store, authenticate, alertsService }));
+      app.use('/api/academy/replay', replayRouter({ store, authenticate, requireRole: auth.requireRole, replay }));
       app.use('/api/academy', managementRouter({
         store, authenticate, requireRole: auth.requireRole, hashPassword: auth.hashPassword,
       }));

@@ -54,6 +54,16 @@ export const academyApi = {
   addFeedback: (userId, caseId, payload) =>
     body(axios.post(u(`/api/academy/review/users/${userId}/cases/${caseId}/feedback`), payload, cfg())),
   deleteFeedback: (id) => body(axios.delete(u(`/api/academy/review/feedback/${id}`), cfg())),
+
+  // Attack Replay (tahap 3): hanya guru dan admin.
+  replayInfo: () => body(axios.get(u('/api/academy/replay'), cfg())),
+  replaySessions: (classId) =>
+    body(axios.get(u(`/api/academy/replay/sessions${classId ? `?class_id=${encodeURIComponent(classId)}` : ''}`), cfg())),
+  replaySession: (id) => body(axios.get(u(`/api/academy/replay/sessions/${id}`), cfg())),
+  startReplay: (payload) => body(axios.post(u('/api/academy/replay/sessions'), payload, cfg())),
+  stopReplay: (id) => body(axios.post(u(`/api/academy/replay/sessions/${id}/stop`), {}, cfg())),
+  replayTruth: (id) => body(axios.get(u(`/api/academy/replay/sessions/${id}/truth`), cfg())),
+  stopAllReplay: () => body(axios.post(u('/api/academy/replay/stop-all'), {}, cfg())),
 };
 
 /* Triase per workspace (ADR-13). "new" berarti belum ada tanda; server tidak menyimpannya. */

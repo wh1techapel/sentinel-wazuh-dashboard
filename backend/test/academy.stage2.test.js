@@ -184,3 +184,18 @@ test('workspace history records triage and bulk evidence', async () => {
   const bulk = act.body.activity.find((x) => x.action === 'evidence.add_bulk');
   assert.strictEqual(bulk.detail.count, 5);
 });
+
+test('without a Replay Engine configured, the replay page says so and nothing can be started', async () => {
+  const info = await A.call('GET', '/api/academy/replay', { token: S.room.teacher });
+  A.expect(info, 200);
+  assert.strictEqual(info.body.enabled, false);
+  assert.deepStrictEqual(info.body.scenarios, []);
+  const start = await A.call('POST', '/api/academy/replay/sessions', {
+    token: S.room.teacher, body: { class_id: S.room.classId, scenario_id: 'ssh-bruteforce-lab-server', speed: 'normal' },
+  });
+  A.expect(start, 503);
+  assert.strictEqual(start.body.code, 'replay_disabled');
+  A.expect(await A.call('GET', '/api/academy/replay', { token: S.a.token }), 403);
+  const alerts = await A.call('GET', '/api/alerts?hours=24', { token: S.a.token });
+  assert.ok(alerts.body.alerts.every((a) => a.replay === undefined), 'tanpa engine tidak ada label latihan');
+});

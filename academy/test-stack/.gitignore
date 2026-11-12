@@ -5,3 +5,7 @@ certs/
 fixture/
 data/
 out/
+replay-data/
+replay-spool/
+agents/
+.wazuh-overlay

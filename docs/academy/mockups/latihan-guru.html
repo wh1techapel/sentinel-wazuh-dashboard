@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Latihan Guru</title>
+<!-- Mockup statis rancangan Tahap 3 (bukan kode produk). Palet SENTINEL: navy solid, tanpa gradien atau glow.
+     #berjalan = sesi sedang berjalan; #selesai = sesi selesai dengan kunci jawaban terbuka. -->
+<style>
+  :root {
+    --page: #0F2854; --side: #0B1F42; --box: #0C2148; --line: #1C4D8D; --accent: #4988C4; --ice: #BDE8F5;
+    --t1: #F1F5F9; --t2: #CBD5E1; --t3: #94A3B8; --ok: #34D399; --warn: #FBBF24; --crit: #F87171;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--t1); font: 13px/1.5 Inter, "Segoe UI", system-ui, sans-serif; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+  .app { display: grid; grid-template-columns: 232px 1fr; min-height: 100vh; }
+  aside { background: var(--side); border-right: 1px solid var(--line); padding: 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+  .brand { font-weight: 700; letter-spacing: .22em; color: var(--ice); font-size: 17px; padding: 2px 6px 8px; }
+  .brand small { display: block; letter-spacing: .08em; font-size: 10px; color: var(--accent); font-weight: 600; }
+  .grp { font-size: 11px; color: var(--t3); text-transform: uppercase; letter-spacing: .08em; padding: 0 8px; margin-bottom: 4px; }
+  .it { display: block; padding: 6px 8px; border-radius: 6px; color: var(--t2); }
+  .it.on { background: #13305F; color: var(--t1); box-shadow: inset 3px 0 0 var(--accent); }
+  .who { margin-top: auto; border-top: 1px solid var(--line); padding-top: 12px; color: var(--t2); font-size: 12px; }
+  .who b { display: block; color: var(--t1); }
+  main { padding: 18px 26px 30px; }
+  .top { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .top h1 { font-size: 20px; margin: 0; }
+  .badge { font-size: 10px; letter-spacing: .1em; color: var(--ice); border: 1px solid var(--accent); border-radius: 4px; padding: 1px 6px; }
+  .sub { color: var(--t3); margin: -8px 0 16px; max-width: 900px; }
+  .bar { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+  select, .btn { font: inherit; color: var(--t1); background: var(--box); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; }
+  .btn { cursor: pointer; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #06152E; font-weight: 600; }
+  .btn.danger { border-color: var(--crit); color: var(--crit); }
+  .btn[disabled] { opacity: .45; cursor: not-allowed; }
+  .card { background: var(--box); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; margin-bottom: 14px; }
+  .card h2 { font-size: 14px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+  .meta { color: var(--t3); font-size: 12px; }
+  .prog { height: 8px; background: #0A1A38; border: 1px solid var(--line); border-radius: 5px; margin: 10px 0 8px; overflow: hidden; }
+  .prog i { display: block; height: 100%; background: var(--accent); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 10px; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--t2); font-size: 12px; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 6px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .lib { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .sc { border: 1px solid var(--line); border-radius: 8px; padding: 12px; display: flex; flex-direction: column; gap: 6px; }
+  .sc h3 { font-size: 13px; margin: 0; }
+  .sc ul { margin: 2px 0 4px 16px; padding: 0; color: var(--t2); font-size: 12px; }
+  .sc .tag { font-size: 11px; color: var(--t3); }
+  .sc.soon { opacity: .55; }
+  .pace { display: flex; gap: 6px; }
+  .pace label { border: 1px solid var(--line); border-radius: 6px; padding: 3px 8px; font-size: 12px; color: var(--t2); }
+  .pace label.on { border-color: var(--accent); color: var(--t1); }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th { text-align: left; color: var(--t3); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: .05em; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid #142B57; color: var(--t2); }
+  .st-run { color: var(--accent); } .st-ok { color: var(--ok); } .st-stop { color: var(--warn); }
+  details { border: 1px dashed var(--line); border-radius: 8px; padding: 8px 12px; margin-top: 10px; }
+  summary { cursor: pointer; color: var(--t1); font-weight: 600; }
+  .truth { display: grid; grid-template-columns: 180px 1fr; gap: 6px 14px; margin-top: 10px; font-size: 12.5px; }
+  .truth dt { color: var(--t3); } .truth dd { margin: 0; color: var(--t1); }
+  .exp { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px 18px; margin-top: 10px; font-size: 12px; color: var(--t2); }
+  .exp span b { color: var(--ok); margin-right: 6px; }
+  .note { color: var(--t3); font-size: 12px; margin-top: 8px; }
+  .state-selesai { display: none; } body.selesai .state-selesai { display: block; } body.selesai tr.state-selesai { display: table-row; }
+  body.selesai .state-berjalan { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand">SENTINEL<small>ACADEMY</small></div>
+    <div><div class="grp">Pantau</div><span class="it">Overview</span><span class="it">Security alerts</span></div>
+    <div><div class="grp">Selidiki</div><span class="it">Penyerang</span><span class="it">MITRE ATT&amp;CK</span><span class="it">Agents</span></div>
+    <div><div class="grp">Workspace</div><span class="it">Kasus</span><span class="it">Riwayat</span></div>
+    <div><div class="grp">Analisis</div><span class="it">JAGAD AI</span><span class="it">Laporan</span></div>
+    <div><div class="grp">Kelas</div><span class="it">Kelola kelas</span><span class="it on">Latihan</span><span class="it">Tinjau siswa</span></div>
+    <div class="who"><b>Bu Rina</b>Guru · XI TJKT 1, XI TJKT 2</div>
+  </aside>
+  <main>
+    <div class="top"><h1>Latihan</h1><span class="badge">ACADEMY</span></div>
+    <p class="sub">Pilih skenario dari pustaka, lalu mulai. Event latihan sintetis dikirim ke Wazuh Academy; Wazuh yang membuat
+      alert, dan siswa menyelidikinya di Security alerts seperti alert lain. Tidak ada target, IP, atau perintah yang diketik guru.</p>
+    <div class="bar"><span class="meta">Kelas</span><select><option>XI TJKT 1 (32 siswa)</option></select></div>
+
+    <!-- Sesi berjalan -->
+    <section class="card state-berjalan">
+      <h2><span class="dot"></span>Sesi berjalan · SSH brute force terhadap server lab</h2>
+      <div class="meta">XI TJKT 1 · dimulai 10:05 oleh Bu Rina · kecepatan Normal (8 menit) · sesi #14</div>
+      <div class="prog"><i style="width:55%"></i></div>
+      <div class="chips">
+        <span class="chip mono">34 / 62 event</span>
+        <span class="chip">Tahap: tebak kata sandi</span>
+        <span class="chip">Alert Wazuh dari sesi ini: 27</span>
+        <span class="chip"><span class="dot"></span>Wazuh Academy menerima event</span>
+      </div>
+      <div class="row"><button class="btn danger">Hentikan sesi</button>
+        <span class="note">Alert yang sudah dibuat Wazuh tetap ada dan tetap bisa diselidiki.</span></div>
+      <details><summary>Kunci jawaban (hanya guru)</summary><p class="note">Buka saat diskusi di akhir kelas.</p></details>
+    </section>
+
+    <!-- Sesi selesai, kunci jawaban terbuka -->
+    <section class="card state-selesai">
+      <h2>Sesi #14 selesai · SSH brute force terhadap server lab</h2>
+      <div class="meta">XI TJKT 1 · 10:05–10:13 · 62/62 event terkirim · Wazuh membuat 59 alert dari sesi ini · 11/11 alert yang diharapkan muncul</div>
+      <div class="exp">
+        <span><b>✓</b>5715 login admin yang sah (1)</span>
+        <span><b>✓</b>5710 percobaan akun yang tidak ada (23)</span>
+        <span><b>✓</b>5712 brute force, akun tidak ada (1)</span>
+        <span><b>✓</b>5760 kata sandi salah (9)</span>
+        <span><b>✓</b>5763 brute force, kata sandi salah (1)</span>
+        <span><b>✓</b>5551 PAM: banyak login gagal (1)</span>
+        <span><b>✓</b>40112 kegagalan lalu login berhasil (1)</span>
+        <span><b>✓</b>5402 sudo ke root (3)</span>
+        <span><b>✓</b>40501 serangan lalu akun baru, level 15 (1)</span>
+        <span><b>✓</b>5902 akun baru dibuat (1)</span>
+        <span><b>✓</b>5555 kata sandi akun baru diganti (1)</span>
+        <span class="meta">3 baris tanpa alert: 2 baris usermod (grup sudo), 1 disconnect</span>
+      </div>
+      <details open><summary>Kunci jawaban (hanya guru)</summary>
+        <dl class="truth">
+          <dt>Yang terjadi</dt><dd>Penyerang 10.99.0.248 menebak 12 nama akun, lalu kata sandi akun <span class="mono">operator</span> (10 kali), login berhasil, membaca /etc/shadow dengan sudo, membuat akun <span class="mono">sysbackup</span>, memasukkannya ke grup sudo, dan mengganti kata sandinya.</dd>
+          <dt>Aktivitas sah</dt><dd>Login <span class="mono">guru</span> dari 10.20.0.5 dengan kunci publik di awal sesi.</dd>
+          <dt>Tidak terdeteksi Wazuh</dt><dd>Penambahan sysbackup ke grup sudo (baris usermod) tidak memicu rule bawaan; jejaknya hanya di baris sudo. Perintah lain di sesi SSH (tanpa auditd).</dd>
+          <dt>Respons yang diharapkan</dt><dd>Blokir 10.99.0.248, nonaktifkan operator, hapus sysbackup, wajibkan login SSH berbasis kunci.</dd>
+        </dl>
+      </details>
+    </section>
+
+    <section class="card">
+      <h2>Pustaka skenario</h2>
+      <div class="lib">
+        <div class="sc">
+          <h3>SSH brute force terhadap server lab</h3>
+          <span class="tag">Dasar · 8 menit · T1110.001, T1078, T1136.001</span>
+          <ul><li>Mengenali brute force dari alert dan log asli</li><li>Menemukan login berhasil setelah kegagalan</li><li>Membedakan admin yang sah dari penyerang</li></ul>
+          <div class="pace"><label class="on">Normal · 8 mnt</label><label>Cepat · 2 mnt</label></div>
+          <button class="btn primary state-selesai">Mulai latihan</button>
+          <button class="btn primary state-berjalan" disabled title="Satu sesi berjalan per kelas">Mulai latihan</button>
+        </div>
+        <div class="sc soon">
+          <h3>Login mencurigakan di luar jam kerja</h3>
+          <span class="tag">Dasar · direncanakan</span>
+          <ul><li>Login sah dari IP baru pada jam tidak biasa</li><li>Membedakan anomali dari serangan</li></ul>
+          <button class="btn" disabled>Belum tersedia</button>
+        </div>
+        <div class="sc soon">
+          <h3>Perubahan berkas penting (FIM)</h3>
+          <span class="tag">Menengah · butuh agent lab sungguhan</span>
+          <ul><li>Alert integritas berkas dan bukti checksum</li></ul>
+          <button class="btn" disabled>Belum tersedia</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Riwayat sesi</h2>
+      <table>
+        <thead><tr><th>Waktu</th><th>Kelas</th><th>Skenario</th><th>Status</th><th>Event</th><th>Alert yang diharapkan</th><th>Dimulai oleh</th></tr></thead>
+        <tbody>
+          <tr class="state-berjalan"><td class="mono">12 Nov 10:05</td><td>XI TJKT 1</td><td>SSH brute force</td><td class="st-run">Berjalan</td><td class="mono">34/62</td><td>–</td><td>Bu Rina</td></tr>
+          <tr class="state-selesai"><td class="mono">12 Nov 10:05</td><td>XI TJKT 1</td><td>SSH brute force</td><td class="st-ok">Selesai</td><td class="mono">62/62</td><td>11/11 muncul</td><td>Bu Rina</td></tr>
+          <tr><td class="mono">11 Nov 13:10</td><td>XI TJKT 2</td><td>SSH brute force</td><td class="st-ok">Selesai</td><td class="mono">62/62</td><td>11/11 muncul</td><td>Bu Rina</td></tr>
+          <tr><td class="mono">11 Nov 09:40</td><td>XI TJKT 1</td><td>SSH brute force</td><td class="st-stop">Dihentikan guru</td><td class="mono">18/62</td><td>3/11 muncul</td><td>Bu Rina</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</div>
+<script>
+  if (location.hash === '#selesai') document.body.classList.add('selesai');
+</script>
+</body>
+</html>

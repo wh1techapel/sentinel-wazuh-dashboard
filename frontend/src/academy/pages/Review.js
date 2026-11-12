@@ -8,6 +8,8 @@ import CaseView from '../CaseView';
 import IncidentReport from '../IncidentReport';
 import { CaseTable } from './Cases';
 import { ActivityTable, TriageTable } from './History';
+import { ReplayStatus, ReplayTruth } from './Latihan';
+import { sessionsInEvidence, expectedSummary } from '../../utils/replay';
 import '../academy.css';
 import '../../pages/pages.css';
 
@@ -145,6 +147,44 @@ function ReviewStudent({ userId, classId }) {
   );
 }
 
+// Sesi latihan yang alert-nya dipakai siswa sebagai bukti: guru bisa membuka kunci jawaban sesi itu di samping kasus,
+// sebagai bahan diskusi (ADR-22). Siswa tidak pernah melihat panel ini.
+function ReplaySessionsPanel({ evidence }) {
+  const ids = sessionsInEvidence(evidence);
+  const [sessions, setSessions] = useState({});
+  useEffect(() => {
+    let cancelled = false;
+    ids.forEach((id) => {
+      academyApi.replaySession(id)
+        .then((r) => { if (!cancelled) setSessions((s) => ({ ...s, [id]: r.session })); })
+        .catch(() => { if (!cancelled) setSessions((s) => ({ ...s, [id]: null })); });
+    });
+    return () => { cancelled = true; };
+  }, [ids.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (ids.length === 0) return null;
+  return (
+    <Card title="Sesi latihan terkait" className="rpl-review"
+      sub="Bukti di kasus ini berasal dari sesi Attack Replay berikut. Bandingkan kesimpulan siswa dengan kunci jawabannya.">
+      {ids.map((id) => {
+        const s = sessions[id];
+        if (s === undefined) return <div key={id} className="acx-help">Memuat sesi #{id}…</div>;
+        if (s === null) return <div key={id} className="acx-help">Sesi #{id} tidak bisa dibuka (bukan kelas Anda).</div>;
+        const sum = expectedSummary(s.verify);
+        return (
+          <div key={id} className="rpl-review-item">
+            <div className="rpl-review-head">
+              <strong>Sesi #{s.id}</strong> · {s.scenario_title} · {s.class_name} · {fmtDateTime(s.started_at || s.created_at)}
+              {' '}<ReplayStatus status={s.status} />
+              {sum && <span className="acx-help"> · {sum.ok}/{sum.total} alert yang diharapkan muncul</span>}
+            </div>
+            {s.has_truth && <ReplayTruth session={s} />}
+          </div>
+        );
+      })}
+    </Card>
+  );
+}
+
 function ReviewCase({ userId, caseId, classId, view }) {
   const { user } = useSentinel();
   const [tick, setTick] = useState(0);
@@ -165,6 +205,7 @@ function ReviewCase({ userId, caseId, classId, view }) {
   return (
     <>
       <div className="acx-review-owner">Kasus milik <strong>{data.user.display_name}</strong> <span className="mono">({data.user.username})</span></div>
+      <ReplaySessionsPanel evidence={data.case.evidence} />
       <CaseView data={data.case} readOnly backTo={back} backLabel={`Semua kasus ${data.user.display_name}`}
         reportTo={buildUrl('/review', { user: userId, case: caseId, class: cls, view: 'report' })}
         feedback={feedback} onChanged={() => setTick((t) => t + 1)} />

@@ -1,0 +1,7 @@
+#!/usr/bin/with-contenv sh
+# Layanan s6 di container wazuh-academy: relay event latihan dari Replay Engine ke antrean analisis (ADR-19).
+# Folder soket relay disiapkan sebagai root, lalu relay berjalan sebagai pengguna wazuh.
+mkdir -p /academy-relay/sock
+chown wazuh:wazuh /academy-relay/sock
+chmod 0750 /academy-relay/sock
+exec s6-setuidgid wazuh /var/ossec/framework/python/bin/python3 /academy-relay/bin/replay-relay.py

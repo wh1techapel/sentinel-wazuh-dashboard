@@ -74,7 +74,7 @@ test('an invalid token still gets 403, as in build -13', async () => {
 });
 
 test('no Academy route exists in protect mode', async () => {
-  for (const url of ['/api/me', '/api/me/preferences', '/api/workspace/cases', '/api/workspace/triage', '/api/workspace/triage/list', '/api/academy/classes', '/api/academy/audit', '/api/academy/review/users/1']) {
+  for (const url of ['/api/me', '/api/me/preferences', '/api/workspace/cases', '/api/workspace/triage', '/api/workspace/triage/list', '/api/academy/classes', '/api/academy/audit', '/api/academy/review/users/1', '/api/academy/replay', '/api/academy/replay/sessions']) {
     assert.strictEqual((await get(url, token)).status, 404, url);
   }
   const pw = await fetch(`${base}/api/auth/password`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });

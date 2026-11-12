@@ -64,7 +64,7 @@ const SNAPSHOT_FIELDS = [
   'source_ip', 'source_port', 'has_source_ip', 'has_external_ip', 'source_country', 'source_city',
   'destination_ip', 'destination_source', 'destination_port', 'destination_host', 'protocol', 'service', 'port',
   'mitre_technique', 'mitre_id', 'mitre_tactic', 'location', 'log_host',
-  'agent_id', 'agent_name', 'agent_ip', 'agent_is_manager',
+  'agent_id', 'agent_name', 'agent_ip', 'agent_is_manager', 'replay',
 ];
 const clip = (s, n) => (typeof s === 'string' && s.length > n ? `${s.slice(0, n)}…` : s);
 
@@ -107,6 +107,7 @@ function triageSnapshot(a) {
     mitre_technique: a.mitre_technique || [],
     scenario: a.scenario ? { code: a.scenario.code, name: a.scenario.name } : null,
     synthetic: !!a.synthetic,
+    ...(a.replay ? { replay: a.replay } : {}),
     full_log: clip(a.full_log, 500),
   };
 }

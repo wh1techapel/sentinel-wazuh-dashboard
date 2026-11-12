@@ -159,6 +159,37 @@ const MIGRATIONS = [
   );
   CREATE INDEX case_feedback_case ON case_feedback(case_id, id);
   `,
+
+  // v3 (tahap 3): sesi Attack Replay per kelas (ADR-19, ADR-20). Engine menyimpan ledger dan status di volume
+  // replay; tabel ini mencatat siapa memulai sesi apa untuk kelas mana, beserta salinan parameter, kunci jawaban, dan
+  // hasil verifikasi, supaya riwayat tetap ada walau volume replay dibersihkan.
+  `
+  CREATE TABLE replay_sessions (
+    id                INTEGER PRIMARY KEY,
+    session_key       TEXT NOT NULL UNIQUE,
+    class_id          INTEGER NOT NULL REFERENCES classes(id),
+    scenario_id       TEXT NOT NULL,
+    scenario_version  INTEGER,
+    scenario_title    TEXT NOT NULL,
+    speed             TEXT NOT NULL,
+    status            TEXT NOT NULL DEFAULT 'queued'
+                      CHECK (status IN ('queued', 'running', 'done', 'stopped', 'failed', 'rejected')),
+    events_sent       INTEGER NOT NULL DEFAULT 0,
+    events_total      INTEGER NOT NULL DEFAULT 0,
+    phase             TEXT,
+    note              TEXT NOT NULL DEFAULT '',
+    requested_by      INTEGER REFERENCES users(id),
+    created_at        TEXT NOT NULL,
+    started_at        TEXT,
+    ended_at          TEXT,
+    params            TEXT,
+    ground_truth      TEXT,
+    verify            TEXT,
+    updated_at        TEXT NOT NULL
+  );
+  CREATE INDEX replay_sessions_class ON replay_sessions(class_id, id);
+  CREATE INDEX replay_sessions_status ON replay_sessions(status);
+  `,
 ];
 
 function schemaVersion(db) {

@@ -189,6 +189,37 @@ test('upgrading a stage 1 database (schema v1) keeps the data and adds the stage
   s.close();
 });
 
+test('upgrading a stage 2 database (schema v2) keeps the data and adds the replay sessions table', () => {
+  const file = path.join(tmp, 'upgrade-v2.db');
+  const v2 = new DatabaseSync(file);
+  v2.exec('CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)');
+  v2.exec(MIGRATIONS[0]);
+  v2.exec(MIGRATIONS[1]);
+  v2.exec("INSERT INTO meta (key, value) VALUES ('schema_version', '2')");
+  v2.exec("INSERT INTO users (username, display_name, role, password_hash, created_at) VALUES ('guru', 'G', 'teacher', 'x', '2026-11-12T00:00:00Z')");
+  v2.exec("INSERT INTO classes (name, teacher_id, created_at) VALUES ('XI TJKT 1', 1, '2026-11-12T00:00:00Z')");
+  v2.exec("INSERT INTO cases (user_id, title, created_at, updated_at, category) VALUES (1, 'Kasus tahap 2', '2026-11-12T00:00:00Z', '2026-11-12T00:00:00Z', 'brute_force')");
+  v2.close();
+
+  const s = createStore(openDb(file));
+  assert.strictEqual(schemaVersion(s.db), SCHEMA_VERSION);
+  assert.strictEqual(SCHEMA_VERSION, 3);
+  assert.strictEqual(s.caseDetail(1, 1).category, 'brute_force');
+  const id = s.createReplaySession({ session_key: 'k1-x', class_id: 1, scenario_id: 'ssh', scenario_title: 'SSH', speed: 'normal', requested_by: 1 });
+  assert.strictEqual(s.replaySessionById(id).status, 'queued');
+  assert.strictEqual(s.activeReplaySessions({ classId: 1 }).length, 1);
+  s.updateReplaySession(id, { status: 'done', ground_truth: { penyerang: '10.99.0.9' }, params: { a: 1 }, verify: { ok: true }, not_a_column: 'x' });
+  const r = s.replaySessionById(id);
+  assert.strictEqual(r.status, 'done');
+  assert.strictEqual(r.has_truth, true);
+  assert.deepStrictEqual(r.verify, { ok: true });
+  assert.strictEqual(r.ground_truth, undefined, 'kunci jawaban tidak ikut di objek sesi publik');
+  assert.deepStrictEqual(s.replayTruth(id).ground_truth, { penyerang: '10.99.0.9' });
+  assert.strictEqual(s.activeReplaySessions().length, 0);
+  assert.throws(() => s.updateReplaySession(id, { status: 'hacked' }), /CHECK constraint/);
+  s.close();
+});
+
 test('triage: upsert, keep-if-present, clear, window filter and summary', () => {
   const s = fresh('triage');
   const u = s.createUser({ username: 'siswa', display_name: 'S', role: 'student', password_hash: 'x' });

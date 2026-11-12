@@ -41,7 +41,7 @@ function attackAlerts(prefix = '1731400000', now = Date.now()) {
   ];
 }
 
-async function startAcademy({ alerts = attackAlerts() } = {}) {
+async function startAcademy({ alerts = attackAlerts(), env = {} } = {}) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'academy-it-'));
   const alertsPath = path.join(dir, 'alerts.json');
   const writeAlerts = (list) => fs.writeFileSync(alertsPath, `${list.map((a) => JSON.stringify(a)).join('\n')}\n`);
@@ -56,6 +56,7 @@ async function startAcademy({ alerts = attackAlerts() } = {}) {
     ACADEMY_BCRYPT_COST: '4',
     ALERTS_JSON_PATH: alertsPath,
     CLIENT_KEYS_PATH: path.join(dir, 'no-client-keys'),
+    ...env,
   });
   const { app } = require('../../server');
   const server = await new Promise((resolve) => { const s = app.listen(0, '127.0.0.1', () => resolve(s)); });
@@ -107,7 +108,7 @@ async function startAcademy({ alerts = attackAlerts() } = {}) {
     return out;
   }
 
-  return { base, call, expect, login, activate, classroom, writeAlerts, close: () => server.close() };
+  return { base, dir, call, expect, login, activate, classroom, writeAlerts, close: () => server.close() };
 }
 
 module.exports = { startAcademy, attackAlerts, ADMIN_PW };

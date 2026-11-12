@@ -13,6 +13,39 @@ const parseJson = (s, fallback = null) => {
   try { return JSON.parse(s); } catch { return fallback; }
 };
 
+// Sesi Attack Replay (ADR-19). Parameter dan kunci jawaban tidak pernah ikut di sini; hanya lewat replayTruth.
+function publicReplay(row) {
+  if (!row) return null;
+  return {
+    id: row.id,
+    session_key: row.session_key,
+    class_id: row.class_id,
+    class_name: row.class_name ?? null,
+    scenario_id: row.scenario_id,
+    scenario_version: row.scenario_version ?? null,
+    scenario_title: row.scenario_title,
+    speed: row.speed,
+    status: row.status,
+    events_sent: row.events_sent,
+    events_total: row.events_total,
+    phase: row.phase ?? null,
+    note: row.note || '',
+    requested_by: row.requested_by ?? null,
+    requested_by_name: row.requested_by_name ?? null,
+    created_at: row.created_at,
+    started_at: row.started_at ?? null,
+    ended_at: row.ended_at ?? null,
+    verify: parseJson(row.verify),
+    has_truth: !!row.ground_truth,
+    updated_at: row.updated_at,
+  };
+}
+
+const REPLAY_SELECT = `SELECT r.*, cl.name AS class_name, u.display_name AS requested_by_name
+  FROM replay_sessions r LEFT JOIN classes cl ON cl.id = r.class_id LEFT JOIN users u ON u.id = r.requested_by`;
+const REPLAY_FIELDS = ['status', 'events_sent', 'events_total', 'phase', 'note', 'started_at', 'ended_at', 'params',
+  'ground_truth', 'verify'];
+
 function publicUser(row) {
   if (!row) return null;
   return {
@@ -402,6 +435,43 @@ function createStore(db) {
        ORDER BY a.id DESC LIMIT ?`,
       ...(subjectUserId === null ? [limit] : [subjectUserId, limit])
     ).map((r) => ({ ...r, detail: parseJson(r.detail) })),
+
+    // ── Sesi Attack Replay (tahap 3) ────────────────────────────────────────
+    createReplaySession({ session_key, class_id, scenario_id, scenario_version = null, scenario_title, speed, requested_by }) {
+      const at = now();
+      return newId(run(
+        `INSERT INTO replay_sessions (session_key, class_id, scenario_id, scenario_version, scenario_title, speed, status,
+           requested_by, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, 'queued', ?, ?, ?)`,
+        session_key, class_id, scenario_id, scenario_version, scenario_title, speed, requested_by, at, at
+      ));
+    },
+    replaySessionById: (id) => publicReplay(one(`${REPLAY_SELECT} WHERE r.id = ?`, id)),
+    replaySessionIdByKey: (key) => one('SELECT id FROM replay_sessions WHERE session_key = ?', key)?.id ?? null,
+    listReplaySessions: ({ classIds = null, limit = 50 } = {}) => {
+      if (classIds && classIds.length === 0) return [];
+      const where = classIds ? `WHERE r.class_id IN (${placeholders(classIds.length)})` : '';
+      return all(`${REPLAY_SELECT} ${where} ORDER BY r.id DESC LIMIT ?`, ...(classIds || []), limit).map(publicReplay);
+    },
+    activeReplaySessions: ({ classId = null } = {}) => all(
+      `${REPLAY_SELECT} WHERE r.status IN ('queued', 'running') ${classId === null ? '' : 'AND r.class_id = ?'} ORDER BY r.id`,
+      ...(classId === null ? [] : [classId])
+    ).map(publicReplay),
+    // Baris mentah untuk sinkronisasi dengan berkas engine (berisi kunci sesi dan kolom JSON).
+    replaySessionRows: (ids) => (ids.length === 0 ? [] : all(
+      `SELECT * FROM replay_sessions WHERE id IN (${placeholders(ids.length)})`, ...ids
+    )),
+    updateReplaySession(id, fields) {
+      const keys = Object.keys(fields).filter((k) => REPLAY_FIELDS.includes(k));
+      if (keys.length === 0) return 0;
+      const values = keys.map((k) => (['params', 'ground_truth', 'verify'].includes(k) && fields[k] !== null
+        ? JSON.stringify(fields[k]) : fields[k]));
+      return run(`UPDATE replay_sessions SET ${keys.map((k) => `${k} = ?`).join(', ')}, updated_at = ? WHERE id = ?`,
+        ...values, now(), id).changes;
+    },
+    replayTruth(id) {
+      const row = one('SELECT params, ground_truth FROM replay_sessions WHERE id = ?', id);
+      return row ? { params: parseJson(row.params), ground_truth: parseJson(row.ground_truth) } : null;
+    },
 
     // ── Ringkasan untuk tinjauan guru ───────────────────────────────────────
     classStudentsSummary: (classId) => all(

@@ -59,6 +59,7 @@ function EvidenceItem({ ev, readOnly, actions, onChanged, present }) {
           <span className="ev-rule mono">Rule {a.rule_id || '-'}</span>
           <span className="ev-desc">{a.rule_description}</span>
           {a.synthetic && <span className="ip-host-tag syn-tag">uji sistem</span>}
+          {a.replay && <span className="ip-host-tag syn-tag" title="Event sintetis dari Attack Replay Engine Academy">latihan</span>}
           {a.scenario && <span className="scn-badge" title={a.scenario.name}>{a.scenario.code}</span>}
         </div>
         <dl className="ev-grid">

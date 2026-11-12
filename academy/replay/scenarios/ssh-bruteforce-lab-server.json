@@ -1,0 +1,272 @@
+{
+  "id": "ssh-bruteforce-lab-server",
+  "version": 1,
+  "title": "SSH brute force terhadap server lab",
+  "summary": "Penyerang dari segmen lab mencoba banyak nama akun dan kata sandi lewat SSH ke server lab, lalu berhasil masuk dengan akun yang sah dan membuat akun cadangan. Di awal ada login admin yang sah.",
+  "learning_goals": [
+    "Mengenali brute force SSH dari alert Wazuh dan baris log aslinya",
+    "Menemukan login berhasil setelah rangkaian kegagalan dan menilai dampaknya",
+    "Membedakan aktivitas admin yang sah dari aktivitas penyerang",
+    "Menyusun linimasa, indikator, dan rekomendasi respons"
+  ],
+  "mitre": [
+    "T1110.001",
+    "T1078",
+    "T1548.003",
+    "T1136.001",
+    "T1098"
+  ],
+  "difficulty": "dasar",
+  "duration_min": {
+    "normal": 8,
+    "cepat": 2
+  },
+  "hosts": {
+    "target": "lab-srv-01"
+  },
+  "params": {
+    "attacker_ip": {
+      "pool": "lab_attacker"
+    },
+    "admin_ip": {
+      "pool": "lab_admin"
+    },
+    "admin_user": {
+      "value": "guru"
+    },
+    "victim_user": {
+      "choice": [
+        "labuser",
+        "operator",
+        "webadmin"
+      ]
+    },
+    "backdoor_user": {
+      "choice": [
+        "support",
+        "sysbackup",
+        "maint"
+      ]
+    },
+    "admin_session_pid": {
+      "int": [
+        1200,
+        1999
+      ]
+    },
+    "attacker_session_pid": {
+      "int": [
+        21000,
+        29999
+      ]
+    },
+    "session_no": {
+      "int": [
+        3,
+        40
+      ]
+    },
+    "key_fp": {
+      "hex": 43
+    }
+  },
+  "lists": {
+    "invalid_users": [
+      "admin",
+      "test",
+      "oracle",
+      "ubuntu",
+      "pi",
+      "guest",
+      "support",
+      "user",
+      "deploy",
+      "git",
+      "ftp",
+      "mysql"
+    ]
+  },
+  "steps": [
+    {
+      "at": 0,
+      "phase": "aktivitas-sah",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{admin_session_pid}]: Accepted publickey for {admin_user} from {admin_ip} port {port} ssh2: ED25519 SHA256:{key_fp}",
+        "sshd[{admin_session_pid}]: pam_unix(sshd:session): session opened for user {admin_user}(uid=1000) by (uid=0)"
+      ]
+    },
+    {
+      "at": 45,
+      "every": 4,
+      "for_each": "invalid_users",
+      "phase": "enumerasi-akun",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{pid}]: Invalid user {item} from {attacker_ip} port {port}",
+        "sshd[{pid}]: Failed password for invalid user {item} from {attacker_ip} port {port} ssh2"
+      ]
+    },
+    {
+      "at": 100,
+      "every": 5,
+      "repeat": 10,
+      "phase": "tebak-kata-sandi",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{pid}]: pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost={attacker_ip}  user={victim_user}",
+        "sshd[{pid}]: Failed password for {victim_user} from {attacker_ip} port {port} ssh2"
+      ]
+    },
+    {
+      "at": 170,
+      "phase": "akses-awal",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{attacker_session_pid}]: Accepted password for {victim_user} from {attacker_ip} port {port} ssh2",
+        "sshd[{attacker_session_pid}]: pam_unix(sshd:session): session opened for user {victim_user}(uid=1001) by (uid=0)"
+      ]
+    },
+    {
+      "at": 230,
+      "phase": "eskalasi-hak",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sudo:  {victim_user} : TTY=pts/1 ; PWD=/home/{victim_user} ; USER=root ; COMMAND=/usr/bin/cat /etc/shadow",
+        "sudo: pam_unix(sudo:session): session opened for user root(uid=0) by {victim_user}(uid=1001)",
+        "sudo: pam_unix(sudo:session): session closed for user root"
+      ]
+    },
+    {
+      "at": 290,
+      "phase": "persistensi",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sudo:  {victim_user} : TTY=pts/1 ; PWD=/home/{victim_user} ; USER=root ; COMMAND=/usr/sbin/useradd -m -s /bin/bash {backdoor_user}",
+        "useradd[{pid}]: new group: name={backdoor_user}, GID=1002",
+        "useradd[{pid}]: new user: name={backdoor_user}, UID=1002, GID=1002, home=/home/{backdoor_user}, shell=/bin/bash, from=/dev/pts/1"
+      ]
+    },
+    {
+      "at": 330,
+      "phase": "persistensi",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sudo:  {victim_user} : TTY=pts/1 ; PWD=/home/{victim_user} ; USER=root ; COMMAND=/usr/sbin/usermod -aG sudo {backdoor_user}",
+        "usermod[{pid}]: add '{backdoor_user}' to group 'sudo'",
+        "usermod[{pid}]: add '{backdoor_user}' to shadow group 'sudo'"
+      ]
+    },
+    {
+      "at": 360,
+      "phase": "persistensi",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sudo:  {victim_user} : TTY=pts/1 ; PWD=/home/{victim_user} ; USER=root ; COMMAND=/usr/bin/passwd {backdoor_user}",
+        "passwd[{pid}]: pam_unix(passwd:chauthtok): password changed for {backdoor_user}"
+      ]
+    },
+    {
+      "at": 420,
+      "phase": "keluar",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{attacker_session_pid}]: Received disconnect from {attacker_ip} port {port}:11: disconnected by user",
+        "sshd[{attacker_session_pid}]: pam_unix(sshd:session): session closed for user {victim_user}"
+      ]
+    },
+    {
+      "at": 470,
+      "phase": "aktivitas-sah",
+      "host": "target",
+      "log": "/var/log/auth.log",
+      "lines": [
+        "sshd[{admin_session_pid}]: pam_unix(sshd:session): session closed for user {admin_user}"
+      ]
+    }
+  ],
+  "expected_alerts": [
+    {
+      "rule": "5715",
+      "min": 1,
+      "max": 1,
+      "why": "login admin yang sah dengan kunci publik (aktivitas sah)"
+    },
+    {
+      "rule": "5710",
+      "min": 20,
+      "why": "percobaan login dengan akun yang tidak ada"
+    },
+    {
+      "rule": "5712",
+      "min": 1,
+      "max": 1,
+      "why": "korelasi brute force: akun tidak ada"
+    },
+    {
+      "rule": "5760",
+      "min": 8,
+      "why": "kata sandi salah untuk akun yang ada"
+    },
+    {
+      "rule": "5763",
+      "min": 1,
+      "max": 1,
+      "why": "korelasi brute force: kata sandi salah"
+    },
+    {
+      "rule": "5551",
+      "min": 1,
+      "max": 1,
+      "why": "korelasi PAM: banyak login gagal dalam waktu singkat"
+    },
+    {
+      "rule": "40112",
+      "min": 1,
+      "max": 1,
+      "why": "rangkaian kegagalan diikuti login berhasil"
+    },
+    {
+      "rule": "5402",
+      "min": 3,
+      "why": "sudo ke root oleh akun yang dikuasai"
+    },
+    {
+      "rule": "40501",
+      "min": 1,
+      "max": 1,
+      "why": "serangan diikuti penambahan akun"
+    },
+    {
+      "rule": "5902",
+      "min": 1,
+      "max": 1,
+      "why": "akun baru dibuat"
+    },
+    {
+      "rule": "5555",
+      "min": 1,
+      "max": 1,
+      "why": "kata sandi akun baru diganti"
+    }
+  ],
+  "ground_truth": {
+    "ringkasan": "Penyerang {attacker_ip} menebak nama akun (12 nama) lalu kata sandi akun {victim_user} (10 kali) lewat SSH ke {target_name}. Login berhasil dengan kata sandi, lalu penyerang memakai sudo untuk membaca /etc/shadow, membuat akun {backdoor_user}, memasukkannya ke grup sudo, dan mengganti kata sandinya.",
+    "penyerang": "{attacker_ip}",
+    "akun_dikuasai": "{victim_user}",
+    "akun_cadangan_penyerang": "{backdoor_user}",
+    "aktivitas_sah": "Login {admin_user} dari {admin_ip} dengan kunci publik di awal sesi adalah admin lab yang sah.",
+    "tidak_terdeteksi": "Penambahan {backdoor_user} ke grup sudo (baris usermod) tidak memicu rule bawaan Wazuh, jadi tidak muncul sebagai alert; jejaknya hanya terlihat di baris sudo COMMAND=/usr/sbin/usermod. Perintah lain di dalam sesi SSH penyerang tidak tercatat (tidak ada auditd), dan isi /etc/shadow yang dibaca tidak terlihat.",
+    "respons_yang_diharapkan": "Blokir {attacker_ip}, nonaktifkan dan reset kata sandi {victim_user}, hapus akun {backdoor_user} dan keanggotaan sudo-nya, periksa authorized_keys dan cron, wajibkan login SSH berbasis kunci dan pembatasan percobaan login."
+  },
+  "reset": "Replay sintetis tidak mengubah apa pun di host lab. Menutup sesi menghentikan pengiriman event; alert yang sudah ditulis Wazuh tetap ada sebagai riwayat dan tetap bisa diselidiki."
+}

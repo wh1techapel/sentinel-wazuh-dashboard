@@ -21,13 +21,25 @@ CASE2 = "Aktivitas mencurigakan dari 10.99.0.50"
 res = []
 
 
+def nav(page, url):
+    """page.goto dengan ulang untuk error jaringan sementara: Chromium (network host) membatalkan navigasi bila
+    jaringan Docker baru saja dibuat atau dihapus (net::ERR_NETWORK_CHANGED)."""
+    for attempt in range(4):
+        try:
+            return page.goto(url)
+        except Exception as e:  # noqa: BLE001
+            if "ERR_NETWORK_CHANGED" not in str(e) or attempt == 3:
+                raise
+            page.wait_for_timeout(1500)
+
+
 def check(name, ok, detail=""):
     res.append(bool(ok))
     print(("PASS " if ok else "FAIL ") + name + (f"  [{detail}]" if detail else ""), flush=True)
 
 
 def login_form(page):
-    page.goto(BASE + "/")
+    nav(page, BASE + "/")
     page.wait_for_selector("input[autocomplete=username]", timeout=30000)
 
 
@@ -57,7 +69,7 @@ def change_initial(page, initial, new):
 
 
 def goto(page, path, wait=".sn-page"):
-    page.goto(BASE + path)
+    nav(page, BASE + path)
     page.wait_for_selector(wait, timeout=20000)
     page.wait_for_timeout(800)
 
@@ -282,7 +294,7 @@ def budi_isolation(page, creds, case1):
     check("Budi tidak bisa membuka kasus Ani lewat URL", "tidak bisa dibuka" in low(page, ".sn-page"))
     goto(page, "/alerts?q=brute", "tbody tr.log-row")
     check("Triase Ani tidak terlihat di workspace Budi (alert yang sama masih Baru)", row_chip(page, "brute force trying") == "baru", row_chip(page, "brute force trying"))
-    page.goto(BASE + "/classes")
+    nav(page, BASE + "/classes")
     page.wait_for_selector(".sn-page", timeout=20000)
     page.wait_for_timeout(1000)
     check("Siswa tidak bisa membuka Kelola kelas", path_now(page) == "/", path_now(page))
@@ -430,7 +442,7 @@ def run_protect(page):
     goto(page, "/agents", ".sn-page")
     check("Agents Protect: tautan Wazuh tetap ada, tanpa tombol kasus",
           page.locator("a", has_text="Status koneksi di Wazuh").count() == 1 and page.locator(".agent-card .atc").count() == 0)
-    page.goto(BASE + "/cases")
+    nav(page, BASE + "/cases")
     page.wait_for_selector(".sn-page", timeout=20000)
     page.wait_for_timeout(1000)
     check("Halaman Kasus tidak ada di Protect", path_now(page) == "/", path_now(page))

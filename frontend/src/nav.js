@@ -36,6 +36,7 @@ const CLASS_GROUP = {
   label: 'Kelas',
   items: [
     { id: 'classes', path: '/classes', label: 'Kelola kelas', icon: 'users' },
+    { id: 'latihan', path: '/latihan', label: 'Latihan', icon: 'activity' },
     { id: 'review', path: '/review', label: 'Tinjau siswa', icon: 'clipboard' },
   ],
 };

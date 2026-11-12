@@ -502,6 +502,15 @@ function AlertsTable({
                 </span>
               </div>
             )}
+            {selectedLog.replay && (
+              <div className="ld-field ld-field-wide ld-note ld-training">
+                <span className="ld-key">Latihan</span>
+                <span className="ld-val ld-desc">
+                  Event sintetis dari Attack Replay Engine Academy, diproses Wazuh Academy seperti event lain. Selidiki
+                  seperti alert sungguhan: tidak ada lalu lintas jaringan ke host lab.
+                </span>
+              </div>
+            )}
             {selectedLog.scenario && (
               <div className="ld-field ld-field-wide ld-scenario">
                 <span className="ld-key">Skenario</span>

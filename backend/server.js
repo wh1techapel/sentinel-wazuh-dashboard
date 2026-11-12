@@ -129,6 +129,8 @@ const alertsService = createAlertsService({
   clientKeysPath: CLIENT_KEYS_PATH,
   environmentLabel: process.env.SENTINEL_ENV_LABEL || null
 });
+// Mode Academy: alert dari sesi Attack Replay diberi label latihan (ADR-20).
+if (academy) academy.attachAlerts(alertsService);
 
 // List of monitorable sources for the dashboard's scope dropdown: the manager
 // itself (agent 000, "Local") plus every enrolled Wazuh agent. Auth-gated like

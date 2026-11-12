@@ -1,0 +1,18 @@
+{
+  "_comment": "Inventaris host lab virtual Wazuh Academy (allowlist Replay Engine). Skenario hanya boleh memakai host di sini. Setiap host didaftarkan sebagai agent di Wazuh Academy agar tampil di halaman Agents; agent ini tidak pernah terhubung karena event-nya berasal dari replay sintetis.",
+  "hosts": [
+    {
+      "key": "lab-srv-01",
+      "agent_id": "001",
+      "name": "lab-srv-01",
+      "ip": "10.20.0.10",
+      "os": "Ubuntu 22.04 LTS",
+      "role": "Server SSH lab",
+      "utc_offset": "+07:00"
+    }
+  ],
+  "pools": {
+    "lab_attacker": { "_comment": "Segmen penyerang lab (sintetis). Satu IP per sesi.", "prefix": "10.99.0.", "first": 10, "last": 250 },
+    "lab_admin": { "_comment": "Workstation admin lab yang sah.", "prefix": "10.20.0.", "first": 5, "last": 5 }
+  }
+}

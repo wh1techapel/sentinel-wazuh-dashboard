@@ -1,0 +1,4 @@
+#!/usr/bin/with-contenv sh
+# Wazuh Academy tidak memakai indexer, jadi Filebeat tidak dijalankan (ADR-10).
+echo >&2 "filebeat disabled (Wazuh Academy: manager only)"
+exec sleep infinity

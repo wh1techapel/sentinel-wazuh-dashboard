@@ -1,0 +1,142 @@
+# Overlay PoC Tahap 3 (ADR-18, ADR-19): Wazuh Academy (manager saja) dan Attack Replay Engine untuk stack uji.
+#   sudo bash stack.sh up academy-wazuh
+# - wazuh-academy: image wazuh-manager produksi (4.14.8) tanpa jaringan sama sekali, tanpa port, memori dibatasi.
+#   Konfigurasi ringan di ../wazuh/ossec.conf; Filebeat tidak dijalankan karena tidak ada indexer.
+# - academy-replay: image yang sama (tanpa image baru), bukan root, tanpa jaringan, root FS read-only. Satu-satunya
+#   jalur tulisnya adalah soket relay (volume academy-relay, read-only: connect ke soket tetap bisa). Relay di dalam
+#   wazuh-academy hanya meneruskan event dari host lab di allowlist ke antrean analisis; soket kendali Wazuh lain
+#   (control, com, wdb, ...) tidak pernah terlihat oleh engine.
+#   Engine berjalan sebagai `engine.py serve`: satu penulis untuk semua sesi, permintaan lewat folder spool.
+# - academy-agents-sync: daftar agent tanpa kunci untuk halaman Agents, sama seperti produksi.
+# - sentinel-backend: membaca alerts.json Wazuh Academy (read-only), bukan fixture; menulis permintaan sesi ke
+#   replay-spool/jobs dan membaca status, ledger, serta verifikasi dari replay-data/sessions (read-only).
+# Volume produksi (wazuh_wazuh_*) tidak pernah dirujuk di sini.
+services:
+  wazuh-academy:
+    image: wazuh/wazuh-manager:4.14.8
+    hostname: wazuh-academy
+    network_mode: none
+    mem_limit: 1g
+    cpus: 1.5
+    volumes:
+      - ../wazuh/ossec.conf:/wazuh-config-mount/etc/ossec.conf:ro
+      - ../wazuh/filebeat-disabled.run:/etc/services.d/filebeat/run:ro
+      - ../wazuh/replay-relay.run:/etc/services.d/academy-relay/run:ro
+      - ../wazuh/replay-relay.py:/academy-relay/bin/replay-relay.py:ro
+      - ../replay/lab-hosts.json:/academy-relay/lab-hosts.json:ro
+      - academy-relay:/academy-relay/sock
+      - wazuh-academy-logs:/var/ossec/logs
+      - wazuh-academy-etc:/var/ossec/etc
+      - wazuh-academy-queue:/var/ossec/queue
+    healthcheck:
+      # Soket yang tinggal berkas tidak cukup: analysisd yang mati meninggalkan soketnya. connect() hanya berhasil bila
+      # analysisd benar-benar mendengarkan.
+      test: ["CMD", "/var/ossec/framework/python/bin/python3", "-c", "import socket\nfor p in ('/var/ossec/queue/sockets/queue', '/academy-relay/sock/in'):\n  s = socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM); s.connect(p); s.close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  academy-replay:
+    image: wazuh/wazuh-manager:4.14.8
+    # Mode serve: permintaan dari folder spool (ditulis backend), status dan ledger ke folder sesi (dibaca backend).
+    entrypoint: ["/var/ossec/framework/python/bin/python3", "/replay/engine.py", "serve"]
+    user: "999:999"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 128m
+    cpus: 0.5
+    environment:
+      REPLAY_DATA: /data
+      REPLAY_JOBS: /jobs
+      REPLAY_ALERTS: /wazuh-alerts/alerts.json
+      # "uji" (sekitar 25 detik) hanya untuk stack uji; instalasi sekolah memakai normal dan cepat.
+      REPLAY_SPEEDS: normal,cepat,uji
+      # Satu sesi pada satu waktu dan jeda 300 detik antarsesi (ADR-25): ignore dan jendela korelasi rule Wazuh global.
+      REPLAY_MAX_ACTIVE: "1"
+      REPLAY_ISOLATION_S: "300"
+      WAZUH_QUEUE: /relay/in
+      RELAY_STATUS: /relay/status.json
+      PYTHONDONTWRITEBYTECODE: "1"
+    tmpfs:
+      - /tmp:size=8m
+    volumes:
+      - type: volume
+        source: academy-relay
+        target: /relay
+        read_only: true
+        volume: { nocopy: true }
+      - type: volume
+        source: wazuh-academy-logs
+        target: /wazuh-alerts
+        read_only: true
+        volume: { subpath: alerts, nocopy: true }
+      - ../replay:/replay:ro
+      - ./replay-data:/data
+      - ./replay-spool/jobs:/jobs:ro
+    healthcheck:
+      test: ["CMD", "/var/ossec/framework/python/bin/python3", "-c", "import json, time, sys; d = json.load(open('/data/sessions/engine.json')); sys.exit(0 if time.time() - d['ts'] < 15 else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    depends_on:
+      wazuh-academy: { condition: service_healthy }
+
+  academy-agents-sync:
+    image: busybox:1.37.0
+    user: "65534:999"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 32m
+    volumes:
+      - type: volume
+        source: wazuh-academy-etc
+        target: /wazuh-etc
+        read_only: true
+        volume: { nocopy: true }
+      - ./agents:/out
+    command:
+      - sh
+      - -c
+      - |
+        while true; do
+          if awk 'NF>=3 && $$1 !~ /^[!#]/ {print $$1, $$2, $$3}' /wazuh-etc/client.keys > /out/.agents.tmp; then
+            chmod 0644 /out/.agents.tmp && mv -f /out/.agents.tmp /out/agents.list
+          fi
+          sleep 5
+        done
+    depends_on:
+      wazuh-academy: { condition: service_healthy }
+
+  sentinel-backend:
+    hostname: wazuh-academy   # nama agent 000 di daftar Agents (backend memakai hostname-nya, seperti produksi)
+    group_add: ["999"]
+    environment:
+      ALERTS_JSON_PATH: /wazuh-alerts/alerts.json
+      CLIENT_KEYS_PATH: /agents/agents.list
+      ACADEMY_REPLAY_JOBS: /replay/jobs
+      ACADEMY_REPLAY_SESSIONS: /replay/sessions
+      ACADEMY_REPLAY_MAX_ACTIVE: "2"
+      SENTINEL_ENV_LABEL: "Stack uji SENTINEL Academy + Wazuh Academy sandbox: alert dibuat Wazuh dari replay sintetis, bukan serangan jaringan nyata."
+    volumes:
+      - type: volume
+        source: wazuh-academy-logs
+        target: /wazuh-alerts
+        read_only: true
+        volume: { subpath: alerts, nocopy: true }
+      - ./agents:/agents:ro
+      - ./replay-spool/jobs:/replay/jobs
+      - ./replay-data/sessions:/replay/sessions:ro
+    depends_on:
+      wazuh-academy: { condition: service_healthy }
+
+volumes:
+  academy-relay:
+  wazuh-academy-logs:
+  wazuh-academy-etc:
+  wazuh-academy-queue:

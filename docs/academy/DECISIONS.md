@@ -117,6 +117,8 @@ Dasar: [visi produk](../SENTINEL-FOR-SCHOOL-VISION.md), audit kode build `2e59b5
 - **Belum diputuskan:** mekanisme replay. Kandidat utama adalah berkas log yang dibaca logcollector Wazuh Academy, karena
   hasilnya paling mirip log asli; alternatifnya Wazuh API. Keduanya diuji di tahap 3 dengan manager sandbox yang sudah
   dipakai kit deteksi.
+- **Pembaruan (PoC tahap 3):** mekanisme yang dipilih adalah antrean analisis dengan pesan berformat agent (ADR-18), bukan
+  berkas log manager maupun Wazuh API. Ukuran dan kesehatan Wazuh Academy: ADR-21.
 
 ## ADR-11. Uji di runtime produksi
 
@@ -200,3 +202,194 @@ Dasar: [visi produk](../SENTINEL-FOR-SCHOOL-VISION.md), audit kode build `2e59b5
   Untuk itu cukup migrasi skema tambahan (v3); skema v2 tidak perlu diubah.
 - **Alasan:** prinsip ini mencegah data latihan diperlakukan berbeda dari data Wazuh sungguhan; siswa tetap memakai
   alur investigasi yang sama.
+- **Pembaruan (PoC tahap 3):** terbukti. Alert Wazuh Academy hasil replay ditriase, dijadikan bukti dari Security alerts,
+  Penyerang, dan Agents, dilaporkan, dan ditinjau guru dengan kode tahap 2 tanpa perubahan (E2E `academy-replay` 25/25).
+  Label sesi tidak lagi dirancang sebagai penanda di alert atau snapshot, melainkan lewat ledger sesi (ADR-20).
+
+## ADR-18. Mekanisme replay: antrean analisis Wazuh Academy dengan pesan berformat agent
+
+- **Status:** Diterima untuk PoC (tahap 3); dipastikan saat implementasi penuh
+- **Konteks:** ADR-10 menunda pilihan mekanisme replay. Empat kandidat dibandingkan di manager sandbox
+  ([rancangan Tahap 3 §3](TAHAP3-RANCANGAN.md#3-mekanisme-replay-perbandingan-di-sandbox)).
+- **Keputusan:**
+  - Replay Engine mengirim baris log sintetis ke antrean analisis Wazuh Academy dengan format pesan agent:
+    `1:[id] (nama) ip->berkas:baris`.
+  - Host lab virtual (`academy/replay/lab-hosts.json`) didaftarkan sebagai agent dengan `manage_agents` supaya tampil di
+    halaman Agents. Agent itu tidak pernah terhubung.
+- **Bukti:**
+  - 62 event menghasilkan 59 alert dari rule bawaan Wazuh, termasuk korelasi 5712, 5763, 5551, 40112, dan 40501
+    (level 15).
+  - Atribusi: agent `001 lab-srv-01 10.20.0.10`, lokasi `/var/log/auth.log`.
+  - Siswa menyelidikinya dengan kode tahap 2 tanpa perubahan (E2E 25/25).
+- **Alasan:**
+  - Hasilnya paling mirip event dari agent sungguhan.
+  - Tidak butuh kredensial API, image atau agent tambahan, maupun jaringan.
+  - Berkas log manager (alert dari agent 000) dan Wazuh API (lokasi `API-Webhook`) memberi atribusi yang tidak
+    realistis.
+- **Konsekuensi:**
+  - Format pesan agent adalah antarmuka internal Wazuh (remoted ke analysisd), bukan API publik. Image tetap di-pin
+    `4.14.8`, dan `stack.sh verify` wajib lolos sebelum versi Wazuh dinaikkan.
+  - FIM sungguhan butuh agent nyata (mekanisme D), yang direncanakan terpisah.
+
+## ADR-19. Replay Engine terpisah dengan hak sempit, lewat relay di Wazuh Academy
+
+- **Status:** Diterima (tahap 3). Mode `serve` dengan spool job dibangun dan diuji (ADR-24).
+- **Konteks:**
+  - Visi §7.2 dan §7.5 menuntut jalur tulis ke Wazuh Academy yang sempit dan terkendali.
+  - Audit PoC: folder `queue/sockets` Wazuh berisi 12 soket, termasuk `control`, `com`, dan `wdb-http.sock`. Me-mount
+    folder itu ke engine memberi hak jauh lebih luas daripada sekadar menulis event latihan.
+- **Keputusan:**
+  - **Relay** (`academy/wazuh/replay-relay.py`) berjalan sebagai layanan s6 di container `wazuh-academy` dengan pengguna
+    `wazuh`. Relay mendengarkan di satu soket pada volume `academy-relay`.
+  - Relay hanya meneruskan pesan yang lolos pemeriksaan:
+    - host ada di allowlist;
+    - berkas log termasuk yang diizinkan;
+    - panjang baris paling banyak 2 KB;
+    - laju paling banyak 20 event per detik.
+  - Relay menulis `status.json`: jumlah event yang diteruskan, ditolak, dibatasi, dan gagal masuk ke analysisd.
+  - **Engine** berjalan di container terpisah dari image yang sama. Engine bukan root, tanpa jaringan, root FS-nya
+    read-only, dan hanya melihat soket relay (mount read-only).
+  - Engine hanya menjalankan skenario dari pustaka, dengan satu penulis dan satu ledger per sesi. Sesi gagal bila
+    relay melaporkan ada event yang tidak sampai ke analysisd.
+  - Backend SENTINEL hanya bisa meminta skenario lewat spool job (ADR-24). Backend tidak pernah mengirim baris log.
+- **Bukti:**
+  - Tiga pesan uji ditolak relay: host di luar allowlist, lokasi `alerts.json`, dan berkas `/etc/shadow`.
+  - Satu sesi penuh: 62 dari 62 event diteruskan, 0 ditolak.
+
+## ADR-20. Sesi replay dikenali lewat ledger; label latihan untuk siswa menunggu keputusan
+
+- **Status:** Diterima (tahap 3). Label untuk siswa: pilihan (a), diputuskan pemilik pada 12 November 2026.
+- **Keputusan:**
+  - Engine mencatat setiap baris yang dikirim (agent dan `full_log`) per sesi.
+  - Alert milik sesi adalah alert dengan agent dan `full_log` yang sama persis dengan baris di ledger. PID dan port
+    sshd dibuat unik per sesi.
+  - Baris log tidak diberi penanda apa pun, jadi yang dibaca siswa sama dengan log asli.
+  - `engine.py verify` mencocokkan alert ke ledger, memeriksa `expected_alerts` skenario, dan melaporkan baris yang
+    tidak menghasilkan alert.
+    - Contoh: `usermod` yang menambahkan akun ke grup sudo tidak memicu rule bawaan Wazuh.
+    - Celah seperti ini sengaja dicatat di ground truth sebagai "tidak terdeteksi".
+- **Pilihan label untuk siswa** (visi §7.3):
+  - (a) Catatan netral "Latihan: event sintetis dari Attack Replay" di panel detail alert, seperti catatan "Uji
+    sistem" yang sudah ada. Ini rekomendasi kami.
+  - (b) Hanya tercatat di metadata yang dilihat guru.
+  - (c) Badge di setiap baris tabel.
+  - Dengan pilihan mana pun, nama skenario dan ground truth tidak pernah ditampilkan ke siswa.
+- **Penerapan (tahap 3):** backend membaca ledger dari folder sesi engine dan memberi alert yang cocok field
+  `replay: { session_id }` di satu titik (`alertsService.getAlerts`). Frontend menampilkan catatan "Latihan" di panel
+  detail alert dan tanda "latihan" di bukti kasus. Label ikut tersimpan di snapshot bukti, jadi tetap ada setelah
+  rotasi.
+
+## ADR-21. Wazuh Academy ringan, dipantau, dan jujur saat gagal
+
+- **Status:** Diterima (PoC)
+- **Keputusan:**
+  - Konfigurasi `academy/wazuh/ossec.conf`: manager saja, modul yang tidak perlu dimatikan, Filebeat tidak dijalankan.
+  - Healthcheck `connect()` ke antrean analisis dan ke soket relay. Soket yang tertinggal setelah analysisd mati tidak
+    lolos cek ini.
+  - Container selalu di-recreate, tidak pernah di-restart. Ini menghindari pitfall `0-wazuh-init`, sama seperti di
+    produksi.
+  - Setiap sesi diverifikasi terhadap ledger.
+- **Bukti sumber daya** (`docker stats`, stack uji PoC):
+
+  | Container | RAM |
+  |---|---|
+  | wazuh-academy | 313 MiB saat idle, 315 MiB setelah satu sesi (batas 1 GiB) |
+  | sentinel-backend | 29 MiB |
+  | sentinel-frontend | 11 MiB |
+  | academy-replay | di bawah 1 MiB saat menunggu |
+  | academy-agents-sync | di bawah 1 MiB |
+  | **Total** | sekitar 355 MiB |
+
+- **Temuan stabilitas:**
+  - `wazuh-analysisd` 4.14.8 dua kali segfault pada 32 percobaan sandbox. Keduanya terjadi di 4 uji gabungan pertama
+    (berkas, antrean, dan API berdekatan); 28 percobaan berikutnya tanpa crash.
+  - Produksi tidak terdampak. Healthcheck manager produksi dan `stack-watchdog` sudah menangani analysisd yang mati.
+- **Belum diputuskan:** `wazuh-apid` memakai porsi RAM terbesar dan tidak bisa dimatikan lewat konfigurasi.
+  Mematikannya lewat hook adalah opsi tahap 4, setelah diukur.
+
+## ADR-22. Pustaka skenario berupa berkas JSON, ground truth hanya untuk guru
+
+- **Status:** Diterima (PoC)
+- **Keputusan:**
+  - Satu berkas JSON per skenario; field-nya di [rancangan Tahap 3 §4.3](TAHAP3-RANCANGAN.md#43-pustaka-skenario).
+  - Nilai per sesi (IP penyerang, akun yang dikuasai, akun cadangan, PID, port) diambil dari pool dan daftar di
+    skenario. Seed-nya berasal dari id sesi, dan setiap id sesi hanya bisa dipakai sekali.
+  - `expected_alerts` diverifikasi otomatis terhadap Wazuh Academy sandbox.
+  - Ground truth diresolusi per sesi dan hanya diberikan kepada guru dan admin.
+- **Alasan:**
+  - Setiap kelas mendapat IP dan akun yang berbeda, jadi jawaban kelas lain tidak bisa disalin.
+  - Ground truth adalah bahan diskusi dan tinjauan, bukan kunci skor (bukan kuis atau CTF).
+
+## ADR-23. GUI guru: satu halaman Latihan
+
+- **Status:** Diterima (tahap 3), dibangun di `frontend/src/academy/pages/Latihan.js`. Mockup awal:
+  [`mockups/latihan-guru.html`](mockups/latihan-guru.html).
+- **Keputusan:** halaman Latihan ada di grup sidebar Kelas dan terdiri atas empat blok:
+  1. pilih kelas;
+  2. pustaka skenario, dengan pilihan kecepatan dan tombol Mulai latihan;
+  3. sesi berjalan: progres, tahap, jumlah alert dari sesi, status Wazuh Academy, tombol Hentikan sesi, dan Kunci
+     jawaban yang tertutup sampai dibuka;
+  4. riwayat sesi.
+- **Batas:**
+  - Tidak ada isian teks bebas.
+  - Satu sesi berjalan per kelas, dan paling banyak dua sesi bersamaan di seluruh Academy.
+  - Admin punya tombol Hentikan semua sesi.
+- **Alasan:** guru mengajar tanpa terminal (visi §9.2). Batas keamanan mengikuti visi §7.4 dan §7.5.
+
+## ADR-24. Kontrak backend dan Replay Engine: folder spool, tanpa jaringan
+
+- **Status:** Diterima (tahap 3)
+- **Keputusan:**
+  - Backend dan engine bertukar data lewat dua folder:
+    - `jobs/`: backend menulis, engine membaca. `<sesi>.json` (skenario, kecepatan, kelas, peminta), `<sesi>.stop`, dan
+      `STOP-ALL`.
+    - `sessions/`: engine menulis, backend membaca. Ledger, status, verifikasi, `engine.json` (detak dan status Wazuh
+      Academy dari relay), dan `catalog.json` (pustaka tanpa kunci jawaban).
+  - Tidak ada HTTP, port, atau token di antara keduanya; engine tetap `network_mode: none`.
+  - Database Academy (skema v3, tabel `replay_sessions`) mencatat kelas, skenario, kecepatan, peminta, status, serta
+    salinan parameter, kunci jawaban, dan ringkasan verifikasi. Riwayat tetap ada walau volume replay dibersihkan.
+  - Route `/api/academy/replay` (guru dan admin; siswa 403; sesi kelas guru lain 404):
+    - pustaka dan status engine;
+    - daftar dan detail sesi;
+    - mulai (satu sesi aktif per kelas, paling banyak dua sesi aktif di seluruh Academy: satu berjalan dan satu antre;
+      503 bila engine atau Wazuh Academy tidak siap);
+    - hentikan; kunci jawaban (tercatat di audit); hentikan semua sesi (admin).
+  - Bila engine mati, menghentikan sesi langsung menutupnya di database supaya kelas tidak terkunci. Engine yang
+    hidup lagi menandai sesi yang terputus sebagai gagal.
+  - Kecepatan yang ditawarkan berasal dari engine (`REPLAY_SPEEDS`). Instalasi sekolah memakai `normal` dan `cepat`;
+    `uji` hanya untuk stack uji.
+- **Alasan:** batas hak paling sempit dengan komponen paling sedikit. Backend yang disusupi hanya bisa meminta skenario
+  dari pustaka. Engine tidak bisa dihubungi dari jaringan.
+
+## ADR-25. Satu sesi latihan pada satu waktu, dengan jeda isolasi
+
+- **Status:** Diterima (tahap 3), dikonfirmasi pemilik pada 12 November 2026
+- **Konteks:** uji dua sesi bersamaan pada Wazuh Academy sungguhan (12 November 2026), lewat satu penulis.
+  - Kedua sesi terkirim utuh: 124 event diteruskan relay, analysisd tetap hidup.
+  - Sesi kedua tetap kehilangan 5712, 5763, dan 40501.
+  - Penyebab pertama: atribut `ignore="60"` pada 5712 dan 5763 berlaku global per rule, bukan per IP.
+  - Penyebab kedua: 40501 memakai `timeframe="300"` dan `same_location`, jadi korelasinya terbagi antarsesi pada host lab
+    yang sama.
+  - IP penyerang yang berbeda per sesi tidak cukup untuk memisahkan sesi. Host virtual yang berbeda pun tidak
+    menolong untuk `ignore`.
+- **Keputusan:**
+  - Engine memutar satu sesi pada satu waktu (`REPLAY_MAX_ACTIVE=1`).
+  - Sesi berikutnya baru mulai setelah jeda isolasi `REPLAY_ISOLATION_S=300` detik sejak sesi sebelumnya berakhir. Jeda
+    ini setara jendela korelasi terpanjang di skenario (40501). Skenario boleh menetapkan `isolation_s` sendiri.
+  - Jeda tetap berlaku setelah engine mulai ulang; engine menghitungnya dari `ended_at` sesi terakhir.
+  - Permintaan lain antre. `engine.json` memuat urutan antrean dan waktu mulai paling cepat, dan halaman Latihan
+    menampilkannya.
+  - Backend menerima paling banyak dua sesi aktif di seluruh Academy (satu berjalan, satu antre) dan satu sesi aktif
+    per kelas.
+- **Bukti:**
+  - Dua kelas meminta sesi pada detik yang sama.
+  - Kelas A diputar pukul 08:10:15–08:10:34 UTC, setelah jeda dari sesi sebelumnya.
+  - Kelas B diputar pukul 08:15:34–08:15:53 UTC, tepat 300 detik setelah A berakhir.
+  - Keduanya mendapat 59 alert dan 11/11 alert yang diharapkan. Relay meneruskan 62/62 event per sesi tanpa error, dan
+    tidak ada segfault.
+- **Konsekuensi:**
+  - Bila dua kelas meminta bersamaan, kelas kedua menunggu sampai sekitar 13 menit (kecepatan normal 8 menit, lalu
+    jeda 5 menit). Untuk sekolah dengan satu lab, ini cukup.
+  - Paralel sungguhan butuh manager Wazuh Academy terpisah per kelas, sekitar 315 MiB per manager. Itu di luar MVP.
+  - Keputusan pemilik: replay paralel tidak dipaksakan selama pembatasan korelasi global Wazuh belum terselesaikan.
+    Antrean tetap terlihat oleh guru, dan waktu tunggu sekitar 13 menit dicatat sebagai keterbatasan yang diketahui.
