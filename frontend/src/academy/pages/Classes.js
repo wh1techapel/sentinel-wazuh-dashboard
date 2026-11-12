@@ -33,7 +33,7 @@ function CredentialSlip({ title, rows, onClose }) {
         Kata sandi awal hanya ditampilkan sekali. Bagikan ke pemiliknya; mereka wajib menggantinya saat login pertama.
       </Notice>
       <div className="acx-print">
-        <div className="acx-print-head">SENTINEL Academy · {title}</div>
+        <div className="acx-print-head">SENTINEL for School · {title}</div>
         <table className="sn-table acx-slip-table">
           <thead><tr><th>Nama</th><th>Username</th><th>Kata sandi awal</th></tr></thead>
           <tbody>
@@ -127,7 +127,7 @@ function ClassOverview({ isAdmin, me }) {
       <div className="page-intro">
         <div className="page-intro-text">
           {isAdmin
-            ? 'Kelola kelas, guru, dan admin SENTINEL Academy. Siswa ditambahkan dari halaman masing-masing kelas.'
+            ? 'Kelola kelas, guru, dan admin SENTINEL for School. Siswa ditambahkan dari halaman masing-masing kelas.'
             : 'Kelas yang Anda ajar. Buka kelas untuk menambah siswa, me-reset kata sandi, atau menonaktifkan akun.'}
         </div>
       </div>

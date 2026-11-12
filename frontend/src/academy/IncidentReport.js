@@ -43,7 +43,7 @@ export default function IncidentReport({ data, owner, backTo, backLabel = 'Kemba
       <article className="report ir-doc">
         <header className="report-head">
           <div>
-            <div className="report-kicker">SENTINEL Academy · Laporan insiden</div>
+            <div className="report-kicker">SENTINEL for School · Laporan insiden</div>
             <h2 className="report-title">{data.title}</h2>
             <div className="report-meta">
               <span>Kasus <b>#{data.id}</b></span>
@@ -195,7 +195,7 @@ export default function IncidentReport({ data, owner, backTo, backLabel = 'Kemba
         )}
 
         <footer className="report-foot">
-          Disusun oleh SENTINEL Academy dari salinan alert Wazuh yang disimpan saat bukti ditambahkan, sehingga tetap
+          Disusun oleh SENTINEL for School dari salinan alert Wazuh yang disimpan saat bukti ditambahkan, sehingga tetap
           valid walau berkas alert Wazuh sudah dirotasi. Indikator akun dan berkas dibaca otomatis dari baris log bukti.
           Level severity: Critical ≥ 9, High 7–8, Medium 5–6, Low &lt; 5.
         </footer>

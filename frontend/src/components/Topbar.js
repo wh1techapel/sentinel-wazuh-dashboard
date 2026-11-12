@@ -50,7 +50,7 @@ export default function Topbar({ page, onMenu, showMenu, jagadOpen, onJagad, sho
         {page && <Icon name="chevronRight" size={14} className="tb-crumb-sep" />}
         <h1 className="tb-crumb-title">{page?.label || ''}</h1>
         {isAcademy && (
-          <span className="tb-academy" title="SENTINEL Academy: lingkungan belajar, terpisah dari pemantauan produksi">
+          <span className="tb-academy" title="SENTINEL for School: lingkungan belajar, terpisah dari pemantauan produksi">
             Academy
           </span>
         )}
