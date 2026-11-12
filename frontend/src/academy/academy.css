@@ -368,3 +368,12 @@ a.sn-btn { text-decoration: none; }
   .rpl-truth-list { grid-template-columns: 1fr; }
   .rpl-class { min-width: 0; width: 100%; }
 }
+
+/* Status sistem (tahap 4): halaman admin ringkas untuk kesehatan Academy. */
+.acx-stack { display: flex; flex-direction: column; gap: 16px; }
+.acx-status { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; }
+.acx-status.is-ok { color: var(--sev-low); }
+.acx-status.is-bad { color: var(--sev-critical); }
+.acx-rows { display: grid; grid-template-columns: max-content 1fr; gap: 4px 18px; margin: 12px 0 0; }
+.acx-rows dt { color: var(--text-muted); font-size: 12.5px; }
+.acx-rows dd { margin: 0; color: var(--text-primary); font-size: 13px; }

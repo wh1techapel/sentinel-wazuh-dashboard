@@ -310,3 +310,21 @@ test('a malformed JSON body gets a JSON error, not a stack trace', async () => {
   expect(r, 400);
   assert.strictEqual(r.body.code, 'invalid_json');
 });
+
+test('admin: /api/academy/health merangkum engine, Wazuh Academy, sumber alert, dan backup', async () => {
+  const r = await call('GET', '/api/academy/health', { token: S.admin });
+  expect(r, 200);
+  assert.strictEqual(r.body.mode, 'academy');
+  assert.ok(r.body.engine && typeof r.body.engine.enabled === 'boolean', 'ada status engine');
+  assert.ok(typeof r.body.engine.alive === 'boolean' && typeof r.body.engine.wazuh_ok === 'boolean', 'engine alive + wazuh_ok');
+  assert.ok(r.body.alerts && typeof r.body.alerts.readable === 'boolean', 'ada status sumber alert');
+  assert.ok('backup' in r.body, 'ada field backup');
+});
+
+test('status sistem hanya untuk admin: peran lain ditolak 403, tanpa sesi 401', async () => {
+  const mk = await call('POST', '/api/academy/users', { token: S.admin, body: { username: 'guru.status', display_name: 'Guru Status', role: 'teacher' } });
+  expect(mk, 201);
+  const teacher = await activate('guru.status', mk.body.initial_password);
+  expect(await call('GET', '/api/academy/health', { token: teacher.token }), 403);
+  expect(await call('GET', '/api/academy/health'), 401);
+});

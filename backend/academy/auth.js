@@ -75,9 +75,12 @@ function bootstrapAdmin({ store, env, log }) {
   }
   if (!USERNAME_RE.test(username)) throw new Error('ADMIN_USERNAME harus 3–32 karakter: huruf kecil, angka, titik, garis bawah, strip');
   if (!/^\$2[aby]\$\d{2}\$/.test(hash)) throw new Error('ADMIN_PASSWORD_HASH bukan hash bcrypt (buat dengan: npm run hash)');
-  const id = store.createUser({ username, display_name: 'Administrator', role: 'admin', password_hash: hash });
+  // ADMIN_MUST_CHANGE=1 (set by the permanent installer) forces the first admin to replace the printed
+  // one-time password on first login. Unset (test-stack, dev) keeps the admin logging straight in.
+  const mustChange = /^(1|true|yes)$/i.test(String(env.ADMIN_MUST_CHANGE || '').trim());
+  const id = store.createUser({ username, display_name: 'Administrator', role: 'admin', password_hash: hash, must_change_password: mustChange });
   store.audit(null, 'user.bootstrap_admin', id);
-  log.log(`[academy] Admin pertama dibuat dari .env: ${username}`);
+  log.log(`[academy] Admin pertama dibuat dari .env: ${username}${mustChange ? ' (wajib ganti kata sandi saat login pertama)' : ''}`);
   return id;
 }
 

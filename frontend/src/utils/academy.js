@@ -55,6 +55,9 @@ export const academyApi = {
     body(axios.post(u(`/api/academy/review/users/${userId}/cases/${caseId}/feedback`), payload, cfg())),
   deleteFeedback: (id) => body(axios.delete(u(`/api/academy/review/feedback/${id}`), cfg())),
 
+  // Status operasi Academy (hanya admin): Replay Engine, Wazuh Academy, sumber alert, backup.
+  health: () => body(axios.get(u('/api/academy/health'), cfg())),
+
   // Attack Replay (tahap 3): hanya guru dan admin.
   replayInfo: () => body(axios.get(u('/api/academy/replay'), cfg())),
   replaySessions: (classId) =>

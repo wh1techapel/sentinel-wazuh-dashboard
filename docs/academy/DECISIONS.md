@@ -393,3 +393,75 @@ Dasar: [visi produk](../SENTINEL-FOR-SCHOOL-VISION.md), audit kode build `2e59b5
   - Paralel sungguhan butuh manager Wazuh Academy terpisah per kelas, sekitar 315 MiB per manager. Itu di luar MVP.
   - Keputusan pemilik: replay paralel tidak dipaksakan selama pembatasan korelasi global Wazuh belum terselesaikan.
     Antrean tetap terlihat oleh guru, dan waktu tunggu sekitar 13 menit dicatat sebagai keterbatasan yang diketahui.
+
+## ADR-26. Pemasang Academy: image tipis di atas base -13, compose project sendiri
+
+- **Status:** Diterima (tahap 4). Dibangun dan diuji di stack loopback (`academy/deploy/install-academy.sh`).
+- **Konteks:** Academy harus bisa dipasang permanen di server sekolah dengan satu perintah, tanpa mengganggu produksi.
+- **Keputusan:**
+  - Image Academy dibangun **tipis di atas base produksi `2e59b5f-13`**: backend menyalin kode Academy di atas base
+    (tanpa dependensi npm baru — Academy memakai `node:sqlite` bawaan), frontend menyalin build React di atas image
+    nginx base. Tidak ada unduhan besar dan tidak perlu internet saat build.
+  - Compose project terpisah `sentinel-academy`; tidak pernah merujuk volume `wazuh_*` atau stack `project-sentinel`
+    produksi. Wazuh Academy, Replay Engine, agents-sync, backend, dan frontend dalam satu stack.
+  - Pemasang membuat secret otomatis (JWT, hash admin, sertifikat TLS untuk nama LAN + Tailscale), menata folder data
+    dengan pemilik yang benar (db 1000:1000, replay-data 999:999, spool 1000:999, agents 65534:999), dan memakai
+    `REPLAY_SPEEDS=normal,cepat` (tanpa `uji`).
+  - **Keputusan pemilik (12 Nov 2026):** lokasi **Mini PC berdampingan produksi**; akses **LAN + Tailscale**;
+    kata sandi awal **dicetak sekali pakai** (lihat ADR-30). Port HTTPS bawaan **8444**.
+- **Konsekuensi:** TLS key dimiliki grup `sentinel-academy-cfg` (0440) dan frontend bergabung lewat `group_add`, sebab
+  nginx berjalan sebagai uid 101. Aturan firewall ditulis ke `firewall-academy.sh` dan hanya diterapkan dengan
+  `--apply-firewall` (server produksi tidak diubah jaringannya tanpa diminta).
+
+## ADR-27. Wazuh Academy selalu dibuat ulang; watchdog memulihkan yang unhealthy
+
+- **Status:** Diterima (tahap 4).
+- **Konteks:** Image Wazuh gagal di `0-wazuh-init` saat `docker restart`, dan Docker **tidak** memulihkan container
+  yang berstatus `unhealthy` (hanya yang keluar).
+- **Keputusan:**
+  - Wazuh Academy memakai `restart: "no"` dan **selalu dibuat ulang** (`up --force-recreate`), tidak pernah di-restart.
+    `academy-up.sh` (dipakai saat boot lewat `sentinel-academy.service`) menyalakan stack berurutan.
+  - `watchdog-academy.sh` (timer systemd tiap 2 menit) membuat ulang service mana pun yang unhealthy, mati, atau hilang.
+- **Bukti:** Wazuh Academy dihentikan paksa lalu dipulihkan watchdog menjadi healthy dalam ~10 detik; dashboard pulih.
+
+## ADR-28. Backup: SQLite online backup, ledger, registrasi agent, arsip alert
+
+- **Status:** Diterima (tahap 4). `backup-academy.sh`, timer harian 01:30, retensi 14 hari.
+- **Keputusan:** Satu arsip berisi `academy.db` (snapshot konsisten lewat SQLite online backup — **tanpa menghentikan
+  layanan**, aman untuk mode WAL), folder sesi Replay Engine, `client.keys` Wazuh Academy, arsip alert Wazuh Academy,
+  dan konfigurasi. Ditulis 0600 ke `/var/backups/sentinel-academy`. Penanda backup terakhir ditulis untuk halaman
+  Status sistem (ADR-29).
+- **Bukti:** Arsip berisi `academy.db` valid (14 tabel) dan dibuka ulang dengan benar.
+
+## ADR-29. Status sistem admin diturunkan dari sinyal yang bisa dibaca backend
+
+- **Status:** Diterima (tahap 4). Endpoint `GET /api/academy/health` (hanya admin) + halaman **Sistem → Status sistem**.
+- **Konteks:** Backend sengaja **tidak** punya akses soket Docker (prinsip hardening), jadi tidak bisa membaca status
+  container langsung.
+- **Keputusan:** Status diturunkan dari: detak Replay Engine (`engine.json`, termasuk `wazuh_ok` dari relay),
+  keterbacaan dan cakupan `alerts.json`, dan penanda backup. Jujur saat salah satu tidak diketahui.
+
+## ADR-30. Kata sandi admin pertama sekali pakai, wajib ganti
+
+- **Status:** Diterima (tahap 4, keputusan pemilik).
+- **Keputusan:** Pemasang mencetak kata sandi admin acak sekali pakai dan menyetel `ADMIN_MUST_CHANGE=1`, sehingga admin
+  **wajib menggantinya saat login pertama** (alur paksa-ganti yang sama dengan guru/siswa). Tanpa flag ini (stack uji,
+  dev) admin masuk langsung, jadi E2E lama tidak berubah.
+
+## ADR-31. Cache alert tidak diperbesar untuk 30 pengguna
+
+- **Status:** Diterima (tahap 4). Diputuskan berdasarkan pengukuran, bukan asumsi.
+- **Konteks:** Cache alert backend menyimpan satu bentuk permintaan; roadmap meminta "perbesar bila perlu".
+- **Keputusan:** **Tidak diperbesar.** Uji beban 30 pengguna bersamaan (4 bentuk permintaan berbeda, 45 detik,
+  21.936 permintaan ≈ 486 req/s — jauh di atas laju polling nyata) menghasilkan **0 error**, p50 22 ms, p95 200 ms,
+  p99 293 ms. Satu-slot + penggabungan in-flight sudah cukup; menambah kompleksitas pada kode yang dipakai bersama
+  mode Protect tidak sepadan.
+
+## ADR-32. Perilaku tanpa internet: Leaflet dibundel lokal; petak dasar dan GeoIP jujur saat offline
+
+- **Status:** Diterima (tahap 4).
+- **Keputusan:** Komponen peta **Leaflet 1.9.4 dibundel lokal** (`frontend/public/vendor/leaflet/`) dan dimuat
+  same-origin (CDN hanya cadangan), jadi peta tetap termuat tanpa internet. **Petak dasar** (raster Esri) tetap butuh
+  internet; saat gagal muncul catatan jujur dan penanda serta jalur serangan tetap tergambar. **GeoIP** memakai cache
+  lokal dan override; IP lab privat dipetakan sebagai segmen internal tanpa internet, dan pencarian IP publik ditunda
+  (tidak error) saat offline.

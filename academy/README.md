@@ -13,6 +13,8 @@ dokumen keputusan dan roadmap ada di [`../docs/academy/`](../docs/academy/).
 | `test-stack/` | Stack uji di `127.0.0.1:9447` beserta E2E Playwright |
 | `wazuh/` | Tahap 3: konfigurasi Wazuh Academy (manager saja) dan relay event latihan |
 | `replay/` | Tahap 3: Attack Replay Engine, tes unitnya, allowlist host lab, dan pustaka skenario |
+| `deploy/` | Tahap 4: pemasang permanen, compose produksi, watchdog, backup, systemd (lihat `deploy/README.md`) |
+| `test-stack/loadtest.py` | Tahap 4: uji beban 30 pengguna (stdlib Python) |
 
 ## Mode backend
 

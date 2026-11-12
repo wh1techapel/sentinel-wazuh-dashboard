@@ -112,12 +112,16 @@ def stage1_accounts(page):
     page.screenshot(path=f"{OUT}/01-login-academy.png")
 
     login(page, "admin", ADMIN_PW)
-    check("Sidebar admin: Pantau, Selidiki, Workspace, Analisis, Kelas",
-          groups(page) == ["pantau", "selidiki", "workspace", "analisis", "kelas"], str(groups(page)))
+    check("Sidebar admin: Pantau, Selidiki, Workspace, Analisis, Kelas, Sistem",
+          groups(page) == ["pantau", "selidiki", "workspace", "analisis", "kelas", "sistem"], str(groups(page)))
     check("Penanda Academy di topbar", page.locator(".tb-academy").count() == 1)
     check("Banner LINGKUNGAN UJI tampil", page.locator(".env-banner").count() == 1)
     check("Link Wazuh dashboard tidak ada di Academy", page.locator("a.sb-item", has_text="Wazuh dashboard").count() == 0)
     check("Peran Administrator di sidebar", "administrator" in low(page, ".sb-user-role"))
+
+    goto(page, "/status", ".acx-stack")
+    check("Admin: halaman Status sistem memuat kartu kesehatan",
+          page.locator(".sn-card-title", has_text="Replay Engine").count() == 1)
 
     goto(page, "/classes", ".acx-inline-form")
     page.fill("input[aria-label='Username staf']", "guru.e2e")

@@ -4,6 +4,7 @@
 // serta manajemen kelas dan tinjauan guru (/api/academy). Semua batas akses ditegakkan di sini dan di store.
 
 const express = require('express');
+const fs = require('fs');
 const {
   bad, notFound, forbidden, conflict, text, pathId, bodyId, oneOf, flag, clampInt, isUniqueViolation,
 } = require('./http');
@@ -638,7 +639,61 @@ function managementRouter({ store, authenticate, requireRole, hashPassword }) {
   return r;
 }
 
+// Status operasi untuk admin: kesehatan Replay Engine dan Wazuh Academy, sumber alert, dan backup terakhir.
+// Backend sengaja tidak punya akses soket Docker (prinsip hardening), jadi status diturunkan dari yang bisa dibacanya:
+// detak engine (engine.json), keterbacaan alerts.json, dan penanda backup yang ditulis skrip backup.
+function healthRouter({ authenticate, requireRole, replay, alertsService, env = {} }) {
+  const r = express.Router();
+  r.use(authenticate, requireRole('admin'));
+
+  r.get('/', async (req, res, next) => {
+    try {
+      const engine = replay.engineStatus();
+      let alerts;
+      try {
+        // 24h / 500 / all: bentuk yang sama dengan dashboard, jadi ikut memakai cache alih-alih membangun ulang.
+        const payload = await alertsService.getAlerts({ hours: 24, limit: 500, agentId: 'all' });
+        const meta = payload.meta || {};
+        const coverage = meta.coverage || {};
+        const why = (meta.read && meta.read.stoppedBecause) || '';
+        alerts = {
+          readable: coverage.reason !== 'unreadable' && !String(why).startsWith('open-failed'),
+          returned: payload.count ?? null,
+          synthetic: meta.synthetic ?? null,
+          window_hours: meta.window_hours ?? 24,
+          coverage,
+          file: meta.file || null,
+          stopped_because: why || null,
+        };
+      } catch (e) {
+        alerts = { readable: false, error: String((e && e.message) || e) };
+      }
+      let backup = null;
+      try {
+        const b = JSON.parse(fs.readFileSync('/data/.last-backup.json', 'utf8'));
+        const at = Date.parse(b.at);
+        backup = {
+          at: b.at || null,
+          bytes: Number.isFinite(b.bytes) ? b.bytes : null,
+          age_h: Number.isFinite(at) ? Math.round(((Date.now() - at) / 3600000) * 10) / 10 : null,
+        };
+      } catch { backup = null; }
+      res.json({
+        mode: 'academy',
+        version: env.ACADEMY_VERSION || null,
+        env_label: env.SENTINEL_ENV_LABEL || null,
+        server_time: new Date().toISOString(),
+        engine,
+        alerts,
+        backup,
+      });
+    } catch (e) { next(e); }
+  });
+
+  return r;
+}
+
 module.exports = {
-  meRouter, workspaceRouter, managementRouter, sanitizePreferences, normalizeQuery, snapshotAlert, triageSnapshot,
+  meRouter, workspaceRouter, managementRouter, healthRouter, sanitizePreferences, normalizeQuery, snapshotAlert, triageSnapshot,
   alertIdList, LIMITS, TRIAGE_STATUS, CASE_CATEGORY,
 };

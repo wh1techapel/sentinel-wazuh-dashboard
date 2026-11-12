@@ -7,7 +7,7 @@ const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
 const { openDb, schemaVersion, SCHEMA_VERSION, MIGRATIONS } = require('../academy/db');
 const { createStore } = require('../academy/store');
-const { passwordProblem, generatePassword, createLoginLimiter, USERNAME_RE } = require('../academy/auth');
+const { passwordProblem, generatePassword, createLoginLimiter, USERNAME_RE, bootstrapAdmin } = require('../academy/auth');
 const { sanitizePreferences, normalizeQuery, snapshotAlert, triageSnapshot, alertIdList } = require('../academy/routes');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'academy-store-'));
@@ -276,4 +276,17 @@ test('alert id lists are de-duplicated and bounded', () => {
   assert.throws(() => alertIdList([], 5), /minimal satu/);
   assert.throws(() => alertIdList(['a', 'b', 'c'], 2), /Maksimal 2/);
   assert.throws(() => alertIdList('a', 5), /minimal satu/);
+});
+
+test('bootstrap admin: ADMIN_MUST_CHANGE memaksa ganti kata sandi sekali pakai saat login pertama', () => {
+  const hash = '$2b$04$' + 'x'.repeat(53); // lolos regex bentuk bcrypt; isi tidak diverifikasi di sini
+  const silent = { log() {}, warn() {} };
+
+  const forced = fresh('bootstrap-force');
+  bootstrapAdmin({ store: forced, env: { ADMIN_USERNAME: 'admin', ADMIN_PASSWORD_HASH: hash, ADMIN_MUST_CHANGE: '1' }, log: silent });
+  assert.strictEqual(forced.userById(1).must_change_password, true, 'ADMIN_MUST_CHANGE=1 -> wajib ganti');
+
+  const plain = fresh('bootstrap-plain');
+  bootstrapAdmin({ store: plain, env: { ADMIN_USERNAME: 'admin', ADMIN_PASSWORD_HASH: hash }, log: silent });
+  assert.strictEqual(plain.userById(1).must_change_password, false, 'tanpa flag -> admin masuk langsung');
 });

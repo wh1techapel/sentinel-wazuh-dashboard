@@ -87,6 +87,8 @@ function ensureTicker() {
 function Map2D({ alerts, sourceKey, onInvestigate }) {
   const mapRef = useRef(null);
   const [mapReady, setMapReady] = useState(false);
+  const [mapError, setMapError] = useState(false);
+  const [tilesOffline, setTilesOffline] = useState(false);
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [blackout, setBlackout] = useState(false);
 
@@ -120,14 +122,19 @@ function Map2D({ alerts, sourceKey, onInvestigate }) {
       });
     };
 
+    const pub = process.env.PUBLIC_URL || '';
+    const LOCAL = { css: `${pub}/vendor/leaflet/leaflet.css`, js: `${pub}/vendor/leaflet/leaflet.js` };
+    const CDN = { css: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css', js: 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js' };
     const init = async () => {
       try {
-        await loadResource('link', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css');
-        await loadResource('script', 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js');
+        // Lokal dulu supaya peta tetap termuat tanpa internet (server sekolah bisa offline); CDN hanya cadangan.
+        await loadResource('link', LOCAL.css).catch(() => loadResource('link', CDN.css));
+        await loadResource('script', LOCAL.js).catch(() => loadResource('script', CDN.js));
         initMap();
         setMapReady(true);
       } catch (error) {
         console.error('Failed to load Leaflet:', error);
+        setMapError(true);
       }
     };
 
@@ -248,12 +255,15 @@ function Map2D({ alerts, sourceKey, onInvestigate }) {
 
     // Basemap Esri World Dark Gray: gelap bawaan dan bisa dipakai tanpa API key
     // (CARTO kini menolak request tanpa key). Atribusi Esri wajib ditampilkan.
-    L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
+    const baseTiles = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
       opacity: 0.9,
       maxZoom: 15,
       maxNativeZoom: 16,
       attribution: 'Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors'
-    }).addTo(map);
+    });
+    // Tanpa internet, petak dasar (raster Esri) gagal dimuat; penanda dan jalur serangan tetap digambar.
+    baseTiles.on('tileerror', () => setTilesOffline(true));
+    baseTiles.addTo(map);
     L.control.attribution({ prefix: false, position: 'bottomright' }).addTo(map);
 
     L.control.zoom({ position: 'topleft' }).addTo(map);
@@ -716,8 +726,17 @@ function Map2D({ alerts, sourceKey, onInvestigate }) {
       )}
 
       <div ref={mapRef} className="map-canvas" />
+      {tilesOffline && mapReady && (
+        <div className="map-offline-note" role="status">
+          Peta dasar butuh internet. Penanda dan jalur serangan tetap tampil.
+        </div>
+      )}
       {!mapReady && (
-        <div className="map-loading">Initializing threat map…</div>
+        <div className="map-loading">
+          {mapError
+            ? 'Peta tidak tersedia (komponen peta gagal dimuat). Halaman lain tetap berjalan.'
+            : 'Initializing threat map…'}
+        </div>
       )}
     </div>
   );

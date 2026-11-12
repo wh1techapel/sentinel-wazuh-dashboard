@@ -40,11 +40,19 @@ const CLASS_GROUP = {
     { id: 'review', path: '/review', label: 'Tinjau siswa', icon: 'clipboard' },
   ],
 };
+// Hanya admin: kesehatan Replay Engine, Wazuh Academy, sumber alert, dan backup.
+const SYSTEM_GROUP = {
+  label: 'Sistem',
+  items: [
+    { id: 'status', path: '/status', label: 'Status sistem', icon: 'server' },
+  ],
+};
 
 export function navGroups(mode = 'protect', role = null) {
   if (mode !== 'academy') return NAV_GROUPS;
   const groups = [NAV_GROUPS[0], NAV_GROUPS[1], WORKSPACE_GROUP, NAV_GROUPS[2]];
   if (role === 'admin' || role === 'teacher') groups.push(CLASS_GROUP);
+  if (role === 'admin') groups.push(SYSTEM_GROUP);
   return groups;
 }
 

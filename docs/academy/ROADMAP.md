@@ -7,8 +7,11 @@ menjalankan skenario keamanan lewat GUI. Dokumen terkait: [visi produk](../SENTI
 > **Status (12 November 2026):** Tahap 1–3 selesai dan di-commit hanya di branch lokal `academy` (worktree
 > `~/sentinel-academy`): Tahap 1 `cf67ea2`, Tahap 2 `ce73a47`, Tahap 3 dengan pesan
 > `feat(academy): implement controlled Wazuh replay and teacher review` (cari dengan `git log --grep "controlled Wazuh
-> replay"`). Belum di-push, di-merge, atau di-deploy. **Tahap 4 belum dimulai** dan menunggu instruksi pemilik.
-> Prasyaratnya ada di bagian 3 (Tahap 4) dan 5; cara melanjutkan ada di bagian 6.
+> replay"`). Belum di-push, di-merge, atau di-deploy. **Tahap 4 (deployment dan operasi) sudah dibangun dan diuji penuh
+> di stack loopback** (keputusan pemilik: Mini PC dekat produksi, akses LAN + Tailscale, kata sandi awal sekali pakai):
+> pemasang, watchdog, backup, halaman Status sistem, uji beban 30 pengguna, perilaku tanpa internet, dan panduan
+> guru/admin. **Deploy permanen ke Mini PC menunggu konfirmasi cut-over pemilik.** Prasyarat dan cara melanjutkan ada
+> di bagian 3 (Tahap 4), 5, dan 6.
 
 ## 1. Ringkasan audit (12 November 2026)
 
@@ -101,8 +104,9 @@ selesai (hasil di bagian 4).
 
 ### Tahap 4. Deployment dan operasi
 
-**Belum dimulai; menunggu instruksi pemilik.** Mulai dari stack uji yang sudah teruji: `academy/test-stack/compose.yml`
-dan `compose.wazuh.yml`.
+**Dibangun dan diuji penuh di stack loopback (12 Nov 2026); deploy permanen ke Mini PC menunggu konfirmasi cut-over
+pemilik.** Kitnya ada di [`academy/deploy/`](../../academy/deploy/) (pemasang, compose produksi, watchdog, backup,
+systemd). Rincian ADR-26..32. Panduan: [PANDUAN-ADMIN.md](PANDUAN-ADMIN.md) dan [PANDUAN-GURU.md](PANDUAN-GURU.md).
 
 **Pekerjaan**
 - **Pemasang Academy** (memakai ulang pola `~/sentinel-installer/setup.sh`):
@@ -144,7 +148,7 @@ dan `compose.wazuh.yml`.
 | 1. Fondasi multi-user dan workspace | **Selesai**, commit lokal `cf67ea2` (12 Nov 2026) | Backend 45/45 (+2 tes lama yang butuh berkas lab dilewati), frontend 24/24, build lolos, E2E Academy 32/32, E2E Protect 11/11 |
 | 2. Investigasi SOC | **Selesai**, commit lokal `ce73a47` (12 Nov 2026) | Backend 58/58 (+2 dilewati), frontend 32/32, build lolos, E2E Academy 53/53, E2E rotasi 8/8, E2E Protect 15/15 |
 | 3. Wazuh Academy dan Attack Replay | **Selesai**, commit lokal di branch `academy` (12 Nov 2026, disetujui pemilik): `feat(academy): implement controlled Wazuh replay and teacher review` | Engine 14/14 (Python host dan Python Wazuh), backend 71/71 (+2 dilewati), frontend 39/39, build lolos, E2E Tahap 3 36/36, dua kelas bersamaan 11/11 dan 11/11, E2E Academy 53/53, rotasi 8/8, Protect 15/15 |
-| 4. Deployment dan operasi | Belum mulai | – |
+| 4. Deployment dan operasi | **Dibangun + diuji di loopback** (12 Nov 2026); deploy permanen menunggu cut-over pemilik | Pemasang bersih di loopback lolos (stack 5/5 healthy, alur paksa-ganti kata sandi, endpoint Status), watchdog pulih ~10 s, backup `academy.db` valid; uji beban 30 pengguna 0 error (p95 200 ms); backend 74/74 (+2 dilewati), Jest 39/39, build lolos, E2E Academy 54/54, rotasi 8/8, Protect 15/15, academy-replay 36/36 |
 
 ### Hasil Tahap 1
 
@@ -339,6 +343,39 @@ dan `compose.wazuh.yml`.
    guru.
 5. **Aktivitas langsung ke target lab:** tetap di luar Tahap 3. PoC hanya memakai replay sintetis tanpa lalu lintas
    jaringan.
+
+### Hasil Tahap 4
+
+**Yang dibangun** (kit di [`academy/deploy/`](../../academy/deploy/))
+- **Pemasang** `install-academy.sh` (check/plan/install/status/backup-now/uninstall): image tipis di atas base `-13`,
+  secret + TLS (SAN LAN + Tailscale) otomatis, folder data ber-uid benar, bawa-up berurutan, systemd (boot, watchdog,
+  backup harian), snippet firewall. ADR-26, ADR-30.
+- **Operasi:** `academy-up.sh` (boot; Wazuh Academy selalu force-recreate), `watchdog-academy.sh` (membuat ulang yang
+  unhealthy tiap 2 menit). ADR-27.
+- **Backup:** `backup-academy.sh` (SQLite online backup + ledger + client.keys + arsip alert + konfigurasi, retensi
+  14 hari). ADR-28.
+- **Status sistem:** endpoint admin `GET /api/academy/health` + halaman **Sistem → Status sistem**. ADR-29.
+- **Tanpa internet:** Leaflet dibundel lokal; petak dasar dan GeoIP jujur saat offline. ADR-32.
+- **Panduan:** [PANDUAN-GURU.md](PANDUAN-GURU.md), [PANDUAN-ADMIN.md](PANDUAN-ADMIN.md).
+
+**Bukti pengujian (12 November 2026, stack loopback `127.0.0.1:9448`, `--no-systemd`)**
+
+| Uji | Hasil |
+|---|---|
+| Pemasang bersih: build image, secret, TLS, bawa-up | Stack 5/5 healthy, dashboard menjawab |
+| Alur kata sandi admin sekali pakai | login → wajib ganti → endpoint terkunci saat pending (403) → ganti → masuk |
+| Status sistem (`/api/academy/health`) | admin 200 (engine alive, wazuh_ok, sumber alert terbaca, backup); guru/siswa 403; tanpa sesi 401 |
+| Watchdog | Wazuh Academy dihentikan paksa → dibuat ulang → healthy ~10 s, dashboard pulih |
+| Backup | arsip 0600 berisi `academy.db` valid (14 tabel), ledger, client.keys, konfigurasi |
+| Uji beban 30 pengguna, 45 s, 4 bentuk permintaan | 21.936 permintaan, **0 error**, p50 22 ms, p95 200 ms, p99 293 ms |
+| Tes backend (image `-13`) | 74/74 lolos (+2 dilewati) |
+| Jest + build frontend | 39/39; build lolos (2 peringatan lama `Map2D`) |
+| E2E Academy / rotasi / Protect / academy-replay | 54/54, 8/8, 15/15, 36/36 |
+| Produksi tidak tersentuh | container & image produksi sama; project Academy terpisah, dibersihkan setelah uji |
+
+**Keputusan diambil:** cache alert **tidak** diperbesar (ADR-31, terbukti cukup untuk 30 pengguna).
+
+**Menunggu pemilik:** konfirmasi **cut-over** deploy permanen di Mini PC, dan **commit** Tahap 4 di branch `academy`.
 
 ## 5. Butuh persetujuan pemilik
 

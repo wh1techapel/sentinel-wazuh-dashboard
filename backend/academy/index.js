@@ -6,7 +6,7 @@
 const { openDb } = require('./db');
 const { createStore } = require('./store');
 const { createAuth, bootstrapAdmin } = require('./auth');
-const { meRouter, workspaceRouter, managementRouter } = require('./routes');
+const { meRouter, workspaceRouter, managementRouter, healthRouter } = require('./routes');
 const { createReplay } = require('./replay');
 const { replayRouter } = require('./replayRoutes');
 const { errorHandler, clampInt } = require('./http');
@@ -52,6 +52,7 @@ function createAcademy({ env = process.env, log = console } = {}) {
       app.use('/api/me', meRouter({ store, authenticate, authenticatePending }));
       app.use('/api/workspace', workspaceRouter({ store, authenticate, alertsService }));
       app.use('/api/academy/replay', replayRouter({ store, authenticate, requireRole: auth.requireRole, replay }));
+      app.use('/api/academy/health', healthRouter({ authenticate, requireRole: auth.requireRole, replay, alertsService, env }));
       app.use('/api/academy', managementRouter({
         store, authenticate, requireRole: auth.requireRole, hashPassword: auth.hashPassword,
       }));

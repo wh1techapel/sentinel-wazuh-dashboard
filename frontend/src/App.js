@@ -32,6 +32,7 @@ const History = lazy(() => import('./academy/pages/History'));
 const Classes = lazy(() => import('./academy/pages/Classes'));
 const Review = lazy(() => import('./academy/pages/Review'));
 const Latihan = lazy(() => import('./academy/pages/Latihan'));
+const Status = lazy(() => import('./academy/pages/Status'));
 
 const PAGES = {
   overview: Overview,
@@ -46,6 +47,7 @@ const PAGES = {
   classes: Classes,
   review: Review,
   latihan: Latihan,
+  status: Status,
 };
 
 function useMedia(query) {
