@@ -1,3 +1,6 @@
+> **Historical (July 2026).** This handoff describes the first single-VPS deployment. The current state of the project is
+> in [README.md](README.md) and [docs/academy/ROADMAP.md](docs/academy/ROADMAP.md).
+
 # Project SENTINEL — Panduan Lanjutan (Handoff)
 
 Dokumen ini adalah **jembatan konteks** untuk sesi kerja berikutnya (mis. Claude Code

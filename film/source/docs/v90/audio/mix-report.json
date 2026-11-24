@@ -1,0 +1,466 @@
+{
+ "target_lufs": -15.0,
+ "lufs_internal": -14.97,
+ "true_peak_dbtp_internal": -1.64,
+ "master_gain_db": 0.0,
+ "vo_gain_db": 9.0,
+ "music_fader_db": -5.84,
+ "vo_peak_limiter_max_gr_db": 6.02,
+ "loudness_vo_speech": -15.09,
+ "loudness_music_pauses_unducked": -28.81,
+ "loudness_music_speech_unducked": -27.09,
+ "vo_comp_max_gr_db": 6.36,
+ "limiter_max_gr_db": 6.02,
+ "vo_limiter_gr_over_1db_s": 5.06,
+ "vo_limiter_gr_over_3db_s": 0.7,
+ "vo_comp_gr_p50_p95_db": [
+  2.2,
+  4.24
+ ],
+ "limiter_gr_over_1db_s": 0.0,
+ "duck_db": {
+  "L01": -10.7,
+  "L02": -9.8,
+  "L03": -7.9,
+  "L04": -12.4,
+  "L05": -14.0,
+  "L06": -11.1,
+  "L07": -14.0,
+  "L08": -4.6,
+  "L09": -12.3,
+  "L10": -9.2,
+  "L11": -10.8,
+  "L12": -12.4,
+  "L13": -8.4,
+  "L14": -3.0,
+  "L15": -9.5,
+  "L16": -5.5
+ },
+ "margin_target_db": 24.0,
+ "sfx_groups": [
+  {
+   "group": "kilau rakit peta",
+   "cat": "texture",
+   "t0": 0.19,
+   "target_rel_lu": -22.0,
+   "gain_db": 8.3
+  },
+  {
+   "group": "ketik kicker",
+   "cat": "texture",
+   "t0": 1.01,
+   "target_rel_lu": -28.0,
+   "gain_db": 19.1
+  },
+  {
+   "group": "pindai",
+   "cat": "texture",
+   "t0": 2.2,
+   "target_rel_lu": -22.0,
+   "gain_db": 10.8
+  },
+  {
+   "group": "kilau anomali",
+   "cat": "texture",
+   "t0": 3.56,
+   "target_rel_lu": -22.0,
+   "gain_db": 17.0
+  },
+  {
+   "group": "tik 2023",
+   "cat": "texture",
+   "t0": 5.66,
+   "target_rel_lu": -22.0,
+   "gain_db": 30.5
+  },
+  {
+   "group": "darat 2023",
+   "cat": "blip",
+   "t0": 6.06,
+   "target_rel_lu": -17.0,
+   "gain_db": 10.5
+  },
+  {
+   "group": "tik 2024",
+   "cat": "texture",
+   "t0": 7.2,
+   "target_rel_lu": -22.0,
+   "gain_db": 31.0
+  },
+  {
+   "group": "darat 2024",
+   "cat": "blip",
+   "t0": 7.59,
+   "target_rel_lu": -17.0,
+   "gain_db": 10.7
+  },
+  {
+   "group": "tilt",
+   "cat": "whoosh_s",
+   "t0": 8.65,
+   "target_rel_lu": -16.0,
+   "gain_db": 13.6
+  },
+  {
+   "group": "tik 2025",
+   "cat": "texture",
+   "t0": 9.84,
+   "target_rel_lu": -22.0,
+   "gain_db": 20.3
+  },
+  {
+   "group": "darat 5,16",
+   "cat": "blip",
+   "t0": 13.81,
+   "target_rel_lu": -17.0,
+   "gain_db": 11.3
+  },
+  {
+   "group": "miliar",
+   "cat": "impact",
+   "t0": 14.19,
+   "target_rel_lu": -14.0,
+   "gain_db": -3.0
+  },
+  {
+   "group": "callout",
+   "cat": "whoosh_s",
+   "t0": 15.86,
+   "target_rel_lu": -16.0,
+   "gain_db": 17.8
+  },
+  {
+   "group": "odometer",
+   "cat": "tick",
+   "t0": 18.47,
+   "target_rel_lu": -19.0,
+   "gain_db": 21.8
+  },
+  {
+   "group": "thud Rp",
+   "cat": "impact",
+   "t0": 18.69,
+   "target_rel_lu": -14.0,
+   "gain_db": 0.9
+  },
+  {
+   "group": "hujan grid",
+   "cat": "texture",
+   "t0": 19.56,
+   "target_rel_lu": -22.0,
+   "gain_db": 25.9
+  },
+  {
+   "group": "ketik kicker S02",
+   "cat": "texture",
+   "t0": 19.53,
+   "target_rel_lu": -28.0,
+   "gain_db": 19.4
+  },
+  {
+   "group": "split-flap",
+   "cat": "tick",
+   "t0": 22.15,
+   "target_rel_lu": -19.0,
+   "gain_db": 23.1
+  },
+  {
+   "group": "dolly",
+   "cat": "whoosh_l",
+   "t0": 25.23,
+   "target_rel_lu": -13.0,
+   "gain_db": 13.1
+  },
+  {
+   "group": "aliran data",
+   "cat": "texture",
+   "t0": 25.89,
+   "target_rel_lu": -22.0,
+   "gain_db": 9.7
+  },
+  {
+   "group": "penanda coral",
+   "cat": "blip",
+   "t0": 30.19,
+   "target_rel_lu": -17.0,
+   "gain_db": 11.2
+  },
+  {
+   "group": "menjauh",
+   "cat": "whoosh_s",
+   "t0": 32.38,
+   "target_rel_lu": -16.0,
+   "gain_db": 17.4
+  },
+  {
+   "group": "garis seleksi → cahaya",
+   "cat": "whoosh_s",
+   "t0": 34.2,
+   "target_rel_lu": -16.0,
+   "gain_db": 8.8
+  },
+  {
+   "group": "whoosh logo",
+   "cat": "whoosh_l",
+   "t0": 35.57,
+   "target_rel_lu": -13.0,
+   "gain_db": 8.4
+  },
+  {
+   "group": "sapuan login",
+   "cat": "whoosh_l",
+   "t0": 38.88,
+   "target_rel_lu": -13.0,
+   "gain_db": 10.9
+  },
+  {
+   "group": "ketukan keyboard",
+   "cat": "key",
+   "t0": 40.88,
+   "target_rel_lu": -27.0,
+   "gain_db": 20.5
+  },
+  {
+   "group": "UI click 40.75",
+   "cat": "click",
+   "t0": 40.7,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.7
+  },
+  {
+   "group": "UI click 41.71",
+   "cat": "click",
+   "t0": 41.66,
+   "target_rel_lu": -20.0,
+   "gain_db": 18.7
+  },
+  {
+   "group": "UI click 43.94",
+   "cat": "click",
+   "t0": 43.89,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.5
+  },
+  {
+   "group": "UI confirm 44.04",
+   "cat": "blip",
+   "t0": 44.04,
+   "target_rel_lu": -17.0,
+   "gain_db": 10.0
+  },
+  {
+   "group": "UI click 53.86",
+   "cat": "click",
+   "t0": 53.81,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.3
+  },
+  {
+   "group": "UI page 53.95",
+   "cat": "whoosh_s",
+   "t0": 53.85,
+   "target_rel_lu": -16.0,
+   "gain_db": 18.6
+  },
+  {
+   "group": "UI click 63.44",
+   "cat": "click",
+   "t0": 63.39,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.0
+  },
+  {
+   "group": "UI alerts 63.52",
+   "cat": "blip",
+   "t0": 63.47,
+   "target_rel_lu": -17.0,
+   "gain_db": 5.6
+  },
+  {
+   "group": "UI click 65.18",
+   "cat": "click",
+   "t0": 65.13,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.2
+  },
+  {
+   "group": "UI click 69.00",
+   "cat": "click",
+   "t0": 68.95,
+   "target_rel_lu": -20.0,
+   "gain_db": 19.3
+  },
+  {
+   "group": "UI detail 69.08",
+   "cat": "whoosh_s",
+   "t0": 68.99,
+   "target_rel_lu": -16.0,
+   "gain_db": 21.3
+  },
+  {
+   "group": "UI click 72.66",
+   "cat": "click",
+   "t0": 72.61,
+   "target_rel_lu": -20.0,
+   "gain_db": 18.9
+  },
+  {
+   "group": "UI click 74.02",
+   "cat": "click",
+   "t0": 73.97,
+   "target_rel_lu": -20.0,
+   "gain_db": 18.8
+  },
+  {
+   "group": "UI jagad_answer 74.92",
+   "cat": "blip",
+   "t0": 74.87,
+   "target_rel_lu": -17.0,
+   "gain_db": 17.3
+  },
+  {
+   "group": "UI click 78.25",
+   "cat": "click",
+   "t0": 78.2,
+   "target_rel_lu": -20.0,
+   "gain_db": 18.3
+  },
+  {
+   "group": "UI jagad_answer 78.96",
+   "cat": "blip",
+   "t0": 78.91,
+   "target_rel_lu": -17.0,
+   "gain_db": 17.3
+  },
+  {
+   "group": "mundur highlight",
+   "cat": "whoosh_s",
+   "t0": 81.7,
+   "target_rel_lu": -16.0,
+   "gain_db": 22.4
+  },
+  {
+   "group": "whoosh logo penutup",
+   "cat": "whoosh_l",
+   "t0": 86.64,
+   "target_rel_lu": -13.0,
+   "gain_db": 13.0
+  }
+ ],
+ "lines": [
+  {
+   "line": "L01",
+   "vo_db": -20.9,
+   "music_db": -58.7,
+   "sfx_db": -47.8,
+   "margin_db": 26.6
+  },
+  {
+   "line": "L02",
+   "vo_db": -20.7,
+   "music_db": -53.1,
+   "sfx_db": -46.5,
+   "margin_db": 24.9
+  },
+  {
+   "line": "L03",
+   "vo_db": -19.5,
+   "music_db": -51.5,
+   "sfx_db": -51.7,
+   "margin_db": 29.1
+  },
+  {
+   "line": "L04",
+   "vo_db": -21.7,
+   "music_db": -55.4,
+   "sfx_db": -50.0,
+   "margin_db": 27.2
+  },
+  {
+   "line": "L05",
+   "vo_db": -21.4,
+   "music_db": -54.5,
+   "sfx_db": -54.7,
+   "margin_db": 30.1
+  },
+  {
+   "line": "L06",
+   "vo_db": -21.9,
+   "music_db": -56.2,
+   "sfx_db": -45.9,
+   "margin_db": 23.6
+  },
+  {
+   "line": "L07",
+   "vo_db": -21.2,
+   "music_db": -60.0,
+   "sfx_db": -46.3,
+   "margin_db": 24.8
+  },
+  {
+   "line": "L08",
+   "vo_db": -20.4,
+   "music_db": -48.6,
+   "sfx_db": -46.8,
+   "margin_db": 24.2
+  },
+  {
+   "line": "L09",
+   "vo_db": -21.1,
+   "music_db": -61.0,
+   "sfx_db": -49.8,
+   "margin_db": 28.3
+  },
+  {
+   "line": "L10",
+   "vo_db": -21.4,
+   "music_db": -60.6,
+   "sfx_db": -240.0,
+   "margin_db": 39.2
+  },
+  {
+   "line": "L11",
+   "vo_db": -20.9,
+   "music_db": -59.5,
+   "sfx_db": -63.2,
+   "margin_db": 37.1
+  },
+  {
+   "line": "L12",
+   "vo_db": -21.6,
+   "music_db": -60.3,
+   "sfx_db": -48.5,
+   "margin_db": 26.6
+  },
+  {
+   "line": "L13",
+   "vo_db": -21.0,
+   "music_db": -53.2,
+   "sfx_db": -50.2,
+   "margin_db": 27.4
+  },
+  {
+   "line": "L14",
+   "vo_db": -21.4,
+   "music_db": -55.7,
+   "sfx_db": -49.3,
+   "margin_db": 26.9
+  },
+  {
+   "line": "L15",
+   "vo_db": -20.3,
+   "music_db": -58.2,
+   "sfx_db": -56.2,
+   "margin_db": 33.7
+  },
+  {
+   "line": "L16",
+   "vo_db": -21.7,
+   "music_db": -48.9,
+   "sfx_db": -124.8,
+   "margin_db": 27.2
+  }
+ ],
+ "music_rms_db_speech": -32.5,
+ "music_rms_db_pauses": -31.5
+}

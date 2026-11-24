@@ -1,0 +1,1 @@
+SENTINEL: Security, without the noise. Self-hosted security monitoring for Wazuh, shown beside a radar-style threat scope that marks two demonstration alerts.

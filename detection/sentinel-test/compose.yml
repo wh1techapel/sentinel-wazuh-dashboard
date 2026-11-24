@@ -1,0 +1,57 @@
+# SENTINEL sekali pakai untuk menguji branch detection-scenarios: image produksi -12 dengan kode backend dan build
+# frontend baru di-mount. Membaca fixture di folder ini (alert asli dari manager Wazuh sandbox), tidak punya akses ke
+# volume Wazuh produksi, backend tanpa jalur keluar. Banner LINGKUNGAN UJI selalu tampil.
+name: sentinel-detect-test
+services:
+  sentinel-backend:
+    image: project-sentinel-backend:2e59b5f-12
+    hostname: wazuh.manager
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      BIND_HOST: 0.0.0.0
+      TRUST_PROXY: "loopback, 172.30.46.0/24"
+      CORS_ORIGINS: https://127.0.0.1:9446
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+      ALERTS_JSON_PATH: /fixture/alerts.json
+      CLIENT_KEYS_PATH: /fixture/agents.list
+      SENTINEL_ENV_LABEL: "Data fixture dari manager Wazuh sandbox (baris log disuntik), bukan serangan jaringan nyata."
+      SERVER_LAT: "-7.4333"
+      SERVER_LON: "109.2333"
+      SERVER_CITY: Purwokerto
+      SERVER_COUNTRY: Indonesia
+    tmpfs:
+      - /tmp:size=16m
+      - /app/.cache:size=4m,mode=1777
+    volumes:
+      - ../../src/tools/project-sentinel/backend/lib:/app/lib:ro
+      - ../../src/tools/project-sentinel/backend/server.js:/app/server.js:ro
+      - ./fixture:/fixture:ro
+    networks:
+      t-internal:
+        ipv4_address: 172.30.46.10
+  sentinel-frontend:
+    image: project-sentinel-frontend:2e59b5f-12
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:9446:8443"
+    tmpfs:
+      - /tmp:size=32m
+    volumes:
+      - ../../src/tools/project-sentinel/frontend/build:/usr/share/nginx/html:ro
+      - ./certs/sentinel.pem:/etc/nginx/certs/sentinel.pem:ro
+      - ./certs/sentinel-key.pem:/etc/nginx/certs/sentinel-key.pem:ro
+    depends_on: [sentinel-backend]
+    networks: [t-internal, t-edge]
+networks:
+  t-internal:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.46.0/24 }] }
+  t-edge: {}

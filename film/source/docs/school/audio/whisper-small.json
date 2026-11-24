@@ -1,0 +1,455 @@
+{
+ "model": "faster-whisper small int8",
+ "language": "id",
+ "duration": 34.769,
+ "segments": [
+  {
+   "start": 0.0,
+   "end": 5.36,
+   "text": "Setiap serangan meninggalkan jejak. Namun, tidak semua orang tahu cara membacanya.",
+   "avg_logprob": -0.136,
+   "no_speech_prob": 0.098,
+   "words": [
+    {
+     "w": "Setiap",
+     "s": 0.0,
+     "e": 0.48,
+     "p": 0.865
+    },
+    {
+     "w": "serangan",
+     "s": 0.48,
+     "e": 0.88,
+     "p": 0.994
+    },
+    {
+     "w": "meninggalkan",
+     "s": 0.88,
+     "e": 1.58,
+     "p": 0.994
+    },
+    {
+     "w": "jejak.",
+     "s": 1.58,
+     "e": 2.04,
+     "p": 0.902
+    },
+    {
+     "w": "Namun,",
+     "s": 2.62,
+     "e": 3.04,
+     "p": 0.993
+    },
+    {
+     "w": "tidak",
+     "s": 3.3,
+     "e": 3.5,
+     "p": 0.991
+    },
+    {
+     "w": "semua",
+     "s": 3.5,
+     "e": 3.8,
+     "p": 0.999
+    },
+    {
+     "w": "orang",
+     "s": 3.8,
+     "e": 4.08,
+     "p": 1.0
+    },
+    {
+     "w": "tahu",
+     "s": 4.08,
+     "e": 4.46,
+     "p": 0.961
+    },
+    {
+     "w": "cara",
+     "s": 4.46,
+     "e": 4.78,
+     "p": 0.734
+    },
+    {
+     "w": "membacanya.",
+     "s": 4.78,
+     "e": 5.36,
+     "p": 0.893
+    }
+   ]
+  },
+  {
+   "start": 6.04,
+   "end": 14.0,
+   "text": "Di balik setiap peringatan, ada pola yang harus dipahami, bukti yang harus ditelusuri, dan keputusan yang harus diambil.",
+   "avg_logprob": -0.136,
+   "no_speech_prob": 0.098,
+   "words": [
+    {
+     "w": "Di",
+     "s": 6.04,
+     "e": 6.2,
+     "p": 0.557
+    },
+    {
+     "w": "balik",
+     "s": 6.2,
+     "e": 6.48,
+     "p": 0.893
+    },
+    {
+     "w": "setiap",
+     "s": 6.48,
+     "e": 6.86,
+     "p": 0.989
+    },
+    {
+     "w": "peringatan,",
+     "s": 6.86,
+     "e": 7.28,
+     "p": 0.966
+    },
+    {
+     "w": "ada",
+     "s": 7.74,
+     "e": 7.92,
+     "p": 0.971
+    },
+    {
+     "w": "pola",
+     "s": 7.92,
+     "e": 8.38,
+     "p": 0.968
+    },
+    {
+     "w": "yang",
+     "s": 8.38,
+     "e": 8.54,
+     "p": 0.999
+    },
+    {
+     "w": "harus",
+     "s": 8.54,
+     "e": 8.94,
+     "p": 1.0
+    },
+    {
+     "w": "dipahami,",
+     "s": 8.94,
+     "e": 9.56,
+     "p": 0.963
+    },
+    {
+     "w": "bukti",
+     "s": 9.94,
+     "e": 10.42,
+     "p": 0.97
+    },
+    {
+     "w": "yang",
+     "s": 10.42,
+     "e": 10.6,
+     "p": 0.999
+    },
+    {
+     "w": "harus",
+     "s": 10.6,
+     "e": 10.98,
+     "p": 0.999
+    },
+    {
+     "w": "ditelusuri,",
+     "s": 10.98,
+     "e": 11.66,
+     "p": 0.966
+    },
+    {
+     "w": "dan",
+     "s": 12.16,
+     "e": 12.22,
+     "p": 0.999
+    },
+    {
+     "w": "keputusan",
+     "s": 12.22,
+     "e": 12.72,
+     "p": 0.993
+    },
+    {
+     "w": "yang",
+     "s": 12.72,
+     "e": 12.96,
+     "p": 0.999
+    },
+    {
+     "w": "harus",
+     "s": 12.96,
+     "e": 13.4,
+     "p": 0.999
+    },
+    {
+     "w": "diambil.",
+     "s": 13.4,
+     "e": 14.0,
+     "p": 0.97
+    }
+   ]
+  },
+  {
+   "start": 14.56,
+   "end": 17.8,
+   "text": "Bagaimana jika pengalaman itu bisa dimulai sejak bangku sekolah?",
+   "avg_logprob": -0.136,
+   "no_speech_prob": 0.098,
+   "words": [
+    {
+     "w": "Bagaimana",
+     "s": 14.56,
+     "e": 14.96,
+     "p": 0.975
+    },
+    {
+     "w": "jika",
+     "s": 14.96,
+     "e": 15.26,
+     "p": 0.992
+    },
+    {
+     "w": "pengalaman",
+     "s": 15.26,
+     "e": 15.62,
+     "p": 0.981
+    },
+    {
+     "w": "itu",
+     "s": 15.62,
+     "e": 15.98,
+     "p": 0.997
+    },
+    {
+     "w": "bisa",
+     "s": 15.98,
+     "e": 16.26,
+     "p": 0.994
+    },
+    {
+     "w": "dimulai",
+     "s": 16.26,
+     "e": 16.74,
+     "p": 0.994
+    },
+    {
+     "w": "sejak",
+     "s": 16.74,
+     "e": 17.06,
+     "p": 0.985
+    },
+    {
+     "w": "bangku",
+     "s": 17.06,
+     "e": 17.32,
+     "p": 0.624
+    },
+    {
+     "w": "sekolah?",
+     "s": 17.32,
+     "e": 17.8,
+     "p": 0.993
+    }
+   ]
+  },
+  {
+   "start": 18.4,
+   "end": 23.68,
+   "text": "Satu lingkungan SOC. Setiap siswa dengan ruang investigasinya sendiri.",
+   "avg_logprob": -0.136,
+   "no_speech_prob": 0.098,
+   "words": [
+    {
+     "w": "Satu",
+     "s": 18.4,
+     "e": 18.78,
+     "p": 0.955
+    },
+    {
+     "w": "lingkungan",
+     "s": 18.78,
+     "e": 19.32,
+     "p": 0.974
+    },
+    {
+     "w": "SOC.",
+     "s": 19.32,
+     "e": 20.24,
+     "p": 0.934
+    },
+    {
+     "w": "Setiap",
+     "s": 20.78,
+     "e": 21.18,
+     "p": 0.992
+    },
+    {
+     "w": "siswa",
+     "s": 21.18,
+     "e": 21.58,
+     "p": 0.85
+    },
+    {
+     "w": "dengan",
+     "s": 21.58,
+     "e": 22.04,
+     "p": 0.944
+    },
+    {
+     "w": "ruang",
+     "s": 22.04,
+     "e": 22.48,
+     "p": 0.998
+    },
+    {
+     "w": "investigasinya",
+     "s": 22.48,
+     "e": 23.24,
+     "p": 0.952
+    },
+    {
+     "w": "sendiri.",
+     "s": 23.24,
+     "e": 23.68,
+     "p": 0.997
+    }
+   ]
+  },
+  {
+   "start": 24.32,
+   "end": 28.76,
+   "text": "Belajar mendeteksi, menganalisis, dan memahami setiap ancaman.",
+   "avg_logprob": -0.136,
+   "no_speech_prob": 0.098,
+   "words": [
+    {
+     "w": "Belajar",
+     "s": 24.32,
+     "e": 24.84,
+     "p": 0.929
+    },
+    {
+     "w": "mendeteksi,",
+     "s": 24.84,
+     "e": 25.54,
+     "p": 0.935
+    },
+    {
+     "w": "menganalisis,",
+     "s": 26.02,
+     "e": 26.62,
+     "p": 0.739
+    },
+    {
+     "w": "dan",
+     "s": 27.04,
+     "e": 27.26,
+     "p": 0.999
+    },
+    {
+     "w": "memahami",
+     "s": 27.26,
+     "e": 27.86,
+     "p": 0.987
+    },
+    {
+     "w": "setiap",
+     "s": 27.86,
+     "e": 28.36,
+     "p": 0.991
+    },
+    {
+     "w": "ancaman.",
+     "s": 28.36,
+     "e": 28.76,
+     "p": 0.973
+    }
+   ]
+  },
+  {
+   "start": 28.76,
+   "end": 31.5,
+   "text": "Inilah langkah berikutnya dari Sentinel.",
+   "avg_logprob": -0.271,
+   "no_speech_prob": 0.265,
+   "words": [
+    {
+     "w": "Inilah",
+     "s": 28.76,
+     "e": 29.7,
+     "p": 0.857
+    },
+    {
+     "w": "langkah",
+     "s": 29.7,
+     "e": 30.08,
+     "p": 0.94
+    },
+    {
+     "w": "berikutnya",
+     "s": 30.08,
+     "e": 30.64,
+     "p": 0.998
+    },
+    {
+     "w": "dari",
+     "s": 30.64,
+     "e": 31.06,
+     "p": 0.979
+    },
+    {
+     "w": "Sentinel.",
+     "s": 31.06,
+     "e": 31.5,
+     "p": 0.956
+    }
+   ]
+  },
+  {
+   "start": 32.04,
+   "end": 34.38,
+   "text": "Sentinel for School. Coming soon.",
+   "avg_logprob": -0.271,
+   "no_speech_prob": 0.265,
+   "words": [
+    {
+     "w": "Sentinel",
+     "s": 32.04,
+     "e": 32.52,
+     "p": 0.887
+    },
+    {
+     "w": "for",
+     "s": 32.52,
+     "e": 32.82,
+     "p": 0.804
+    },
+    {
+     "w": "School.",
+     "s": 32.82,
+     "e": 33.22,
+     "p": 0.564
+    },
+    {
+     "w": "Coming",
+     "s": 33.56,
+     "e": 34.02,
+     "p": 0.979
+    },
+    {
+     "w": "soon.",
+     "s": 34.02,
+     "e": 34.38,
+     "p": 0.737
+    }
+   ]
+  }
+ ],
+ "elapsed_s": 5.0
+}

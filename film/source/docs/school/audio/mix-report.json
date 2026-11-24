@@ -1,0 +1,278 @@
+{
+ "target_lufs": -16.0,
+ "lufs_internal": -16.0,
+ "true_peak_dbtp_internal": -3.34,
+ "master_gain_db": -1.27,
+ "vo_gain_db": 9.0,
+ "music_fader_db": -6.21,
+ "loudness_vo_speech_internal": -15.11,
+ "vo_limiter_max_gr_db": 6.02,
+ "vo_comp_max_gr_db": 6.14,
+ "limiter_max_gr_db": 6.02,
+ "limiter_gr_over_1db_s": 0.001,
+ "duck_db": {
+  "L01": -7.4,
+  "L02": -10.8,
+  "L03": -7.6,
+  "L04": -7.6,
+  "L05": -12.2,
+  "L06": -9.3,
+  "L07": -13.1,
+  "L08": -12.9,
+  "L09": -8.3,
+  "L10": -9.4
+ },
+ "margin_target_db": 24.0,
+ "sfx_groups": [
+  {
+   "group": "logo menutup → garis",
+   "cat": "whoosh_s",
+   "t0": 0.32,
+   "target_rel_lu": -20.0,
+   "gain_db": 16.7
+  },
+  {
+   "group": "ketik log",
+   "cat": "texture",
+   "t0": 1.0,
+   "target_rel_lu": -25.0,
+   "gain_db": 20.3
+  },
+  {
+   "group": "dinding log",
+   "cat": "texture",
+   "t0": 3.54,
+   "target_rel_lu": -24.0,
+   "gain_db": 8.0
+  },
+  {
+   "group": "pindai",
+   "cat": "whoosh_s",
+   "t0": 5.57,
+   "target_rel_lu": -19.0,
+   "gain_db": 9.6
+  },
+  {
+   "group": "baris terbaca",
+   "cat": "blip",
+   "t0": 5.83,
+   "target_rel_lu": -21.0,
+   "gain_db": 7.6
+  },
+  {
+   "group": "memadat",
+   "cat": "whoosh_s",
+   "t0": 6.4,
+   "target_rel_lu": -18.0,
+   "gain_db": 12.1
+  },
+  {
+   "group": "notifikasi alert",
+   "cat": "blip",
+   "t0": 6.9,
+   "target_rel_lu": -17.0,
+   "gain_db": 5.6
+  },
+  {
+   "group": "klik baris alert",
+   "cat": "click",
+   "t0": 10.78,
+   "target_rel_lu": -24.0,
+   "gain_db": 15.0
+  },
+  {
+   "group": "panel terbuka",
+   "cat": "whoosh_s",
+   "t0": 10.82,
+   "target_rel_lu": -19.0,
+   "gain_db": 14.8
+  },
+  {
+   "group": "gulir panel",
+   "cat": "whoosh_s",
+   "t0": 12.87,
+   "target_rel_lu": -21.0,
+   "gain_db": 14.9
+  },
+  {
+   "group": "klik True positive",
+   "cat": "click",
+   "t0": 13.53,
+   "target_rel_lu": -24.0,
+   "gain_db": 15.3
+  },
+  {
+   "group": "ketikan catatan",
+   "cat": "key",
+   "t0": 13.75,
+   "target_rel_lu": -27.0,
+   "gain_db": 18.7
+  },
+  {
+   "group": "catatan tersimpan",
+   "cat": "blip",
+   "t0": 14.53,
+   "target_rel_lu": -17.0,
+   "gain_db": 9.9
+  },
+  {
+   "group": "kamera mundur",
+   "cat": "whoosh_s",
+   "t0": 15.28,
+   "target_rel_lu": -21.0,
+   "gain_db": 15.9
+  },
+  {
+   "group": "workspace bermunculan",
+   "cat": "whoosh_s",
+   "t0": 19.09,
+   "target_rel_lu": -19.0,
+   "gain_db": 10.3
+  },
+  {
+   "group": "satu alert di semua workspace",
+   "cat": "blip",
+   "t0": 20.31,
+   "target_rel_lu": -20.0,
+   "gain_db": 3.4
+  },
+  {
+   "group": "zoom ke panel triase",
+   "cat": "whoosh_s",
+   "t0": 21.62,
+   "target_rel_lu": -20.0,
+   "gain_db": 11.1
+  },
+  {
+   "group": "status per siswa",
+   "cat": "click",
+   "t0": 22.2,
+   "target_rel_lu": -25.0,
+   "gain_db": 11.3
+  },
+  {
+   "group": "sapuan cahaya ke S5",
+   "cat": "whoosh_l",
+   "t0": 24.9,
+   "target_rel_lu": -15.0,
+   "gain_db": 9.5
+  },
+  {
+   "group": "dorong-tembus DETECT→ANALYZE",
+   "cat": "whoosh_s",
+   "t0": 26.45,
+   "target_rel_lu": -17.0,
+   "gain_db": 14.2
+  },
+  {
+   "group": "dorong-tembus ANALYZE→UNDERSTAND",
+   "cat": "whoosh_s",
+   "t0": 27.75,
+   "target_rel_lu": -17.0,
+   "gain_db": 14.7
+  },
+  {
+   "group": "kamera ke wordmark",
+   "cat": "whoosh_s",
+   "t0": 30.22,
+   "target_rel_lu": -20.0,
+   "gain_db": 13.6
+  },
+  {
+   "group": "wordmark meluncur ke logo",
+   "cat": "whoosh_l",
+   "t0": 31.15,
+   "target_rel_lu": -13.0,
+   "gain_db": 10.2
+  },
+  {
+   "group": "COMING SOON",
+   "cat": "blip",
+   "t0": 34.74,
+   "target_rel_lu": -21.0,
+   "gain_db": 1.8
+  }
+ ],
+ "lines": [
+  {
+   "line": "L01",
+   "vo_db": -21.2,
+   "music_db": -53.9,
+   "sfx_db": -60.3,
+   "margin_db": 31.8,
+   "music_below_vo_lu": 17.7
+  },
+  {
+   "line": "L02",
+   "vo_db": -20.6,
+   "music_db": -53.8,
+   "sfx_db": -50.8,
+   "margin_db": 28.4,
+   "music_below_vo_lu": 17.8
+  },
+  {
+   "line": "L03",
+   "vo_db": -21.6,
+   "music_db": -57.4,
+   "sfx_db": -46.2,
+   "margin_db": 24.3,
+   "music_below_vo_lu": 17.7
+  },
+  {
+   "line": "L04",
+   "vo_db": -21.0,
+   "music_db": -53.3,
+   "sfx_db": -47.6,
+   "margin_db": 25.6,
+   "music_below_vo_lu": 17.7
+  },
+  {
+   "line": "L05",
+   "vo_db": -21.0,
+   "music_db": -58.9,
+   "sfx_db": -45.9,
+   "margin_db": 24.7,
+   "music_below_vo_lu": 17.6
+  },
+  {
+   "line": "L06",
+   "vo_db": -21.0,
+   "music_db": -57.6,
+   "sfx_db": -51.7,
+   "margin_db": 29.7,
+   "music_below_vo_lu": 17.6
+  },
+  {
+   "line": "L07",
+   "vo_db": -21.6,
+   "music_db": -62.3,
+   "sfx_db": -49.0,
+   "margin_db": 27.2,
+   "music_below_vo_lu": 17.7
+  },
+  {
+   "line": "L08",
+   "vo_db": -20.3,
+   "music_db": -58.3,
+   "sfx_db": -46.3,
+   "margin_db": 25.7,
+   "music_below_vo_lu": 18.9
+  },
+  {
+   "line": "L09",
+   "vo_db": -21.6,
+   "music_db": -54.7,
+   "sfx_db": -129.8,
+   "margin_db": 33.1,
+   "music_below_vo_lu": 17.8
+  },
+  {
+   "line": "L10",
+   "vo_db": -22.0,
+   "music_db": -55.9,
+   "sfx_db": -49.7,
+   "margin_db": 26.7,
+   "music_below_vo_lu": 28.8
+  }
+ ]
+}

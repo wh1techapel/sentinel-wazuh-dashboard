@@ -1,0 +1,1953 @@
+{
+ "source_audio": "public/assets/audio/vo-roger/ElevenLabs_2026-11-11T09_58_37_Roger - Laid-Back, Casual, Resonant_pre_s50_sim75_v4.mp3",
+ "sha256": "4f55ec27c6313b21b35ea1bc2be8fb7962588d9d10a82c290ce20528764db70f",
+ "duration_s": 89.80898,
+ "sample_rate": 44100,
+ "timing_source": "indonesian-nlp/wav2vec2-large-xlsr-indonesian (Apache-2.0) + torchaudio 2.5.1+cpu forced_align, frame 20.0 ms",
+ "lines": [
+  {
+   "id": "L01",
+   "text": "Di Indonesia, BSSN mencatat ratusan juta anomali trafik pada dua ribu dua puluh tiga dan dua ribu dua puluh empat.",
+   "start": 0.1,
+   "end": 7.481,
+   "min_score": 0.796
+  },
+  {
+   "id": "L02",
+   "text": "Sepanjang dua ribu dua puluh lima, jumlah yang terpantau mencapai sekitar lima koma enam belas miliar anomali.",
+   "start": 8.121,
+   "end": 14.341,
+   "min_score": 0.834
+  },
+  {
+   "id": "L03",
+   "text": "Tidak semuanya merupakan serangan siber.",
+   "start": 15.162,
+   "end": 17.182,
+   "min_score": 0.888
+  },
+  {
+   "id": "L04",
+   "text": "Namun, dampak kejahatan siber bisa sangat nyata.",
+   "start": 17.722,
+   "end": 20.802,
+   "min_score": 0.887
+  },
+  {
+   "id": "L05",
+   "text": "Kasus pembobolan Bank Jambi menjadi salah satu pengingatnya.",
+   "start": 21.382,
+   "end": 24.622,
+   "min_score": 0.793
+  },
+  {
+   "id": "L06",
+   "text": "Ketika aktivitas jaringan terus berjalan, bagaimana kita bisa menemukan hal yang mencurigakan dengan lebih cepat, tanpa memeriksa catatan satu per satu?",
+   "start": 25.343,
+   "end": 33.763,
+   "min_score": 0.811
+  },
+  {
+   "id": "L07",
+   "text": "Perkenalkan, SENTINEL.",
+   "start": 34.523,
+   "end": 36.104,
+   "min_score": 0.728
+  },
+  {
+   "id": "L08",
+   "text": "Dashboard pemantauan keamanan yang membantu menyajikan informasi dalam satu tampilan yang lebih jelas.",
+   "start": 36.624,
+   "end": 42.324,
+   "min_score": 0.69
+  },
+  {
+   "id": "L09",
+   "text": "Setelah masuk, halaman Overview menampilkan ringkasan aktivitas dan kondisi sistem.",
+   "start": 43.104,
+   "end": 47.985,
+   "min_score": 0.488
+  },
+  {
+   "id": "L10",
+   "text": "Dari sini, Anda dapat menentukan bagian mana yang perlu diperiksa lebih lanjut.",
+   "start": 48.545,
+   "end": 52.725,
+   "min_score": 0.926
+  },
+  {
+   "id": "L11",
+   "text": "Saat ada aktivitas tidak biasa, SENTINEL membantu menelusuri catatan yang tersedia, memeriksa detailnya, dan memahami konteks yang perlu ditinjau.",
+   "start": 53.365,
+   "end": 62.106,
+   "min_score": 0.498
+  },
+  {
+   "id": "L12",
+   "text": "Melalui Security Alerts, peringatan dan informasi pendukung ditampilkan lebih terstruktur, sehingga pemeriksaan bisa dilakukan secara lebih terarah.",
+   "start": 62.686,
+   "end": 71.247,
+   "min_score": 0.202
+  },
+  {
+   "id": "L13",
+   "text": "JAGAD AI melengkapi pemantauan dengan gambaran kondisi berdasarkan pemeriksaan terprogram, untuk membantu Anda menentukan langkah analisis berikutnya.",
+   "start": 71.907,
+   "end": 80.648,
+   "min_score": 0.548
+  },
+  {
+   "id": "L14",
+   "text": "Karena keamanan seharusnya lebih mudah dipahami, bukan membuat Anda kewalahan.",
+   "start": 81.248,
+   "end": 85.889,
+   "min_score": 0.952
+  },
+  {
+   "id": "L15",
+   "text": "SENTINEL.",
+   "start": 86.709,
+   "end": 87.129,
+   "min_score": 0.75
+  },
+  {
+   "id": "L16",
+   "text": "Security, Without the Noise.",
+   "start": 87.689,
+   "end": 89.489,
+   "min_score": 0.009
+  }
+ ],
+ "words": [
+  {
+   "line": "L01",
+   "idx": 0,
+   "display": "Di",
+   "s": 0.1,
+   "e": 0.18,
+   "score": 0.852,
+   "wh_s": 0.0,
+   "wh_e": 0.14
+  },
+  {
+   "line": "L01",
+   "idx": 1,
+   "display": "Indonesia,",
+   "s": 0.26,
+   "e": 0.86,
+   "score": 0.997,
+   "wh_s": 0.14,
+   "wh_e": 0.56
+  },
+  {
+   "line": "L01",
+   "idx": 2,
+   "display": "BSSN",
+   "s": 1.4,
+   "e": 2.08,
+   "score": 0.935,
+   "wh_s": 0.92,
+   "wh_e": 1.98
+  },
+  {
+   "line": "L01",
+   "idx": 3,
+   "display": "mencatat",
+   "s": 2.16,
+   "e": 2.64,
+   "score": 0.972,
+   "wh_s": 1.98,
+   "wh_e": 2.54
+  },
+  {
+   "line": "L01",
+   "idx": 4,
+   "display": "ratusan",
+   "s": 2.72,
+   "e": 3.26,
+   "score": 0.93,
+   "wh_s": 2.54,
+   "wh_e": 3.1
+  },
+  {
+   "line": "L01",
+   "idx": 5,
+   "display": "juta",
+   "s": 3.36,
+   "e": 3.58,
+   "score": 0.998,
+   "wh_s": 3.1,
+   "wh_e": 3.46
+  },
+  {
+   "line": "L01",
+   "idx": 6,
+   "display": "anomali",
+   "s": 3.64,
+   "e": 3.96,
+   "score": 0.887,
+   "wh_s": 3.46,
+   "wh_e": 3.92
+  },
+  {
+   "line": "L01",
+   "idx": 7,
+   "display": "trafik",
+   "s": 4.04,
+   "e": 4.4,
+   "score": 1.0,
+   "wh_s": 3.92,
+   "wh_e": 4.3
+  },
+  {
+   "line": "L01",
+   "idx": 8,
+   "display": "pada",
+   "s": 4.5,
+   "e": 4.66,
+   "score": 1.0,
+   "wh_s": 4.3,
+   "wh_e": 4.56
+  },
+  {
+   "line": "L01",
+   "idx": 9,
+   "display": "dua",
+   "s": 4.82,
+   "e": 4.98,
+   "score": 1.0,
+   "wh_s": 4.56,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 10,
+   "display": "ribu",
+   "s": 5.041,
+   "e": 5.201,
+   "score": 1.0,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 11,
+   "display": "dua",
+   "s": 5.261,
+   "e": 5.381,
+   "score": 0.951,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 12,
+   "display": "puluh",
+   "s": 5.461,
+   "e": 5.601,
+   "score": 1.0,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 13,
+   "display": "tiga",
+   "s": 5.661,
+   "e": 5.921,
+   "score": 0.965,
+   "wh_s": null,
+   "wh_e": 5.2
+  },
+  {
+   "line": "L01",
+   "idx": 14,
+   "display": "dan",
+   "s": 6.101,
+   "e": 6.221,
+   "score": 0.978,
+   "wh_s": 5.2,
+   "wh_e": 6.12
+  },
+  {
+   "line": "L01",
+   "idx": 15,
+   "display": "dua",
+   "s": 6.361,
+   "e": 6.541,
+   "score": 0.994,
+   "wh_s": 6.12,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 16,
+   "display": "ribu",
+   "s": 6.581,
+   "e": 6.761,
+   "score": 0.962,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 17,
+   "display": "dua",
+   "s": 6.841,
+   "e": 6.961,
+   "score": 1.0,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 18,
+   "display": "puluh",
+   "s": 7.041,
+   "e": 7.181,
+   "score": 0.796,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L01",
+   "idx": 19,
+   "display": "empat.",
+   "s": 7.201,
+   "e": 7.481,
+   "score": 0.996,
+   "wh_s": null,
+   "wh_e": 6.8
+  },
+  {
+   "line": "L02",
+   "idx": 0,
+   "display": "Sepanjang",
+   "s": 8.121,
+   "e": 8.561,
+   "score": 0.962,
+   "wh_s": 8.0,
+   "wh_e": 8.46
+  },
+  {
+   "line": "L02",
+   "idx": 1,
+   "display": "dua",
+   "s": 8.621,
+   "e": 8.761,
+   "score": 0.995,
+   "wh_s": 8.46,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 2,
+   "display": "ribu",
+   "s": 8.801,
+   "e": 8.961,
+   "score": 0.998,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 3,
+   "display": "dua",
+   "s": 9.021,
+   "e": 9.161,
+   "score": 0.997,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 4,
+   "display": "puluh",
+   "s": 9.221,
+   "e": 9.381,
+   "score": 1.0,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 5,
+   "display": "lima,",
+   "s": 9.421,
+   "e": 9.621,
+   "score": 0.994,
+   "wh_s": null,
+   "wh_e": 8.96
+  },
+  {
+   "line": "L02",
+   "idx": 6,
+   "display": "jumlah",
+   "s": 10.141,
+   "e": 10.441,
+   "score": 0.999,
+   "wh_s": 9.68,
+   "wh_e": 10.32
+  },
+  {
+   "line": "L02",
+   "idx": 7,
+   "display": "yang",
+   "s": 10.501,
+   "e": 10.601,
+   "score": 0.998,
+   "wh_s": 10.32,
+   "wh_e": 10.54
+  },
+  {
+   "line": "L02",
+   "idx": 8,
+   "display": "terpantau",
+   "s": 10.641,
+   "e": 11.161,
+   "score": 0.942,
+   "wh_s": 10.54,
+   "wh_e": 11.1
+  },
+  {
+   "line": "L02",
+   "idx": 9,
+   "display": "mencapai",
+   "s": 11.241,
+   "e": 11.621,
+   "score": 0.982,
+   "wh_s": 11.1,
+   "wh_e": 11.58
+  },
+  {
+   "line": "L02",
+   "idx": 10,
+   "display": "sekitar",
+   "s": 11.681,
+   "e": 12.041,
+   "score": 0.995,
+   "wh_s": 11.58,
+   "wh_e": 11.98
+  },
+  {
+   "line": "L02",
+   "idx": 11,
+   "display": "lima",
+   "s": 12.201,
+   "e": 12.441,
+   "score": 1.0,
+   "wh_s": 11.98,
+   "wh_e": 12.38
+  },
+  {
+   "line": "L02",
+   "idx": 12,
+   "display": "koma",
+   "s": 12.581,
+   "e": 12.761,
+   "score": 0.999,
+   "wh_s": 12.38,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 13,
+   "display": "enam",
+   "s": 12.841,
+   "e": 13.061,
+   "score": 0.923,
+   "wh_s": null,
+   "wh_e": null
+  },
+  {
+   "line": "L02",
+   "idx": 14,
+   "display": "belas",
+   "s": 13.101,
+   "e": 13.281,
+   "score": 0.986,
+   "wh_s": null,
+   "wh_e": 13.14
+  },
+  {
+   "line": "L02",
+   "idx": 15,
+   "display": "miliar",
+   "s": 13.461,
+   "e": 13.881,
+   "score": 0.834,
+   "wh_s": 13.14,
+   "wh_e": 13.8
+  },
+  {
+   "line": "L02",
+   "idx": 16,
+   "display": "anomali.",
+   "s": 13.961,
+   "e": 14.341,
+   "score": 0.988,
+   "wh_s": 13.8,
+   "wh_e": 14.32
+  },
+  {
+   "line": "L03",
+   "idx": 0,
+   "display": "Tidak",
+   "s": 15.162,
+   "e": 15.342,
+   "score": 0.999,
+   "wh_s": 14.84,
+   "wh_e": 15.3
+  },
+  {
+   "line": "L03",
+   "idx": 1,
+   "display": "semuanya",
+   "s": 15.402,
+   "e": 15.862,
+   "score": 0.99,
+   "wh_s": 15.3,
+   "wh_e": 15.72
+  },
+  {
+   "line": "L03",
+   "idx": 2,
+   "display": "merupakan",
+   "s": 15.922,
+   "e": 16.362,
+   "score": 0.998,
+   "wh_s": 15.72,
+   "wh_e": 16.2
+  },
+  {
+   "line": "L03",
+   "idx": 3,
+   "display": "serangan",
+   "s": 16.442,
+   "e": 16.722,
+   "score": 0.968,
+   "wh_s": 16.2,
+   "wh_e": 16.64
+  },
+  {
+   "line": "L03",
+   "idx": 4,
+   "display": "siber.",
+   "s": 16.822,
+   "e": 17.182,
+   "score": 0.888,
+   "wh_s": 16.64,
+   "wh_e": 16.98
+  },
+  {
+   "line": "L04",
+   "idx": 0,
+   "display": "Namun,",
+   "s": 17.722,
+   "e": 18.082,
+   "score": 0.969,
+   "wh_s": 17.6,
+   "wh_e": 18.06
+  },
+  {
+   "line": "L04",
+   "idx": 1,
+   "display": "dampak",
+   "s": 18.422,
+   "e": 18.722,
+   "score": 0.887,
+   "wh_s": 18.08,
+   "wh_e": 18.68
+  },
+  {
+   "line": "L04",
+   "idx": 2,
+   "display": "kejahatan",
+   "s": 18.782,
+   "e": 19.222,
+   "score": 0.975,
+   "wh_s": 18.68,
+   "wh_e": 19.12
+  },
+  {
+   "line": "L04",
+   "idx": 3,
+   "display": "siber",
+   "s": 19.322,
+   "e": 19.662,
+   "score": 0.995,
+   "wh_s": 19.12,
+   "wh_e": 19.48
+  },
+  {
+   "line": "L04",
+   "idx": 4,
+   "display": "bisa",
+   "s": 19.882,
+   "e": 20.182,
+   "score": 1.0,
+   "wh_s": 19.48,
+   "wh_e": 19.96
+  },
+  {
+   "line": "L04",
+   "idx": 5,
+   "display": "sangat",
+   "s": 20.302,
+   "e": 20.522,
+   "score": 0.991,
+   "wh_s": 19.96,
+   "wh_e": 20.4
+  },
+  {
+   "line": "L04",
+   "idx": 6,
+   "display": "nyata.",
+   "s": 20.562,
+   "e": 20.802,
+   "score": 0.978,
+   "wh_s": 20.4,
+   "wh_e": 20.72
+  },
+  {
+   "line": "L05",
+   "idx": 0,
+   "display": "Kasus",
+   "s": 21.382,
+   "e": 21.682,
+   "score": 0.943,
+   "wh_s": 20.94,
+   "wh_e": 21.66
+  },
+  {
+   "line": "L05",
+   "idx": 1,
+   "display": "pembobolan",
+   "s": 21.762,
+   "e": 22.222,
+   "score": 0.953,
+   "wh_s": 21.66,
+   "wh_e": 22.12
+  },
+  {
+   "line": "L05",
+   "idx": 2,
+   "display": "Bank",
+   "s": 22.302,
+   "e": 22.422,
+   "score": 0.793,
+   "wh_s": 22.12,
+   "wh_e": 22.36
+  },
+  {
+   "line": "L05",
+   "idx": 3,
+   "display": "Jambi",
+   "s": 22.542,
+   "e": 22.802,
+   "score": 0.995,
+   "wh_s": 22.36,
+   "wh_e": 22.8
+  },
+  {
+   "line": "L05",
+   "idx": 4,
+   "display": "menjadi",
+   "s": 23.082,
+   "e": 23.362,
+   "score": 0.997,
+   "wh_s": 22.8,
+   "wh_e": 23.16
+  },
+  {
+   "line": "L05",
+   "idx": 5,
+   "display": "salah",
+   "s": 23.502,
+   "e": 23.702,
+   "score": 0.998,
+   "wh_s": 23.16,
+   "wh_e": 23.58
+  },
+  {
+   "line": "L05",
+   "idx": 6,
+   "display": "satu",
+   "s": 23.802,
+   "e": 24.022,
+   "score": 0.92,
+   "wh_s": 23.58,
+   "wh_e": 23.92
+  },
+  {
+   "line": "L05",
+   "idx": 7,
+   "display": "pengingatnya.",
+   "s": 24.102,
+   "e": 24.622,
+   "score": 0.945,
+   "wh_s": 23.92,
+   "wh_e": 24.56
+  },
+  {
+   "line": "L06",
+   "idx": 0,
+   "display": "Ketika",
+   "s": 25.343,
+   "e": 25.623,
+   "score": 0.958,
+   "wh_s": 25.12,
+   "wh_e": 25.58
+  },
+  {
+   "line": "L06",
+   "idx": 1,
+   "display": "aktivitas",
+   "s": 25.703,
+   "e": 26.183,
+   "score": 0.971,
+   "wh_s": 25.58,
+   "wh_e": 26.1
+  },
+  {
+   "line": "L06",
+   "idx": 2,
+   "display": "jaringan",
+   "s": 26.283,
+   "e": 26.603,
+   "score": 0.953,
+   "wh_s": 26.1,
+   "wh_e": 26.56
+  },
+  {
+   "line": "L06",
+   "idx": 3,
+   "display": "terus",
+   "s": 26.703,
+   "e": 26.943,
+   "score": 0.988,
+   "wh_s": 26.56,
+   "wh_e": 26.82
+  },
+  {
+   "line": "L06",
+   "idx": 4,
+   "display": "berjalan,",
+   "s": 27.023,
+   "e": 27.483,
+   "score": 0.998,
+   "wh_s": 26.82,
+   "wh_e": 27.42
+  },
+  {
+   "line": "L06",
+   "idx": 5,
+   "display": "bagaimana",
+   "s": 27.943,
+   "e": 28.343,
+   "score": 0.993,
+   "wh_s": 27.42,
+   "wh_e": 28.24
+  },
+  {
+   "line": "L06",
+   "idx": 6,
+   "display": "kita",
+   "s": 28.423,
+   "e": 28.583,
+   "score": 0.992,
+   "wh_s": 28.24,
+   "wh_e": 28.48
+  },
+  {
+   "line": "L06",
+   "idx": 7,
+   "display": "bisa",
+   "s": 28.643,
+   "e": 28.823,
+   "score": 0.995,
+   "wh_s": 28.48,
+   "wh_e": 28.74
+  },
+  {
+   "line": "L06",
+   "idx": 8,
+   "display": "menemukan",
+   "s": 28.883,
+   "e": 29.303,
+   "score": 0.997,
+   "wh_s": 28.74,
+   "wh_e": 29.14
+  },
+  {
+   "line": "L06",
+   "idx": 9,
+   "display": "hal",
+   "s": 29.443,
+   "e": 29.583,
+   "score": 0.973,
+   "wh_s": 29.14,
+   "wh_e": 29.46
+  },
+  {
+   "line": "L06",
+   "idx": 10,
+   "display": "yang",
+   "s": 29.623,
+   "e": 29.723,
+   "score": 0.811,
+   "wh_s": 29.46,
+   "wh_e": 29.64
+  },
+  {
+   "line": "L06",
+   "idx": 11,
+   "display": "mencurigakan",
+   "s": 29.743,
+   "e": 30.403,
+   "score": 0.988,
+   "wh_s": 29.64,
+   "wh_e": 30.24
+  },
+  {
+   "line": "L06",
+   "idx": 12,
+   "display": "dengan",
+   "s": 30.483,
+   "e": 30.663,
+   "score": 0.971,
+   "wh_s": 30.24,
+   "wh_e": 30.56
+  },
+  {
+   "line": "L06",
+   "idx": 13,
+   "display": "lebih",
+   "s": 30.743,
+   "e": 30.963,
+   "score": 0.927,
+   "wh_s": 30.56,
+   "wh_e": 30.82
+  },
+  {
+   "line": "L06",
+   "idx": 14,
+   "display": "cepat,",
+   "s": 31.043,
+   "e": 31.323,
+   "score": 0.996,
+   "wh_s": 30.82,
+   "wh_e": 31.3
+  },
+  {
+   "line": "L06",
+   "idx": 15,
+   "display": "tanpa",
+   "s": 31.683,
+   "e": 31.983,
+   "score": 0.96,
+   "wh_s": 31.3,
+   "wh_e": 31.96
+  },
+  {
+   "line": "L06",
+   "idx": 16,
+   "display": "memeriksa",
+   "s": 32.063,
+   "e": 32.443,
+   "score": 0.999,
+   "wh_s": 31.96,
+   "wh_e": 32.38
+  },
+  {
+   "line": "L06",
+   "idx": 17,
+   "display": "catatan",
+   "s": 32.543,
+   "e": 32.903,
+   "score": 0.997,
+   "wh_s": 32.38,
+   "wh_e": 32.78
+  },
+  {
+   "line": "L06",
+   "idx": 18,
+   "display": "satu",
+   "s": 33.063,
+   "e": 33.303,
+   "score": 0.98,
+   "wh_s": 32.78,
+   "wh_e": 33.2
+  },
+  {
+   "line": "L06",
+   "idx": 19,
+   "display": "per",
+   "s": 33.383,
+   "e": 33.463,
+   "score": 1.0,
+   "wh_s": 33.2,
+   "wh_e": 33.4
+  },
+  {
+   "line": "L06",
+   "idx": 20,
+   "display": "satu?",
+   "s": 33.523,
+   "e": 33.763,
+   "score": 0.935,
+   "wh_s": 33.4,
+   "wh_e": 33.62
+  },
+  {
+   "line": "L07",
+   "idx": 0,
+   "display": "Perkenalkan,",
+   "s": 34.523,
+   "e": 35.104,
+   "score": 0.992,
+   "wh_s": 34.32,
+   "wh_e": 35.12
+  },
+  {
+   "line": "L07",
+   "idx": 1,
+   "display": "SENTINEL.",
+   "s": 35.664,
+   "e": 36.104,
+   "score": 0.728,
+   "wh_s": 35.12,
+   "wh_e": 35.78
+  },
+  {
+   "line": "L08",
+   "idx": 0,
+   "display": "Dashboard",
+   "s": 36.624,
+   "e": 37.004,
+   "score": 0.69,
+   "wh_s": 36.16,
+   "wh_e": 36.8
+  },
+  {
+   "line": "L08",
+   "idx": 1,
+   "display": "pemantauan",
+   "s": 37.084,
+   "e": 37.584,
+   "score": 0.908,
+   "wh_s": 36.8,
+   "wh_e": 37.56
+  },
+  {
+   "line": "L08",
+   "idx": 2,
+   "display": "keamanan",
+   "s": 37.644,
+   "e": 38.144,
+   "score": 0.876,
+   "wh_s": 37.56,
+   "wh_e": 38.06
+  },
+  {
+   "line": "L08",
+   "idx": 3,
+   "display": "yang",
+   "s": 38.264,
+   "e": 38.384,
+   "score": 0.943,
+   "wh_s": 38.06,
+   "wh_e": 38.28
+  },
+  {
+   "line": "L08",
+   "idx": 4,
+   "display": "membantu",
+   "s": 38.424,
+   "e": 38.904,
+   "score": 0.968,
+   "wh_s": 38.28,
+   "wh_e": 38.9
+  },
+  {
+   "line": "L08",
+   "idx": 5,
+   "display": "menyajikan",
+   "s": 38.984,
+   "e": 39.424,
+   "score": 0.992,
+   "wh_s": 38.9,
+   "wh_e": 39.3
+  },
+  {
+   "line": "L08",
+   "idx": 6,
+   "display": "informasi",
+   "s": 39.484,
+   "e": 40.044,
+   "score": 1.0,
+   "wh_s": 39.3,
+   "wh_e": 39.98
+  },
+  {
+   "line": "L08",
+   "idx": 7,
+   "display": "dalam",
+   "s": 40.204,
+   "e": 40.424,
+   "score": 0.94,
+   "wh_s": 39.98,
+   "wh_e": 40.3
+  },
+  {
+   "line": "L08",
+   "idx": 8,
+   "display": "satu",
+   "s": 40.604,
+   "e": 40.804,
+   "score": 1.0,
+   "wh_s": 40.3,
+   "wh_e": 40.66
+  },
+  {
+   "line": "L08",
+   "idx": 9,
+   "display": "tampilan",
+   "s": 40.904,
+   "e": 41.324,
+   "score": 0.999,
+   "wh_s": 40.66,
+   "wh_e": 41.22
+  },
+  {
+   "line": "L08",
+   "idx": 10,
+   "display": "yang",
+   "s": 41.484,
+   "e": 41.604,
+   "score": 0.897,
+   "wh_s": 41.22,
+   "wh_e": 41.5
+  },
+  {
+   "line": "L08",
+   "idx": 11,
+   "display": "lebih",
+   "s": 41.744,
+   "e": 41.984,
+   "score": 1.0,
+   "wh_s": 41.5,
+   "wh_e": 41.8
+  },
+  {
+   "line": "L08",
+   "idx": 12,
+   "display": "jelas.",
+   "s": 42.064,
+   "e": 42.324,
+   "score": 1.0,
+   "wh_s": 41.8,
+   "wh_e": 42.28
+  },
+  {
+   "line": "L09",
+   "idx": 0,
+   "display": "Setelah",
+   "s": 43.104,
+   "e": 43.384,
+   "score": 0.999,
+   "wh_s": 42.94,
+   "wh_e": 43.34
+  },
+  {
+   "line": "L09",
+   "idx": 1,
+   "display": "masuk,",
+   "s": 43.444,
+   "e": 43.764,
+   "score": 0.999,
+   "wh_s": 43.34,
+   "wh_e": 43.6
+  },
+  {
+   "line": "L09",
+   "idx": 2,
+   "display": "halaman",
+   "s": 44.104,
+   "e": 44.424,
+   "score": 0.974,
+   "wh_s": 43.78,
+   "wh_e": 44.36
+  },
+  {
+   "line": "L09",
+   "idx": 3,
+   "display": "Overview",
+   "s": 44.524,
+   "e": 45.065,
+   "score": 0.488,
+   "wh_s": 44.36,
+   "wh_e": 44.9
+  },
+  {
+   "line": "L09",
+   "idx": 4,
+   "display": "menampilkan",
+   "s": 45.145,
+   "e": 45.665,
+   "score": 0.998,
+   "wh_s": 44.9,
+   "wh_e": 45.52
+  },
+  {
+   "line": "L09",
+   "idx": 5,
+   "display": "ringkasan",
+   "s": 45.745,
+   "e": 46.185,
+   "score": 0.96,
+   "wh_s": 45.52,
+   "wh_e": 46.16
+  },
+  {
+   "line": "L09",
+   "idx": 6,
+   "display": "aktivitas",
+   "s": 46.245,
+   "e": 46.825,
+   "score": 0.974,
+   "wh_s": 46.16,
+   "wh_e": 46.74
+  },
+  {
+   "line": "L09",
+   "idx": 7,
+   "display": "dan",
+   "s": 47.005,
+   "e": 47.125,
+   "score": 0.997,
+   "wh_s": 46.74,
+   "wh_e": 47.02
+  },
+  {
+   "line": "L09",
+   "idx": 8,
+   "display": "kondisi",
+   "s": 47.225,
+   "e": 47.545,
+   "score": 0.954,
+   "wh_s": 47.02,
+   "wh_e": 47.52
+  },
+  {
+   "line": "L09",
+   "idx": 9,
+   "display": "sistem.",
+   "s": 47.625,
+   "e": 47.985,
+   "score": 0.928,
+   "wh_s": 47.52,
+   "wh_e": 47.8
+  },
+  {
+   "line": "L10",
+   "idx": 0,
+   "display": "Dari",
+   "s": 48.545,
+   "e": 48.685,
+   "score": 0.994,
+   "wh_s": 48.06,
+   "wh_e": 48.68
+  },
+  {
+   "line": "L10",
+   "idx": 1,
+   "display": "sini,",
+   "s": 48.765,
+   "e": 48.965,
+   "score": 0.998,
+   "wh_s": 48.68,
+   "wh_e": 48.9
+  },
+  {
+   "line": "L10",
+   "idx": 2,
+   "display": "Anda",
+   "s": 49.385,
+   "e": 49.545,
+   "score": 0.999,
+   "wh_s": 49.06,
+   "wh_e": 49.46
+  },
+  {
+   "line": "L10",
+   "idx": 3,
+   "display": "dapat",
+   "s": 49.605,
+   "e": 49.805,
+   "score": 0.999,
+   "wh_s": 49.46,
+   "wh_e": 49.68
+  },
+  {
+   "line": "L10",
+   "idx": 4,
+   "display": "menentukan",
+   "s": 49.865,
+   "e": 50.345,
+   "score": 0.978,
+   "wh_s": 49.68,
+   "wh_e": 50.2
+  },
+  {
+   "line": "L10",
+   "idx": 5,
+   "display": "bagian",
+   "s": 50.445,
+   "e": 50.765,
+   "score": 0.968,
+   "wh_s": 50.2,
+   "wh_e": 50.74
+  },
+  {
+   "line": "L10",
+   "idx": 6,
+   "display": "mana",
+   "s": 50.885,
+   "e": 51.145,
+   "score": 0.957,
+   "wh_s": 50.74,
+   "wh_e": 51.0
+  },
+  {
+   "line": "L10",
+   "idx": 7,
+   "display": "yang",
+   "s": 51.205,
+   "e": 51.325,
+   "score": 0.926,
+   "wh_s": 51.0,
+   "wh_e": 51.24
+  },
+  {
+   "line": "L10",
+   "idx": 8,
+   "display": "perlu",
+   "s": 51.385,
+   "e": 51.545,
+   "score": 1.0,
+   "wh_s": 51.24,
+   "wh_e": 51.44
+  },
+  {
+   "line": "L10",
+   "idx": 9,
+   "display": "diperiksa",
+   "s": 51.605,
+   "e": 52.005,
+   "score": 1.0,
+   "wh_s": 51.44,
+   "wh_e": 51.96
+  },
+  {
+   "line": "L10",
+   "idx": 10,
+   "display": "lebih",
+   "s": 52.105,
+   "e": 52.345,
+   "score": 0.995,
+   "wh_s": 51.96,
+   "wh_e": 52.18
+  },
+  {
+   "line": "L10",
+   "idx": 11,
+   "display": "lanjut.",
+   "s": 52.425,
+   "e": 52.725,
+   "score": 0.993,
+   "wh_s": 52.18,
+   "wh_e": 52.66
+  },
+  {
+   "line": "L11",
+   "idx": 0,
+   "display": "Saat",
+   "s": 53.365,
+   "e": 53.585,
+   "score": 0.914,
+   "wh_s": 52.66,
+   "wh_e": 53.58
+  },
+  {
+   "line": "L11",
+   "idx": 1,
+   "display": "ada",
+   "s": 53.645,
+   "e": 53.765,
+   "score": 0.955,
+   "wh_s": 53.58,
+   "wh_e": 53.68
+  },
+  {
+   "line": "L11",
+   "idx": 2,
+   "display": "aktivitas",
+   "s": 53.825,
+   "e": 54.305,
+   "score": 0.921,
+   "wh_s": 53.68,
+   "wh_e": 54.24
+  },
+  {
+   "line": "L11",
+   "idx": 3,
+   "display": "tidak",
+   "s": 54.385,
+   "e": 54.605,
+   "score": 0.99,
+   "wh_s": 54.24,
+   "wh_e": 54.48
+  },
+  {
+   "line": "L11",
+   "idx": 4,
+   "display": "biasa,",
+   "s": 54.665,
+   "e": 55.006,
+   "score": 0.998,
+   "wh_s": 54.48,
+   "wh_e": 54.86
+  },
+  {
+   "line": "L11",
+   "idx": 5,
+   "display": "SENTINEL",
+   "s": 55.546,
+   "e": 55.946,
+   "score": 0.498,
+   "wh_s": 55.14,
+   "wh_e": 55.72
+  },
+  {
+   "line": "L11",
+   "idx": 6,
+   "display": "membantu",
+   "s": 56.006,
+   "e": 56.466,
+   "score": 0.994,
+   "wh_s": 55.72,
+   "wh_e": 56.44
+  },
+  {
+   "line": "L11",
+   "idx": 7,
+   "display": "menelusuri",
+   "s": 56.546,
+   "e": 57.046,
+   "score": 0.961,
+   "wh_s": 56.44,
+   "wh_e": 57.0
+  },
+  {
+   "line": "L11",
+   "idx": 8,
+   "display": "catatan",
+   "s": 57.146,
+   "e": 57.526,
+   "score": 0.96,
+   "wh_s": 57.0,
+   "wh_e": 57.42
+  },
+  {
+   "line": "L11",
+   "idx": 9,
+   "display": "yang",
+   "s": 57.586,
+   "e": 57.686,
+   "score": 1.0,
+   "wh_s": 57.42,
+   "wh_e": 57.62
+  },
+  {
+   "line": "L11",
+   "idx": 10,
+   "display": "tersedia,",
+   "s": 57.726,
+   "e": 58.186,
+   "score": 0.982,
+   "wh_s": 57.62,
+   "wh_e": 58.06
+  },
+  {
+   "line": "L11",
+   "idx": 11,
+   "display": "memeriksa",
+   "s": 58.606,
+   "e": 59.046,
+   "score": 0.918,
+   "wh_s": 58.26,
+   "wh_e": 59.0
+  },
+  {
+   "line": "L11",
+   "idx": 12,
+   "display": "detailnya,",
+   "s": 59.126,
+   "e": 59.566,
+   "score": 0.809,
+   "wh_s": 59.0,
+   "wh_e": 59.52
+  },
+  {
+   "line": "L11",
+   "idx": 13,
+   "display": "dan",
+   "s": 59.966,
+   "e": 60.066,
+   "score": 1.0,
+   "wh_s": 59.6,
+   "wh_e": 59.96
+  },
+  {
+   "line": "L11",
+   "idx": 14,
+   "display": "memahami",
+   "s": 60.126,
+   "e": 60.506,
+   "score": 0.998,
+   "wh_s": 59.96,
+   "wh_e": 60.46
+  },
+  {
+   "line": "L11",
+   "idx": 15,
+   "display": "konteks",
+   "s": 60.606,
+   "e": 61.026,
+   "score": 0.864,
+   "wh_s": 60.46,
+   "wh_e": 60.94
+  },
+  {
+   "line": "L11",
+   "idx": 16,
+   "display": "yang",
+   "s": 61.126,
+   "e": 61.226,
+   "score": 1.0,
+   "wh_s": 60.94,
+   "wh_e": 61.14
+  },
+  {
+   "line": "L11",
+   "idx": 17,
+   "display": "perlu",
+   "s": 61.346,
+   "e": 61.566,
+   "score": 0.981,
+   "wh_s": 61.14,
+   "wh_e": 61.46
+  },
+  {
+   "line": "L11",
+   "idx": 18,
+   "display": "ditinjau.",
+   "s": 61.646,
+   "e": 62.106,
+   "score": 0.926,
+   "wh_s": 61.46,
+   "wh_e": 62.0
+  },
+  {
+   "line": "L12",
+   "idx": 0,
+   "display": "Melalui",
+   "s": 62.686,
+   "e": 63.026,
+   "score": 0.945,
+   "wh_s": 62.22,
+   "wh_e": 63.0
+  },
+  {
+   "line": "L12",
+   "idx": 1,
+   "display": "Security",
+   "s": 63.126,
+   "e": 63.546,
+   "score": 0.697,
+   "wh_s": 63.0,
+   "wh_e": 63.26
+  },
+  {
+   "line": "L12",
+   "idx": 2,
+   "display": "Alerts,",
+   "s": 63.606,
+   "e": 63.966,
+   "score": 0.202,
+   "wh_s": 63.26,
+   "wh_e": 64.04
+  },
+  {
+   "line": "L12",
+   "idx": 3,
+   "display": "peringatan",
+   "s": 64.326,
+   "e": 64.806,
+   "score": 0.961,
+   "wh_s": 64.04,
+   "wh_e": 64.6
+  },
+  {
+   "line": "L12",
+   "idx": 4,
+   "display": "dan",
+   "s": 64.867,
+   "e": 64.987,
+   "score": 0.987,
+   "wh_s": 64.6,
+   "wh_e": 64.9
+  },
+  {
+   "line": "L12",
+   "idx": 5,
+   "display": "informasi",
+   "s": 65.047,
+   "e": 65.527,
+   "score": 0.964,
+   "wh_s": 64.9,
+   "wh_e": 65.5
+  },
+  {
+   "line": "L12",
+   "idx": 6,
+   "display": "pendukung",
+   "s": 65.607,
+   "e": 66.067,
+   "score": 0.805,
+   "wh_s": 65.5,
+   "wh_e": 65.96
+  },
+  {
+   "line": "L12",
+   "idx": 7,
+   "display": "ditampilkan",
+   "s": 66.127,
+   "e": 66.687,
+   "score": 0.983,
+   "wh_s": 65.96,
+   "wh_e": 66.62
+  },
+  {
+   "line": "L12",
+   "idx": 8,
+   "display": "lebih",
+   "s": 66.787,
+   "e": 67.107,
+   "score": 0.944,
+   "wh_s": 66.62,
+   "wh_e": 66.9
+  },
+  {
+   "line": "L12",
+   "idx": 9,
+   "display": "terstruktur,",
+   "s": 67.167,
+   "e": 67.747,
+   "score": 0.969,
+   "wh_s": 66.9,
+   "wh_e": 67.64
+  },
+  {
+   "line": "L12",
+   "idx": 10,
+   "display": "sehingga",
+   "s": 68.147,
+   "e": 68.467,
+   "score": 0.99,
+   "wh_s": 67.76,
+   "wh_e": 68.44
+  },
+  {
+   "line": "L12",
+   "idx": 11,
+   "display": "pemeriksaan",
+   "s": 68.567,
+   "e": 69.147,
+   "score": 0.99,
+   "wh_s": 68.44,
+   "wh_e": 69.12
+  },
+  {
+   "line": "L12",
+   "idx": 12,
+   "display": "bisa",
+   "s": 69.207,
+   "e": 69.367,
+   "score": 0.917,
+   "wh_s": 69.12,
+   "wh_e": 69.26
+  },
+  {
+   "line": "L12",
+   "idx": 13,
+   "display": "dilakukan",
+   "s": 69.427,
+   "e": 69.927,
+   "score": 0.974,
+   "wh_s": 69.26,
+   "wh_e": 69.74
+  },
+  {
+   "line": "L12",
+   "idx": 14,
+   "display": "secara",
+   "s": 70.027,
+   "e": 70.347,
+   "score": 0.951,
+   "wh_s": 69.74,
+   "wh_e": 70.24
+  },
+  {
+   "line": "L12",
+   "idx": 15,
+   "display": "lebih",
+   "s": 70.467,
+   "e": 70.767,
+   "score": 0.994,
+   "wh_s": 70.24,
+   "wh_e": 70.54
+  },
+  {
+   "line": "L12",
+   "idx": 16,
+   "display": "terarah.",
+   "s": 70.847,
+   "e": 71.247,
+   "score": 0.953,
+   "wh_s": 70.54,
+   "wh_e": 71.06
+  },
+  {
+   "line": "L13",
+   "idx": 0,
+   "display": "JAGAD",
+   "s": 71.907,
+   "e": 72.207,
+   "score": 0.987,
+   "wh_s": 71.4,
+   "wh_e": 72.14
+  },
+  {
+   "line": "L13",
+   "idx": 1,
+   "display": "AI",
+   "s": 72.227,
+   "e": 72.487,
+   "score": 0.548,
+   "wh_s": 72.14,
+   "wh_e": 72.34
+  },
+  {
+   "line": "L13",
+   "idx": 2,
+   "display": "melengkapi",
+   "s": 72.727,
+   "e": 73.187,
+   "score": 0.788,
+   "wh_s": 72.34,
+   "wh_e": 73.2
+  },
+  {
+   "line": "L13",
+   "idx": 3,
+   "display": "pemantauan",
+   "s": 73.267,
+   "e": 73.867,
+   "score": 0.908,
+   "wh_s": 73.2,
+   "wh_e": 73.84
+  },
+  {
+   "line": "L13",
+   "idx": 4,
+   "display": "dengan",
+   "s": 73.927,
+   "e": 74.127,
+   "score": 0.996,
+   "wh_s": 73.84,
+   "wh_e": 74.0
+  },
+  {
+   "line": "L13",
+   "idx": 5,
+   "display": "gambaran",
+   "s": 74.227,
+   "e": 74.607,
+   "score": 0.996,
+   "wh_s": 74.0,
+   "wh_e": 74.52
+  },
+  {
+   "line": "L13",
+   "idx": 6,
+   "display": "kondisi",
+   "s": 74.687,
+   "e": 75.088,
+   "score": 0.983,
+   "wh_s": 74.52,
+   "wh_e": 75.04
+  },
+  {
+   "line": "L13",
+   "idx": 7,
+   "display": "berdasarkan",
+   "s": 75.268,
+   "e": 75.868,
+   "score": 0.991,
+   "wh_s": 75.04,
+   "wh_e": 75.68
+  },
+  {
+   "line": "L13",
+   "idx": 8,
+   "display": "pemeriksaan",
+   "s": 75.948,
+   "e": 76.468,
+   "score": 0.963,
+   "wh_s": 75.68,
+   "wh_e": 76.44
+  },
+  {
+   "line": "L13",
+   "idx": 9,
+   "display": "terprogram,",
+   "s": 76.508,
+   "e": 77.068,
+   "score": 0.982,
+   "wh_s": 76.44,
+   "wh_e": 76.8
+  },
+  {
+   "line": "L13",
+   "idx": 10,
+   "display": "untuk",
+   "s": 77.468,
+   "e": 77.708,
+   "score": 1.0,
+   "wh_s": 76.8,
+   "wh_e": 77.4
+  },
+  {
+   "line": "L13",
+   "idx": 11,
+   "display": "membantu",
+   "s": 77.788,
+   "e": 78.128,
+   "score": 0.996,
+   "wh_s": 77.4,
+   "wh_e": 78.12
+  },
+  {
+   "line": "L13",
+   "idx": 12,
+   "display": "Anda",
+   "s": 78.248,
+   "e": 78.488,
+   "score": 0.992,
+   "wh_s": 78.12,
+   "wh_e": 78.34
+  },
+  {
+   "line": "L13",
+   "idx": 13,
+   "display": "menentukan",
+   "s": 78.628,
+   "e": 79.128,
+   "score": 0.985,
+   "wh_s": 78.34,
+   "wh_e": 78.98
+  },
+  {
+   "line": "L13",
+   "idx": 14,
+   "display": "langkah",
+   "s": 79.248,
+   "e": 79.588,
+   "score": 0.857,
+   "wh_s": 78.98,
+   "wh_e": 79.5
+  },
+  {
+   "line": "L13",
+   "idx": 15,
+   "display": "analisis",
+   "s": 79.668,
+   "e": 80.108,
+   "score": 0.957,
+   "wh_s": 79.5,
+   "wh_e": 80.0
+  },
+  {
+   "line": "L13",
+   "idx": 16,
+   "display": "berikutnya.",
+   "s": 80.188,
+   "e": 80.648,
+   "score": 0.988,
+   "wh_s": 80.0,
+   "wh_e": 80.6
+  },
+  {
+   "line": "L14",
+   "idx": 0,
+   "display": "Karena",
+   "s": 81.248,
+   "e": 81.468,
+   "score": 0.952,
+   "wh_s": 80.6,
+   "wh_e": 81.34
+  },
+  {
+   "line": "L14",
+   "idx": 1,
+   "display": "keamanan",
+   "s": 81.528,
+   "e": 82.088,
+   "score": 0.992,
+   "wh_s": 81.34,
+   "wh_e": 82.06
+  },
+  {
+   "line": "L14",
+   "idx": 2,
+   "display": "seharusnya",
+   "s": 82.208,
+   "e": 82.648,
+   "score": 0.966,
+   "wh_s": 82.06,
+   "wh_e": 82.62
+  },
+  {
+   "line": "L14",
+   "idx": 3,
+   "display": "lebih",
+   "s": 82.728,
+   "e": 82.948,
+   "score": 1.0,
+   "wh_s": 82.62,
+   "wh_e": 82.8
+  },
+  {
+   "line": "L14",
+   "idx": 4,
+   "display": "mudah",
+   "s": 83.068,
+   "e": 83.368,
+   "score": 1.0,
+   "wh_s": 82.8,
+   "wh_e": 83.34
+  },
+  {
+   "line": "L14",
+   "idx": 5,
+   "display": "dipahami,",
+   "s": 83.428,
+   "e": 83.868,
+   "score": 0.979,
+   "wh_s": 83.34,
+   "wh_e": 83.88
+  },
+  {
+   "line": "L14",
+   "idx": 6,
+   "display": "bukan",
+   "s": 84.368,
+   "e": 84.688,
+   "score": 0.96,
+   "wh_s": 83.88,
+   "wh_e": 84.54
+  },
+  {
+   "line": "L14",
+   "idx": 7,
+   "display": "membuat",
+   "s": 84.748,
+   "e": 85.049,
+   "score": 0.998,
+   "wh_s": 84.54,
+   "wh_e": 85.0
+  },
+  {
+   "line": "L14",
+   "idx": 8,
+   "display": "Anda",
+   "s": 85.129,
+   "e": 85.269,
+   "score": 0.986,
+   "wh_s": 85.0,
+   "wh_e": 85.16
+  },
+  {
+   "line": "L14",
+   "idx": 9,
+   "display": "kewalahan.",
+   "s": 85.349,
+   "e": 85.889,
+   "score": 0.952,
+   "wh_s": 85.16,
+   "wh_e": 85.9
+  },
+  {
+   "line": "L15",
+   "idx": 0,
+   "display": "SENTINEL.",
+   "s": 86.709,
+   "e": 87.129,
+   "score": 0.75,
+   "wh_s": 86.32,
+   "wh_e": 86.86
+  },
+  {
+   "line": "L16",
+   "idx": 0,
+   "display": "Security,",
+   "s": 87.689,
+   "e": 88.189,
+   "score": 0.716,
+   "wh_s": 87.16,
+   "wh_e": 87.82
+  },
+  {
+   "line": "L16",
+   "idx": 1,
+   "display": "Without",
+   "s": 88.689,
+   "e": 88.989,
+   "score": 0.393,
+   "wh_s": 87.82,
+   "wh_e": 88.76
+  },
+  {
+   "line": "L16",
+   "idx": 2,
+   "display": "the",
+   "s": 89.049,
+   "e": 89.089,
+   "score": 0.009,
+   "wh_s": 88.76,
+   "wh_e": 89.06
+  },
+  {
+   "line": "L16",
+   "idx": 3,
+   "display": "Noise.",
+   "s": 89.169,
+   "e": 89.489,
+   "score": 0.71,
+   "wh_s": 89.06,
+   "wh_e": 89.34
+  }
+ ]
+}

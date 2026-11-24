@@ -1,0 +1,104 @@
+{
+ "public/assets/audio/v90/sentinel-mix.wav": {
+  "word_errors": 0,
+  "ref_words": 183,
+  "lines": [
+   {
+    "line": "L01",
+    "errors": 0,
+    "ref": 20,
+    "hyp": "di indonesia bssn mencatat ratusan juta anomali trafik pada dua ribu dua puluh tiga dan dua ribu dua puluh empat"
+   },
+   {
+    "line": "L02",
+    "errors": 0,
+    "ref": 17,
+    "hyp": "sepanjang dua ribu dua puluh lima jumlah yang terpantau mencapai sekitar lima koma enam belas miliar anomali"
+   },
+   {
+    "line": "L03",
+    "errors": 0,
+    "ref": 5,
+    "hyp": "tidak semuanya merupakan serangan siber"
+   },
+   {
+    "line": "L04",
+    "errors": 0,
+    "ref": 7,
+    "hyp": "namun dampak kejahatan siber bisa sangat nyata"
+   },
+   {
+    "line": "L05",
+    "errors": 0,
+    "ref": 8,
+    "hyp": "kasus pembobolan bank jambi menjadi salah satu pengingatnya"
+   },
+   {
+    "line": "L06",
+    "errors": 0,
+    "ref": 21,
+    "hyp": "ketika aktivitas jaringan terus berjalan bagaimana kita bisa menemukan hal yang mencurigakan dengan lebih cepat tanpa memeriksa catatan satu per satu"
+   },
+   {
+    "line": "L07",
+    "errors": 0,
+    "ref": 2,
+    "hyp": "perkenalkan sentinel"
+   },
+   {
+    "line": "L08",
+    "errors": 0,
+    "ref": 13,
+    "hyp": "dashboard pemantauan keamanan yang membantu menyajikan informasi dalam satu tampilan yang lebih jelas"
+   },
+   {
+    "line": "L09",
+    "errors": 0,
+    "ref": 10,
+    "hyp": "setelah masuk halaman overview menampilkan ringkasan aktivitas dan kondisi sistem"
+   },
+   {
+    "line": "L10",
+    "errors": 0,
+    "ref": 12,
+    "hyp": "dari sini anda dapat menentukan bagian mana yang perlu diperiksa lebih lanjut"
+   },
+   {
+    "line": "L11",
+    "errors": 0,
+    "ref": 19,
+    "hyp": "saat ada aktivitas tidak biasa sentinel membantu menelusuri catatan yang tersedia memeriksa detailnya dan memahami konteks yang perlu ditinjau"
+   },
+   {
+    "line": "L12",
+    "errors": 0,
+    "ref": 17,
+    "hyp": "melalui security alerts peringatan dan informasi pendukung ditampilkan lebih terstruktur sehingga pemeriksaan bisa dilakukan secara lebih terarah"
+   },
+   {
+    "line": "L13",
+    "errors": 0,
+    "ref": 17,
+    "hyp": "jagad ai melengkapi pemantauan dengan gambaran kondisi berdasarkan pemeriksaan terprogram untuk membantu anda menentukan langkah analisis berikutnya"
+   },
+   {
+    "line": "L14",
+    "errors": 0,
+    "ref": 10,
+    "hyp": "karena keamanan seharusnya lebih mudah dipahami bukan membuat anda kewalahan"
+   },
+   {
+    "line": "L15",
+    "errors": 0,
+    "ref": 1,
+    "hyp": "sentinel"
+   },
+   {
+    "line": "L16",
+    "errors": 0,
+    "ref": 4,
+    "hyp": "security without the noise"
+   }
+  ]
+ }
+}

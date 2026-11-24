@@ -1,0 +1,48 @@
+<!--
+  IoT Shield: decoder untuk S3/S6 (log firewall MikroTik) dan S4 (log broker Mosquitto).
+  Dipasang sebagai /var/ossec/etc/decoders/iotshield_decoders.xml di manager.
+
+  MikroTik: rsyslog Mini PC menerima UDP 5514 hanya dari 10.10.10.1 dan menulisnya ke
+  /var/log/iotshield/mikrotik.log dengan nama program tetap "mikrotik-fw" (host/30-iotshield-mikrotik.conf).
+  Format RouterOS v6 yang diharapkan:
+    firewall,info IOTS-SCAN forward: in:vlan99 out:vlan20, src-mac 00:0c:29:aa:bb:cc, proto TCP (SYN), 10.10.99.5:51234->10.10.20.10:23, len 60
+    firewall,info IOTS-ICMP forward: in:vlan99 out:vlan20, src-mac 00:0c:29:aa:bb:cc, proto ICMP (type 8, code 0), 10.10.99.5->10.10.20.10, len 84
+  Decoder ini sengaja tidak memakai <type>firewall</type>: analysisd membuang event bertipe firewall yang tidak
+  punya port, dan ICMP tidak punya port.
+
+  Mosquitto 2.x menulis satu baris per koneksi TCP yang diterima, sebelum autentikasi:
+    1762419600: New connection from 10.10.99.5:51234 on port 1883.
+  dibaca agent raspi-01 dari /var/log/mosquitto/mosquitto.log (log_dest file, bawaan paket Ubuntu).
+-->
+
+<decoder name="iotshield-mikrotik">
+  <program_name>^mikrotik-fw$</program_name>
+</decoder>
+
+<!-- TCP/UDP: punya port sumber dan tujuan. -->
+<decoder name="iotshield-mikrotik-port">
+  <parent>iotshield-mikrotik</parent>
+  <prematch type="pcre2">IOTS-[A-Z]+.*?, \d{1,3}(?:\.\d{1,3}){3}:\d+->\d</prematch>
+  <regex type="pcre2">IOTS-([A-Z]+)\s*([a-z][\w-]*): in:(\S+) out:.*?proto (\w+)(?: \([^)]*\))?, (\d{1,3}(?:\.\d{1,3}){3}):(\d+)->(\d{1,3}(?:\.\d{1,3}){3}):(\d+)</regex>
+  <order>action, mt_chain, mt_in_iface, protocol, srcip, srcport, dstip, dstport</order>
+</decoder>
+
+<!-- ICMP: tanpa port. -->
+<decoder name="iotshield-mikrotik-noport">
+  <parent>iotshield-mikrotik</parent>
+  <prematch type="pcre2">IOTS-[A-Z]+.*?, \d{1,3}(?:\.\d{1,3}){3}->\d</prematch>
+  <regex type="pcre2">IOTS-([A-Z]+)\s*([a-z][\w-]*): in:(\S+) out:.*?proto (\w+)(?: \([^)]*\))?, (\d{1,3}(?:\.\d{1,3}){3})->(\d{1,3}(?:\.\d{1,3}){3}),</regex>
+  <order>action, mt_chain, mt_in_iface, protocol, srcip, dstip</order>
+</decoder>
+
+<!-- Aturan 100270 hanya menerima baris ini dari file log Mosquitto (lokasi *mosquitto.log), sehingga
+     program lain yang menulis kalimat serupa ke syslog tidak bisa memalsukan koneksi MQTT. -->
+<decoder name="iotshield-mosquitto">
+  <prematch type="pcre2">New connection from \d{1,3}(?:\.\d{1,3}){3}:\d+ on port \d+</prematch>
+</decoder>
+
+<decoder name="iotshield-mosquitto-conn">
+  <parent>iotshield-mosquitto</parent>
+  <regex type="pcre2">New connection from (\d{1,3}(?:\.\d{1,3}){3}):(\d+) on port (\d+)</regex>
+  <order>srcip, srcport, dstport</order>
+</decoder>

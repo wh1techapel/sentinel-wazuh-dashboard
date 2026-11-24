@@ -1,0 +1,41 @@
+PASS S1 satu kegagalan login: hanya alert 5760 level 5  [['5760']]
+PASS S1 delapan IP berbeda: tidak ada brute force  [['5760']]
+PASS S1 Kali -> Pi: tepat satu alert 100251 level 12  [['100251']]
+PASS S1 Kali -> Pi: alert korelasi pada kegagalan ke-8  [['5760', '5760', '5760', '5760', '5760', '5760', '5760', '100251', '5760', '5760']]
+PASS S1 alert memuat previous_output (7 baris bukti)  [7]
+PASS S1 deskripsi memuat IP sumber  [IoT Shield S1: SSH brute force dari segmen penyerang VLAN 99 (10.10.99.253), 8 kegagalan login atau lebih]
+PASS S1 agent pelapor raspi-01 10.10.20.10  [{'id': '001', 'name': 'raspi-01', 'ip': '10.10.20.10'}]
+PASS S1 MITRE T1110  [{'id': ['T1110'], 'tactic': ['Credential Access'], 'technique': ['Brute Force']}]
+PASS S3 port sama berulang: tidak ada scan  [[]]
+PASS S3 sumber berbeda: tidak ada scan
+PASS S3 14 port: di bawah ambang
+PASS S3 Kali 20 port: tepat satu alert 100260  [1]
+PASS S3 alert memuat target dan port  [{'protocol': 'TCP', 'action': 'SCAN', 'srcip': '10.10.99.253', 'srcport': '50034', 'dstip': '10.10.20.10', 'dstport': '34', 'mt_chain': 'forward', 'mt_in_iface': 'vlan99'}]
+PASS S3 previous_output memuat baris bukti MikroTik  [11 baris]
+PASS S3 MITRE T1046
+PASS S4 9 koneksi: di bawah ambang
+PASS S4 sumber berbeda: tidak ada flood
+PASS S4 baris serupa di syslog tidak dihitung
+PASS S4 Kali 12 koneksi: tepat satu alert 100272 level 12  [['100272']]
+PASS S4 alert memuat port broker dan lokasi log  [{'srcip': '10.10.99.253', 'srcport': '51009', 'dstport': '1883'}]
+PASS S4 MITRE T1499.002  [{'id': ['T1499.002'], 'tactic': ['Impact'], 'technique': ['Service Exhaustion Flood']}]
+PASS S6 9 catatan: di bawah ambang
+PASS S6 sumber berbeda: tidak ada flood
+PASS S6 Kali: tepat satu alert 100280  [1]
+PASS S6 alert memuat target  [{'protocol': 'ICMP', 'action': 'ICMP', 'srcip': '10.10.99.253', 'dstip': '10.10.20.10', 'mt_chain': 'forward', 'mt_in_iface': 'vlan99'}]
+PASS S6 MITRE T1498.001
+PASS Baris penghitung tidak masuk alerts.json
+... menunggu 50 detik agar jendela ignore 60 detik habis
+PASS S1 Mini PC -> Pi (user tidak ada): tepat satu 100250 level 10  [['100250']]
+PASS S4 10 koneksi tersebar 36 detik: tidak ada flood  [[]]
+PASS S4 ESP32 reconnect: dilaporkan sebagai 100273 level 6  [['100273']]
+... menunggu 16 detik
+PASS S1 Kali -> Mini PC (auth.log host): tepat satu 100251  [['100251']]
+PASS S1 Mini PC: agent 000, host iotshield-soc hanya di full_log  [{'id': '000', 'name': 'cdaf6809bbda'}]
+PASS Tidak ada ID alert ganda di alerts.json  [234 alert]
+NOTE Alert lain dari 10.10.99.253 pada fase 1: []
+NOTE S3 dua port bergantian 40 kali dalam ~1 detik: MEMICU 100260
+NOTE S1 penyerang kedua (10.10.99.254) dalam 60 detik setelah 100250: ['100251', '5760']
+alerts tersimpan: evidence/sandbox-alerts.jsonl (48 baris)
+SEMUA LOLOS
+exit=0

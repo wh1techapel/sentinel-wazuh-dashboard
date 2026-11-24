@@ -1,0 +1,247 @@
+[
+ {
+  "bus": "music",
+  "cue": "M0 pad Fmaj9 (lanjutan akhir iklan pertama) + kilau tipis",
+  "t0": -1.2,
+  "t1": 0.75,
+  "note": "pra-gulir 1,2 s untuk loop"
+ },
+ {
+  "bus": "music",
+  "cue": "tarikan napas terbalik saat logo menutup → garis",
+  "t0": 0.37,
+  "t1": 0.97,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "whoosh halus: logo menutup menjadi garis cahaya",
+  "t0": 0.37,
+  "t1": 1.07,
+  "note": "whoosh_s −4"
+ },
+ {
+  "bus": "music",
+  "cue": "M1 drone D (D1/D2 + gergaji terfilter membuka)",
+  "t0": 0.75,
+  "t1": 8.426,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "pad Dm(add9) — 'Setiap serangan…'",
+  "t0": 1.035,
+  "t1": 3.644,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "denyut sub 72 BPM + tik pemantauan 16-an (8-an mulai 'Namun')",
+  "t0": 1.035,
+  "t1": 7.026,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "tik tulis 8 baris log (sangat halus)",
+  "t0": 1.035,
+  "t1": 2.665,
+  "note": "texture −3"
+ },
+ {
+  "bus": "music",
+  "cue": "nada temuan A5 — 'jejak' (IP penyerang menyala)",
+  "t0": 2.676,
+  "t1": null,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "tekstur data halus saat dinding log terisi",
+  "t0": 3.594,
+  "t1": 6.069,
+  "note": "texture −2"
+ },
+ {
+  "bus": "music",
+  "cue": "pad Eb/D (frigia) — 'Namun'",
+  "t0": 3.644,
+  "t1": 5.749,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "riser terkendali: pindai → 8 kejadian memadat jadi satu alert",
+  "t0": 5.549,
+  "t1": 7.026,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "pindai + 8 nada baris terbaca (pentatonik naik)",
+  "t0": 5.669,
+  "t1": 6.249,
+  "note": "whoosh_s/blip"
+ },
+ {
+  "bus": "music",
+  "cue": "pad A7sus4 — memindai, menegang",
+  "t0": 5.749,
+  "t1": 7.026,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "8 kejadian memadat → notifikasi alert lembut (A5–E6)",
+  "t0": 6.452,
+  "t1": 7.626,
+  "note": "whoosh_s/blip"
+ },
+ {
+  "bus": "music",
+  "cue": "M2 groove investigasi birama 1: Dm7 (~113 BPM)",
+  "t0": 7.076,
+  "t1": 9.201,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M2 groove investigasi birama 2: Bbmaj7 (~113 BPM)",
+  "t0": 9.201,
+  "t1": 11.326,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "UI: klik alert, panel, gulir, klik True positive, ketikan, konfirmasi",
+  "t0": 10.832,
+  "t1": 14.939,
+  "note": "click/key/blip"
+ },
+ {
+  "bus": "music",
+  "cue": "M2 groove investigasi birama 3: F/A (~113 BPM)",
+  "t0": 11.326,
+  "t1": 13.452,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M2 groove investigasi birama 4: Csus4 (~113 BPM)",
+  "t0": 13.452,
+  "t1": 15.577,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "S3/S4: mundur, workspace, notifikasi alert bersama, zoom triase, 4 status",
+  "t0": 15.327,
+  "t1": 22.747,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M3 lepas: Bbmaj9 → Gm9 → swell → F(add9) mekar di 'sekolah' (+ pedal F, pluck setengah-waktu)",
+  "t0": 15.577,
+  "t1": 19.388,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M4 groove workspace birama 1: F (~122 BPM)",
+  "t0": 19.388,
+  "t1": 21.355,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "motif C–G–F tipis (bel) di atas groove workspace",
+  "t0": 20.372,
+  "t1": 23.716,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M4 groove workspace birama 2: C/E (~122 BPM)",
+  "t0": 21.355,
+  "t1": 23.323,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M4 groove workspace birama 3: Dm7 (~122 BPM)",
+  "t0": 23.323,
+  "t1": 25.29,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "sapuan cahaya + dua dorong-tembus (keluarga whoosh yang sama)",
+  "t0": 24.95,
+  "t1": 28.253,
+  "note": "whoosh"
+ },
+ {
+  "bus": "music",
+  "cue": "M5 DETECT: Bbmaj7 tepat di kata kerja",
+  "t0": 25.29,
+  "t1": 26.986,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M5 ANALYZE: C tepat di kata kerja",
+  "t0": 26.986,
+  "t1": 28.243,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "M5 UNDERSTAND: Dm7 tepat di kata kerja",
+  "t0": 28.243,
+  "t1": 30.413,
+  "note": ""
+ },
+ {
+  "bus": "sfx",
+  "cue": "whoosh ke wordmark, whoosh premium ke logo, kilau lencana COMING SOON",
+  "t0": 30.263,
+  "t1": 35.688,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "IMPACT TONAL MEREK ringan F(add9) + sub F1 — 'SENTINEL.'",
+  "t0": 31.985,
+  "t1": null,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "pad Fmaj9 + kilau udara; kilau lembut 'for School'",
+  "t0": 32.015,
+  "t1": 37.6,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "MOTIF SENTINEL C6–G6–F6 setelah 'Soon.' (tagline masuk)",
+  "t0": 35.631,
+  "t1": 35.931,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "aksen sonik merek: bel F6 + sub F1",
+  "t0": 36.571,
+  "t1": null,
+  "note": ""
+ },
+ {
+  "bus": "music",
+  "cue": "pad Dm(add9) + drone D melemah: menyambung drone D pembuka iklan pertama",
+  "t0": 37.3,
+  "t1": 41.6,
+  "note": ""
+ }
+]

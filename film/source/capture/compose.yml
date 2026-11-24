@@ -1,0 +1,55 @@
+# SENTINEL sekali pakai untuk iklan SENTINEL Solo. Image SAMA dengan produksi (2e59b5f-13), tetapi membaca alerts.json
+# data demonstrasi dari folder ini, tidak punya akses ke volume Wazuh mana pun, dan backend berada di jaringan
+# internal tanpa jalur keluar. Akun: "demo" (kata sandi acak, tidak pernah ditampilkan). Hentikan setelah rekam.
+name: sentinel-solo-capture
+services:
+  sentinel-backend:
+    image: project-sentinel-backend:2e59b5f-13
+    hostname: wazuh.manager
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      PORT: "3001"
+      BIND_HOST: 0.0.0.0
+      TRUST_PROXY: "loopback, 172.30.42.0/24"
+      CORS_ORIGINS: https://127.0.0.1:9447,https://localhost:9447
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: demo
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+      ALERTS_JSON_PATH: /fixture/alerts.json
+      CLIENT_KEYS_PATH: /fixture/agents.list
+      SERVER_LAT: "-7.4333"
+      SERVER_LON: "109.2333"
+      SERVER_CITY: Purwokerto
+      SERVER_COUNTRY: Indonesia
+    tmpfs:
+      - /tmp:size=16m
+      - /app/.cache:size=4m,mode=1777
+    volumes:
+      - ./fixture/alerts.json:/fixture/alerts.json:ro
+      - ./fixture/agents.list:/fixture/agents.list:ro
+      - ./fixture/known-locations.json:/config/known-locations.json:ro
+    networks:
+      cap-internal:
+        ipv4_address: 172.30.42.10
+  sentinel-frontend:
+    image: project-sentinel-frontend:2e59b5f-13
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:9447:8443"
+    tmpfs:
+      - /tmp:size=32m
+    volumes:
+      - ./certs/sentinel.pem:/etc/nginx/certs/sentinel.pem:ro
+      - ./certs/sentinel-key.pem:/etc/nginx/certs/sentinel-key.pem:ro
+    depends_on: [sentinel-backend]
+    networks: [cap-internal, cap-edge]
+networks:
+  cap-internal:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.42.0/24 }] }
+  cap-edge: {}

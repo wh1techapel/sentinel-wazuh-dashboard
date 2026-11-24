@@ -1,0 +1,14 @@
+# IoT Shield: rotasi log MikroTik. Dipasang sebagai /etc/logrotate.d/iotshield-mikrotik.
+# Wazuh logcollector mengikuti file baru setelah rotasi. Arsip lama tidak dihapus sebelum 14 hari.
+/var/log/iotshield/mikrotik.log {
+    daily
+    rotate 14
+    maxsize 50M
+    missingok
+    notifempty
+    compress
+    delaycompress
+    postrotate
+        /usr/lib/rsyslog/rsyslog-rotate
+    endscript
+}

@@ -1,0 +1,5 @@
+rsyslogd: End of config validation run. Bye.
+total 4
+-rw-r----- 1 syslog adm 422 Nov  6 08:38 mikrotik.log
+2026-11-06T08:38:09.896063+00:00 mikrotik mikrotik-fw: firewall,info IOTS-SCAN forward: in:vlan99 out:vlan20, src-mac 00:0c:29:aa:bb:cc, proto TCP (SYN), 10.10.99.253:40001->10.10.20.10:21, len 60
+2026-11-06T08:38:09.896176+00:00 mikrotik mikrotik-fw: Nov  6 09:00:01 MikroTik firewall,info IOTS-ICMP forward: in:vlan99 out:vlan20, src-mac 00:0c:29:aa:bb:cc, proto ICMP (type 8, code 0), 10.10.99.253->10.10.20.10, len 84

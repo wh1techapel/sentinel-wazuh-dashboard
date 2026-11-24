@@ -1,0 +1,221 @@
+== build 2e59b5f-13 (yang sedang berjalan tidak terganggu)
+== source: https://github.com/wh1techapel/cybersecurity-portfolio.git @ 2e59b5f303f121eb647f9041ebd6cd3211993a29
+   HEAD 2e59b5f303f121eb647f9041ebd6cd3211993a29
+== assemble build context
+   apply 0001-frontend-configurable-api-base.patch
+   apply 0002-backend-configurable-trust-proxy.patch
+   apply 0003-frontend-sidebar-navigation-and-pages.patch
+   apply 0004-backend-mitre-fields-source-flag-and-dedupe.patch
+== docker build (2e59b5f-13)
+ Image project-sentinel-frontend:2e59b5f-13 Building 
+ Image project-sentinel-backend:2e59b5f-13 Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.08kB done
+#1 DONE 0.0s
+
+#2 [sentinel-backend internal] load build definition from backend.Dockerfile
+#2 transferring dockerfile: 1.26kB done
+#2 DONE 0.0s
+
+#3 [sentinel-frontend internal] load build definition from frontend.Dockerfile
+#3 transferring dockerfile: 987B done
+#3 DONE 0.0s
+
+#4 [sentinel-backend internal] load metadata for docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#4 DONE 0.0s
+
+#5 [sentinel-frontend internal] load metadata for docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:15c994d10d6d78658721c3bcafff14cb281fba2a4bdf9d5ba92c416a472516e3
+#5 DONE 0.0s
+
+#6 [sentinel-backend internal] load .dockerignore
+#6 transferring context: 83B done
+#6 DONE 0.0s
+
+#7 [sentinel-backend deps 1/5] FROM docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20
+#7 resolve docker.io/library/node:24.21.0-bookworm-slim@sha256:d6aa754f16b3197301076f047b5def2f02ea1dbbc2ca920407d46d7ec7f87b20 done
+#7 DONE 0.0s
+
+#8 [sentinel-frontend stage-1 1/3] FROM docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:15c994d10d6d78658721c3bcafff14cb281fba2a4bdf9d5ba92c416a472516e3
+#8 resolve docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:15c994d10d6d78658721c3bcafff14cb281fba2a4bdf9d5ba92c416a472516e3 done
+#8 DONE 0.0s
+
+#9 [sentinel-frontend internal] load build context
+#9 transferring context: 483.73kB done
+#9 DONE 0.0s
+
+#10 [sentinel-backend internal] load build context
+#10 transferring context: 61.77kB done
+#10 DONE 0.0s
+
+#11 [sentinel-frontend build 2/6] WORKDIR /src
+#11 CACHED
+
+#12 [sentinel-frontend build 3/6] COPY tools/project-sentinel/frontend/package.json tools/project-sentinel/frontend/package-lock.json ./
+#12 CACHED
+
+#13 [sentinel-frontend build 4/6] RUN npm ci --no-audit --no-fund
+#13 CACHED
+
+#14 [sentinel-backend deps 5/5] RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+#14 CACHED
+
+#15 [sentinel-backend deps 4/5] COPY lockfiles/backend-package-lock.json ./package-lock.json
+#15 CACHED
+
+#16 [sentinel-backend deps 3/5] COPY tools/project-sentinel/backend/package.json ./package.json
+#16 CACHED
+
+#17 [sentinel-backend deps 2/5] WORKDIR /app
+#17 CACHED
+
+#18 [sentinel-backend stage-1 3/6] COPY --from=deps /app/node_modules ./node_modules
+#18 CACHED
+
+#19 [sentinel-backend stage-1 4/6] COPY tools/project-sentinel/backend/ ./
+#19 DONE 0.0s
+
+#20 [sentinel-frontend build 5/6] COPY tools/project-sentinel/frontend/ ./
+#20 DONE 0.0s
+
+#21 [sentinel-backend stage-1 5/6] COPY docker/backend-healthcheck.js ./docker-healthcheck.js
+#21 DONE 0.0s
+
+#22 [sentinel-backend stage-1 6/6] RUN rm -f .env known-locations.json  && mkdir -p .cache && chown node:node .cache  && ln -s /config/known-locations.json known-locations.json
+#22 DONE 0.2s
+
+#23 [sentinel-frontend build 6/6] RUN npm run build
+#23 ...
+
+#24 [sentinel-backend] exporting to image
+#24 exporting layers 0.1s done
+#24 exporting manifest sha256:17cea9818352d23bf38d92f3907692e658b9608e17dbbae6b6f84a0e0f24f13c done
+#24 exporting config sha256:3424b1c3e1d1a1c232f587de0086acf78a992b24bb54fe7143d901d5cadc6c42 done
+#24 exporting attestation manifest sha256:6360bb9ddf9c055836ce5c3e8e63bb03cde3e1ea13370e62890b8c05967b0ef7 done
+#24 exporting manifest list sha256:c30fd366a6bec778aa049fee9e5361e603d495aeeee16e02c40adfb4faa551b2 done
+#24 naming to docker.io/library/project-sentinel-backend:2e59b5f-13 done
+#24 unpacking to docker.io/library/project-sentinel-backend:2e59b5f-13 0.0s done
+#24 DONE 0.1s
+
+#25 [sentinel-backend] resolving provenance for metadata file
+#25 DONE 0.0s
+
+#23 [sentinel-frontend build 6/6] RUN npm run build
+#23 0.669 
+#23 0.669 > frontend@0.1.0 build
+#23 0.669 > react-scripts build
+#23 0.669 
+#23 1.630 (node:27) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+#23 1.630 (Use `node --trace-deprecation ...` to show where the warning was created)
+#23 1.632 Creating an optimized production build...
+#23 7.208 Compiled with warnings.
+#23 7.208 
+#23 7.208 [eslint] 
+#23 7.208 src/components/Map2D.js
+#23 7.208   Line 148:6:  React Hook useEffect has a missing dependency: 'initMap'. Either include it or remove the dependency array                                                react-hooks/exhaustive-deps
+#23 7.208   Line 186:6:  React Hook useEffect has missing dependencies: 'addRealtimeAttacks', 'clearMap', and 'renderAttacks'. Either include them or remove the dependency array  react-hooks/exhaustive-deps
+#23 7.208 
+#23 7.208 Search for the keywords to learn more about each warning.
+#23 7.208 To ignore, add // eslint-disable-next-line to the line before.
+#23 7.208 
+#23 7.208 File sizes after gzip:
+#23 7.208 
+#23 7.220   126.56 kB  build/static/js/main.f5338be8.js
+#23 7.220   18.86 kB   build/static/css/main.875a52aa.css
+#23 7.220   1.71 kB    build/static/js/206.5f917b3c.chunk.js
+#23 7.220 
+#23 7.220 The project was built assuming it is hosted at /.
+#23 7.220 You can control this with the homepage field in your package.json.
+#23 7.220 
+#23 7.220 The build folder is ready to be deployed.
+#23 7.220 You may serve it with a static server:
+#23 7.220 
+#23 7.220   npm install -g serve
+#23 7.220   serve -s build
+#23 7.220 
+#23 7.220 Find out more about deployment here:
+#23 7.220 
+#23 7.220   https://cra.link/deployment
+#23 7.220 
+#23 7.279 npm notice
+#23 7.279 npm notice New major version of npm available! 11.19.0 -> 12.2.2
+#23 7.279 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+#23 7.279 npm notice To update run: npm install -g npm@12.2.2
+#23 7.279 npm notice
+#23 DONE 7.3s
+
+#8 [sentinel-frontend stage-1 1/3] FROM docker.io/nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:15c994d10d6d78658721c3bcafff14cb281fba2a4bdf9d5ba92c416a472516e3
+#8 CACHED
+
+#26 [sentinel-frontend stage-1 2/3] COPY --from=build /src/build /usr/share/nginx/html
+#26 DONE 0.0s
+
+#27 [sentinel-frontend stage-1 3/3] COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+#27 DONE 0.0s
+
+#28 [sentinel-frontend] exporting to image
+#28 exporting layers 0.0s done
+#28 exporting manifest sha256:269cd0530bf9b80001ff205d917d8f9375ef0246e2d6074e0508bcf120e97254 done
+#28 exporting config sha256:24889679807643c48ab04c59de4d875611259a0649dee6572f53117627a2aa37 done
+#28 exporting attestation manifest sha256:645814b295d98f1169f360f7e71260e6e6ebf73ad8251708ca326abece19b818 done
+#28 exporting manifest list sha256:0ca0d6a8d55aa69843b0e9a4f555b7042fdf0b1dd63a14055b0aa7949a23101d done
+#28 naming to docker.io/library/project-sentinel-frontend:2e59b5f-13 done
+#28 unpacking to docker.io/library/project-sentinel-frontend:2e59b5f-13 0.0s done
+#28 DONE 0.1s
+
+#29 [sentinel-frontend] resolving provenance for metadata file
+#29 DONE 0.0s
+ Image project-sentinel-backend:2e59b5f-13 Built 
+ Image project-sentinel-frontend:2e59b5f-13 Built 
+project-sentinel-frontend:2e59b5f-13 0ca0d6a8d55a 91.3MB
+project-sentinel-backend:2e59b5f-13 c30fd366a6be 343MB
+== recreate container
+ Container project-sentinel-sentinel-agents-sync-1 Running 
+ Container project-sentinel-sentinel-backend-1 Recreate 
+ Container project-sentinel-sentinel-backend-1 Recreated 
+ Container project-sentinel-sentinel-frontend-1 Recreate 
+ Container project-sentinel-sentinel-frontend-1 Recreated 
+ Container project-sentinel-sentinel-backend-1 Starting 
+ Container project-sentinel-sentinel-backend-1 Started 
+ Container project-sentinel-sentinel-frontend-1 Starting 
+ Container project-sentinel-sentinel-frontend-1 Started 
+NAME                                      IMAGE                                                                                    COMMAND                  SERVICE                CREATED          STATUS                   PORTS
+project-sentinel-sentinel-agents-sync-1   busybox:1.37.0@sha256:bdf57e528e45e4433820e045b29b4597825a1c9e38353532d90a01445013f82e   "sh -c 'while true; …"   sentinel-agents-sync   4 weeks ago      Up 33 hours (healthy)    
+project-sentinel-sentinel-backend-1       project-sentinel-backend:2e59b5f-13                                                      "docker-entrypoint.s…"   sentinel-backend       19 seconds ago   Up 8 seconds (healthy)   3001/tcp
+project-sentinel-sentinel-frontend-1      project-sentinel-frontend:2e59b5f-13                                                     "/docker-entrypoint.…"   sentinel-frontend      9 seconds ago    Up 8 seconds (healthy)   8080/tcp, 0.0.0.0:8443->8443/tcp, [::]:8443->8443/tcp
+frontend HTTP 200
+{"status":"ok","uptime_s":8,"ts":1793955987413}
+== stack-verify 2026-11-06T09:06:27Z — boot: 2026-11-04 23:37:41 (up 1 day, 9 hours, 28 minutes)
+PASS  docker.service active + enabled
+PASS  containerd enabled
+PASS  stack-firewall active
+PASS  stack-watchdog.timer active
+PASS  stack-backup.timer active
+PASS  live-restore enabled
+PASS  firewall hooks in DOCKER-USER (3)
+PASS  native Wazuh units inactive (no port clash)
+PASS  wazuh-wazuh.indexer-1 running/healthy restart=unless-stopped
+PASS  wazuh-wazuh.manager-1 running/healthy restart=unless-stopped
+PASS  wazuh-wazuh.dashboard-1 running/healthy restart=unless-stopped
+PASS  project-sentinel-sentinel-backend-1 running/healthy restart=unless-stopped
+PASS  project-sentinel-sentinel-frontend-1 running/healthy restart=unless-stopped
+PASS  project-sentinel-sentinel-agents-sync-1 running/healthy restart=unless-stopped
+PASS  indexer cluster green
+PASS  Wazuh API auth
+INFO  agents ["000:wazuh.manager:active","001:raspi-01:disconnected"]
+FAIL  agent 001 raspi-01 not active
+PASS  Wazuh dashboard https://10.10.10.5/app/login
+PASS  Wazuh dashboard https://<tailscale-ip>/app/login
+PASS  SENTINEL frontend https://10.10.10.5:8443/
+PASS  SENTINEL frontend https://<tailscale-ip>:8443/
+PASS  SENTINEL login
+INFO  counters: wazuh-alerts-*=93531 native-restored=1777 geoip-cache=1
+PASS  alerts persisted (93531 >= baseline 2907)
+PASS  migrated native alerts intact (1777)
+FAIL  GeoIP cache lost (1 < 3)
+PASS  E2E event -> Wazuh rule 5710 -> SENTINEL in 1s
+PASS  E2E event indexed in Wazuh indexer (4s)
+== result: 2 failure(s)
+
+Selesai. Backup .env: /opt/project-sentinel/.env.bak-20261106T090559Z
+Rollback: sudo bash /home/kelompokiot2/sentinel-migration/deploy/sentinel-sidebar-deploy.sh --rollback 2e59b5f-12
+exit=0

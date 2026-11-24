@@ -1,0 +1,770 @@
+{
+  "meta": {
+    "title": "SENTINEL — Security, Without the Noise.",
+    "version": "1.2 — CP-R05 product-first (karakter dihapus); rekaman take 7 build 2e59b5f-13 (avatar JAGAD = fallback \"AI\" bawaan aplikasi); penutup −12 frame agar tagline lisan utuh (N11 dipecah N11a/N11b)",
+    "fps": 30,
+    "width": 1920,
+    "height": 1080,
+    "durationInFrames": 2250,
+    "musicBpm": 120,
+    "framesPerBeat": 15,
+    "conventions": [
+      "Semua angka adalah nomor frame pada 30 fps. start inklusif, end eksklusif.",
+      "Adegan tidak saling menimpa; transisi dicatat terpisah dan boleh melintasi batas adegan.",
+      "Waktu dalam detik di dokumen lain selalu = frame / 30. Jika berbeda, file ini yang benar.",
+      "Narasi, subtitle, gerak kamera, dan SFX di kode Remotion dibaca dari file ini."
+    ],
+    "voGuide": {
+      "voice": "id-ID-ArdiNeural",
+      "rate": "-4%",
+      "file": "out/checkpoints/CP03-vo-timing/summary-4pct.json",
+      "status": "sementara — bukan untuk publikasi"
+    },
+    "direction": "Premium product-first cybersecurity commercial. Tanpa manusia, karakter, maskot, atau ruang kerja."
+  },
+  "scenes": [
+    {
+      "id": "S01",
+      "title": "Cyber Threat",
+      "focus": "Fakta insiden siber sebagai grafis editorial orisinal",
+      "start": 0,
+      "end": 360,
+      "narration": [
+        "N01"
+      ],
+      "assets": [
+        "NEWS-01 BSI 2023",
+        "NEWS-02 Bank Jambi 2026",
+        "NEWS-03 BSSN 2025",
+        "MAP-01 peta Indonesia (infografis, berlabel ilustrasi)",
+        "STREAM-01 aliran aktivitas (bidang dalam)"
+      ],
+      "visual": [
+        "f0–112 kartu 1 (gangguan layanan BSI, Mei 2023)",
+        "f108–120 match cut A1: tanggal berputar 8 MEI 2023 → 22 FEBRUARI 2026",
+        "f112–205 kartu 2 (rekening 6.609 nasabah Bank Jambi, Rp144,82 miliar)",
+        "f198–214 match cut A2: kata 'miliar' tetap, Rp144,82 → > 5",
+        "f205–300 kartu 3 (lebih dari 5 miliar anomali trafik, BSSN) + peta infografis",
+        "f300–380 Transisi B: dorong-tembus judul kartu 3 ke aliran aktivitas"
+      ],
+      "camera": [
+        {
+          "from": 0,
+          "to": 112,
+          "move": "push-in lambat",
+          "scale": [
+            1.0,
+            1.035
+          ],
+          "easing": "standard"
+        },
+        {
+          "from": 112,
+          "to": 205,
+          "move": "push-in lambat",
+          "scale": [
+            1.0,
+            1.035
+          ],
+          "easing": "standard"
+        },
+        {
+          "from": 205,
+          "to": 300,
+          "move": "push-in lambat",
+          "scale": [
+            1.0,
+            1.05
+          ],
+          "easing": "standard"
+        },
+        {
+          "from": 300,
+          "to": 380,
+          "move": "Transisi B",
+          "ref": "B"
+        }
+      ],
+      "transitionIn": null,
+      "transitionOut": "B",
+      "audio": {
+        "music": "M1 Tension",
+        "sfx": [
+          "flap digit f108–120",
+          "tik angka f127–190",
+          "swap angka f198–214",
+          "whoosh dorong f300–380"
+        ]
+      },
+      "featureStatus": "N/A (grafis editorial/ilustrasi)",
+      "qa": "PLANNED",
+      "durationInFrames": 360
+    },
+    {
+      "id": "S02",
+      "title": "The Problem",
+      "focus": "Terlalu banyak aktivitas untuk diperiksa manual; satu pola mencurigakan ditemukan",
+      "start": 360,
+      "end": 570,
+      "narration": [
+        "N02"
+      ],
+      "assets": [
+        "STREAM-01 aliran aktivitas tipografis (log syslog/Wazuh ilustratif, IP RFC 5737)"
+      ],
+      "visual": [
+        "f340–420 tiga kolom log bergerak terstruktur",
+        "f420–480 kamera mendekat; pola gagal login SSH dari 203.0.113.24 ditandai coral",
+        "f480–520 informasi lain memudar dan kehilangan fokus; 8 baris tersisa merapat",
+        "f520–560 satu catatan dalam fokus, kolom terpisah",
+        "f560–590 Transisi C: garis seleksi menjadi garis cahaya"
+      ],
+      "camera": [
+        {
+          "from": 380,
+          "to": 520,
+          "move": "dolly-in ke kolom tengah",
+          "scale": [
+            1.0,
+            1.9
+          ],
+          "easing": "glide"
+        },
+        {
+          "from": 520,
+          "to": 560,
+          "move": "push ke satu catatan",
+          "scale": [
+            1.9,
+            2.6
+          ],
+          "easing": "glide"
+        },
+        {
+          "from": 560,
+          "to": 600,
+          "move": "Transisi C",
+          "ref": "C"
+        }
+      ],
+      "transitionIn": "B",
+      "transitionOut": "C",
+      "audio": {
+        "music": "M2 Pressure → hening",
+        "sfx": [
+          "denyut data halus",
+          "tanda coral per baris",
+          "hening total f573–590"
+        ]
+      },
+      "featureStatus": "ILUSTRASI — bukan fitur SENTINEL, tidak diklaim",
+      "qa": "PLANNED",
+      "durationInFrames": 210
+    },
+    {
+      "id": "S03",
+      "title": "SENTINEL Reveal",
+      "focus": "Logo SENTINEL resmi",
+      "start": 570,
+      "end": 750,
+      "narration": [
+        "N03",
+        "N04"
+      ],
+      "assets": [
+        "BR-01 wordmark resmi (sha256 e0d7b502…)",
+        "FX-lightline"
+      ],
+      "visual": [
+        "f573–592 garis cahaya memendek ke selebar logo",
+        "f594–624 wordmark membuka dari garis",
+        "f624–735 tahan, kilau di piksel logo, push-in lambat"
+      ],
+      "camera": [
+        {
+          "from": 590,
+          "to": 750,
+          "move": "push-in sangat lambat",
+          "scale": [
+            0.985,
+            1.0
+          ],
+          "easing": "breath"
+        }
+      ],
+      "transitionIn": "C",
+      "transitionOut": "D",
+      "audio": {
+        "music": "M3 Silence → M4 Reveal",
+        "sfx": [
+          "napas f576",
+          "bel f618"
+        ]
+      },
+      "featureStatus": "VERIFIED (logo resmi)",
+      "qa": "PLANNED",
+      "durationInFrames": 180
+    },
+    {
+      "id": "S04",
+      "title": "Login Experience",
+      "focus": "Login asli",
+      "start": 750,
+      "end": 960,
+      "narration": [
+        "N04",
+        "N05"
+      ],
+      "assets": [
+        "REC-04 rekaman take 7 build 2e59b5f-13"
+      ],
+      "visual": [
+        "f735–760 Transisi D: sapuan cahaya membuka login asli; logo tetap di tempat",
+        "f760–890 wordmark terbang ke kartu, ketik demo, sandi bertitik",
+        "f880–905 Transisi L: fokus ke tombol Masuk, klik",
+        "f905–960 Akses diberikan, Overview terbuka"
+      ],
+      "camera": [
+        {
+          "from": 735,
+          "to": 760,
+          "move": "Transisi D",
+          "ref": "D"
+        },
+        {
+          "from": 760,
+          "to": 880,
+          "move": "ikuti wordmark ke kartu, push-in",
+          "scale": [
+            1.54,
+            1.6
+          ]
+        },
+        {
+          "from": 880,
+          "to": 960,
+          "move": "Transisi L",
+          "ref": "L"
+        }
+      ],
+      "transitionIn": "D",
+      "transitionOut": "L",
+      "audio": {
+        "music": "M5 Product (masuk lembut)",
+        "sfx": [
+          "ketik",
+          "klik Masuk"
+        ]
+      },
+      "featureStatus": "VERIFIED",
+      "qa": "PLANNED",
+      "durationInFrames": 210
+    },
+    {
+      "id": "S05",
+      "title": "Overview",
+      "focus": "Ringkasan pemantauan",
+      "start": 960,
+      "end": 1200,
+      "narration": [
+        "N06"
+      ],
+      "assets": [
+        "REC-04 (Overview)"
+      ],
+      "visual": [
+        "dashboard utuh",
+        "KPI",
+        "gulir nyata ke peta Threat Monitor (animasi nyata)",
+        "kartu IP penyerang teratas"
+      ],
+      "camera": [
+        {
+          "from": 960,
+          "to": 1200,
+          "move": "tahan → push ke KPI → ikuti gulir → kartu IP",
+          "scale": [
+            1.0,
+            1.5
+          ]
+        }
+      ],
+      "transitionIn": "L",
+      "transitionOut": "E",
+      "audio": {
+        "music": "M5 Product (groove penuh)",
+        "sfx": [
+          "gulir halus"
+        ]
+      },
+      "featureStatus": "VERIFIED",
+      "qa": "PLANNED",
+      "durationInFrames": 240
+    },
+    {
+      "id": "S06",
+      "title": "Activity Tracking",
+      "focus": "Jejak satu IP sumber",
+      "start": 1200,
+      "end": 1500,
+      "narration": [
+        "N07"
+      ],
+      "assets": [
+        "REC-04 (Penyerang)"
+      ],
+      "visual": [
+        "klik IP → Penyerang",
+        "statistik, grafik Aktivitas",
+        "Event terbaru dengan waktu",
+        "gulir panel, tombol Lihat semua alert"
+      ],
+      "camera": [
+        {
+          "from": 1170,
+          "to": 1230,
+          "move": "Transisi E",
+          "ref": "E"
+        },
+        {
+          "from": 1230,
+          "to": 1440,
+          "move": "panel detail, tilt turun",
+          "scale": [
+            1.5,
+            1.5
+          ]
+        }
+      ],
+      "transitionIn": "E",
+      "transitionOut": "F",
+      "audio": {
+        "music": "M5",
+        "sfx": [
+          "klik"
+        ]
+      },
+      "featureStatus": "VERIFIED (pengelompokan per IP; bukan korelasi otomatis)",
+      "qa": "PLANNED",
+      "durationInFrames": 300
+    },
+    {
+      "id": "S07",
+      "title": "Security Alerts",
+      "focus": "Pemeriksaan catatan keamanan",
+      "start": 1500,
+      "end": 1710,
+      "narration": [
+        "N08"
+      ],
+      "assets": [
+        "REC-04 (Security alerts + Log Detail)"
+      ],
+      "visual": [
+        "filter IP",
+        "klik baris critical",
+        "Log Detail: waktu, IP, agent, rule, MITRE, bukti korelasi Wazuh"
+      ],
+      "camera": [
+        {
+          "from": 1440,
+          "to": 1530,
+          "move": "Transisi F",
+          "ref": "F"
+        },
+        {
+          "from": 1530,
+          "to": 1690,
+          "move": "tabel → Log Detail",
+          "scale": [
+            1.3,
+            1.36
+          ]
+        }
+      ],
+      "transitionIn": "F",
+      "transitionOut": "G",
+      "audio": {
+        "music": "M5",
+        "sfx": [
+          "klik"
+        ]
+      },
+      "featureStatus": "VERIFIED",
+      "qa": "PLANNED",
+      "durationInFrames": 210
+    },
+    {
+      "id": "S08",
+      "title": "JAGAD AI",
+      "focus": "Analisis berbasis aturan: Risk Score dan Timeline",
+      "start": 1710,
+      "end": 1950,
+      "narration": [
+        "N09"
+      ],
+      "assets": [
+        "REC-04 (JAGAD; layar intro berwajah dilewati)"
+      ],
+      "visual": [
+        "Transisi G: dorong ke tombol Analisis JAGAD, potongan tersembunyi ke panel yang sudah dimuat",
+        "klik Risk Score: skor + 'aturan terprogram, bukan model AI'",
+        "klik Timeline: event kronologis"
+      ],
+      "camera": [
+        {
+          "from": 1690,
+          "to": 1760,
+          "move": "Transisi G",
+          "ref": "G"
+        },
+        {
+          "from": 1760,
+          "to": 1935,
+          "move": "panel JAGAD",
+          "scale": [
+            1.5,
+            1.6
+          ]
+        }
+      ],
+      "transitionIn": "G",
+      "transitionOut": "H",
+      "audio": {
+        "music": "M5 (puncak tenang)",
+        "sfx": [
+          "klik",
+          "denting jawaban"
+        ]
+      },
+      "featureStatus": "VERIFIED (berbasis aturan, bukan AI generatif)",
+      "qa": "PLANNED",
+      "durationInFrames": 240
+    },
+    {
+      "id": "S09",
+      "title": "Product Highlights",
+      "focus": "Seluruh pengalaman produk",
+      "start": 1950,
+      "end": 2118,
+      "narration": [
+        "N10"
+      ],
+      "assets": [
+        "REC-04: 4 potongan hidup (Overview, Penyerang, Security alerts, JAGAD)"
+      ],
+      "visual": [
+        "Transisi H: mundur dari JAGAD; layar penuh menyusut menjadi jendela 1",
+        "jendela 2–4 masuk bergantian, masing-masing memutar rekaman aslinya",
+        "kamera terus mundur, komposisi menyatu"
+      ],
+      "camera": [
+        {
+          "from": 1935,
+          "to": 2010,
+          "move": "Transisi H",
+          "ref": "H"
+        },
+        {
+          "from": 2010,
+          "to": 2100,
+          "move": "pull-back lambat",
+          "scale": [
+            1.0,
+            0.92
+          ]
+        }
+      ],
+      "transitionIn": "H",
+      "transitionOut": "I",
+      "audio": {
+        "music": "M6 Clarity",
+        "sfx": [
+          "swoosh lembut per jendela"
+        ]
+      },
+      "featureStatus": "VERIFIED",
+      "qa": "PLANNED",
+      "durationInFrames": 168
+    },
+    {
+      "id": "S10",
+      "title": "Closing",
+      "focus": "Logo dan tagline",
+      "start": 2118,
+      "end": 2250,
+      "narration": [
+        "N11a",
+        "N11b"
+      ],
+      "assets": [
+        "BR-01 wordmark resmi",
+        "TX-tagline"
+      ],
+      "visual": [
+        "jendela meredup dan mundur",
+        "garis cahaya → wordmark",
+        "tagline Security, Without the Noise.",
+        "tahan tanpa frame beku"
+      ],
+      "camera": [
+        {
+          "from": 2130,
+          "to": 2250,
+          "move": "push-in sangat lambat",
+          "scale": [
+            0.985,
+            1.005
+          ],
+          "easing": "breath"
+        }
+      ],
+      "transitionIn": "I",
+      "transitionOut": null,
+      "audio": {
+        "music": "M7 Closing",
+        "sfx": [
+          "sting logo f2148"
+        ]
+      },
+      "featureStatus": "VERIFIED (logo resmi)",
+      "qa": "PLANNED",
+      "durationInFrames": 132
+    }
+  ],
+  "transitions": [
+    {
+      "id": "A1",
+      "name": "Card 1 → Card 2 (match cut tanggal)",
+      "start": 108,
+      "end": 120,
+      "link": "posisi kicker tanggal sama; digit berputar"
+    },
+    {
+      "id": "A2",
+      "name": "Card 2 → Card 3 (match cut 'miliar')",
+      "start": 198,
+      "end": 214,
+      "link": "kata 'miliar' tetap; angka berganti"
+    },
+    {
+      "id": "B",
+      "name": "Headline → Activity stream (dorong-tembus)",
+      "start": 300,
+      "end": 380,
+      "link": "judul kartu 3 di bidang depan, aliran aktivitas di bidang dalam"
+    },
+    {
+      "id": "C",
+      "name": "Activity detail → SENTINEL (garis cahaya)",
+      "start": 555,
+      "end": 600,
+      "link": "garis seleksi catatan = garis cahaya logo"
+    },
+    {
+      "id": "D",
+      "name": "Logo → Login",
+      "start": 735,
+      "end": 785,
+      "link": "wordmark film = wordmark intro login asli"
+    },
+    {
+      "id": "L",
+      "name": "Tombol Masuk → Overview",
+      "start": 880,
+      "end": 960,
+      "link": "klik nyata tombol Masuk"
+    },
+    {
+      "id": "E",
+      "name": "Overview → Activity Tracking",
+      "start": 1170,
+      "end": 1230,
+      "link": "klik nyata IP di kartu IP penyerang teratas"
+    },
+    {
+      "id": "F",
+      "name": "Tracking → Security Alerts",
+      "start": 1440,
+      "end": 1530,
+      "link": "klik nyata Lihat semua alert"
+    },
+    {
+      "id": "G",
+      "name": "Alerts → JAGAD AI (lewat tombol)",
+      "start": 1690,
+      "end": 1760,
+      "link": "tombol Analisis JAGAD; potongan tersembunyi melewati intro"
+    },
+    {
+      "id": "H",
+      "name": "JAGAD → Product Highlights",
+      "start": 1935,
+      "end": 2010,
+      "link": "layar penuh = jendela pertama"
+    },
+    {
+      "id": "I",
+      "name": "Highlights → Closing",
+      "start": 2088,
+      "end": 2140,
+      "link": "jendela meredup, garis cahaya di tengah"
+    }
+  ],
+  "narration": [
+    {
+      "id": "N01",
+      "scene": "S01",
+      "text": "Ancaman siber semakin nyata, dari gangguan layanan perbankan hingga pembobolan rekening ribuan nasabah.",
+      "start": 12,
+      "end": 240,
+      "status": "v1 — fakta diverifikasi (FACT-CHECK.md)"
+    },
+    {
+      "id": "N02",
+      "scene": "S02",
+      "text": "Di tengah padatnya aktivitas jaringan, bagaimana menemukan yang benar-benar mencurigakan?",
+      "start": 327,
+      "end": 519,
+      "status": "v1"
+    },
+    {
+      "id": "N03",
+      "scene": "S03",
+      "text": "Inilah SENTINEL.",
+      "start": 618,
+      "end": 660,
+      "status": "v1"
+    },
+    {
+      "id": "N04",
+      "scene": "S03",
+      "text": "Dashboard pemantauan keamanan untuk memahami aktivitas sistem dengan lebih jelas.",
+      "start": 669,
+      "end": 846,
+      "status": "v1"
+    },
+    {
+      "id": "N05",
+      "scene": "S04",
+      "text": "Semua dimulai dari satu pintu masuk.",
+      "start": 852,
+      "end": 945,
+      "status": "v1"
+    },
+    {
+      "id": "N06",
+      "scene": "S05",
+      "text": "Melalui Overview, kita dapat melihat ringkasan informasi pemantauan dalam satu tempat.",
+      "start": 984,
+      "end": 1173,
+      "status": "v1"
+    },
+    {
+      "id": "N07",
+      "scene": "S06",
+      "text": "Aktivitas yang perlu diperiksa bisa ditelusuri dari catatannya, termasuk waktu kejadian dan detail terkait.",
+      "start": 1224,
+      "end": 1455,
+      "status": "v1"
+    },
+    {
+      "id": "N08",
+      "scene": "S07",
+      "text": "Security alerts membantu kita menemukan catatan keamanan yang perlu ditinjau.",
+      "start": 1518,
+      "end": 1689,
+      "status": "v1"
+    },
+    {
+      "id": "N09",
+      "scene": "S08",
+      "text": "JAGAD AI menyajikan analisis berbasis aturan, sehingga informasinya lebih mudah dipahami.",
+      "start": 1760,
+      "end": 1950,
+      "status": "v1"
+    },
+    {
+      "id": "N10",
+      "scene": "S09",
+      "text": "Pemantauan pun jadi lebih terarah, tanpa kewalahan oleh banyaknya informasi.",
+      "start": 1968,
+      "end": 2127,
+      "status": "v1"
+    },
+    {
+      "id": "N11a",
+      "scene": "S10",
+      "text": "SENTINEL.",
+      "start": 2122,
+      "end": 2152,
+      "status": "v1"
+    },
+    {
+      "id": "N11b",
+      "scene": "S10",
+      "text": "Security, Without the Noise.",
+      "start": 2160,
+      "end": 2236,
+      "status": "v1"
+    }
+  ],
+  "subtitles": [],
+  "music": [
+    {
+      "id": "M1",
+      "name": "Tension",
+      "start": 0,
+      "end": 380,
+      "note": "denyut 120 BPM, drone rendah, flap digit, hit di match cut"
+    },
+    {
+      "id": "M2",
+      "name": "Pressure",
+      "start": 380,
+      "end": 565,
+      "note": "pulsa data rapat, menipis saat fokus ditemukan; putus mendadak f565"
+    },
+    {
+      "id": "M3",
+      "name": "Silence",
+      "start": 565,
+      "end": 590,
+      "note": "hening, napas"
+    },
+    {
+      "id": "M4",
+      "name": "Reveal",
+      "start": 590,
+      "end": 750,
+      "note": "pad lembut, bel f618"
+    },
+    {
+      "id": "M5",
+      "name": "Product",
+      "start": 750,
+      "end": 1950,
+      "note": "groove modern; lift kecil f1200, f1500, f1710"
+    },
+    {
+      "id": "M6",
+      "name": "Clarity",
+      "start": 1950,
+      "end": 2118,
+      "note": "groove menipis, pad hangat"
+    },
+    {
+      "id": "M7",
+      "name": "Closing",
+      "start": 2118,
+      "end": 2250,
+      "note": "akor resolusi f2130, sting f2136 (logo membuka f2128–2156)"
+    }
+  ],
+  "recording": {
+    "build": "2e59b5f-13",
+    "take": "take7",
+    "clip": "public/assets/recordings/sentinel-session-take7.mp4",
+    "note": "klik nyata dijadwalkan ke frame TIMELINE (Masuk f900, IP f1200, Lihat semua alert f1489, Analisis JAGAD f1710); intro JAGAD dilewati di edit; /jagad-face.png tidak dimuat di stack rekam sehingga JAGADAvatar memakai fallback teks 'AI' bawaan aplikasi"
+  }
+}

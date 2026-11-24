@@ -1,0 +1,59 @@
+# Stack rekam SEKALI PAKAI untuk teaser "SENTINEL for School — Coming Soon".
+# Image = build SENTINEL for School yang sedang ter-deploy (academy-4249779), tanpa perubahan kode. Membaca fixture
+# alert demonstrasi dari folder ini, tidak menyentuh volume Wazuh/Academy produksi mana pun, backend di jaringan internal
+# tanpa jalur keluar, hanya terbuka di 127.0.0.1:9449. Tanpa SENTINEL_ENV_LABEL (banner uji tidak tampil); video
+# memberi label "Data Demonstrasi" sendiri. Hentikan setelah rekam:  sudo docker compose -f compose.yml down -v
+name: sentinel-school-capture
+services:
+  sentinel-backend:
+    image: sentinel-academy-backend:academy-4249779
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    environment:
+      NODE_ENV: production
+      NODE_OPTIONS: --disable-warning=ExperimentalWarning
+      PORT: "3001"
+      BIND_HOST: 0.0.0.0
+      TRUST_PROXY: "loopback, 172.30.49.0/24"
+      CORS_ORIGINS: https://127.0.0.1:9449
+      SENTINEL_MODE: academy
+      ACADEMY_DB_PATH: /data/academy.db
+      ACADEMY_BCRYPT_COST: "10"
+      JWT_SECRET: ${JWT_SECRET}
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD_HASH: ${ADMIN_PASSWORD_HASH}
+      ALERTS_JSON_PATH: /fixture/alerts.json
+      CLIENT_KEYS_PATH: /fixture/agents.list
+      SERVER_LAT: "-7.4333"
+      SERVER_LON: "109.2333"
+      SERVER_CITY: Purwokerto
+      SERVER_COUNTRY: Indonesia
+    tmpfs:
+      - /tmp:size=16m
+      - /app/.cache:size=4m,mode=1777
+    volumes:
+      - ./fixture:/fixture:ro
+      - ./data:/data
+    networks:
+      sc-internal:
+        ipv4_address: 172.30.49.10
+  sentinel-frontend:
+    image: sentinel-academy-frontend:academy-4249779
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    ports:
+      - "127.0.0.1:9449:8443"
+    tmpfs:
+      - /tmp:size=32m
+    volumes:
+      - ./certs/sentinel.pem:/etc/nginx/certs/sentinel.pem:ro
+      - ./certs/sentinel-key.pem:/etc/nginx/certs/sentinel-key.pem:ro
+    depends_on: [sentinel-backend]
+    networks: [sc-internal, sc-edge]
+networks:
+  sc-internal:
+    internal: true
+    ipam: { config: [{ subnet: 172.30.49.0/24 }] }
+  sc-edge: {}

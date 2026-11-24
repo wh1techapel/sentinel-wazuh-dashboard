@@ -1,0 +1,5 @@
+evidence/*.jsonl.tmp
+sentinel-test/secrets/
+sentinel-test/certs/
+sentinel-test/.env
+sentinel-test/fixture/

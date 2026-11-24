@@ -1,0 +1,1397 @@
+@import "tailwindcss";
+
+/*
+ * SENTINEL design tokens.
+ * Raw brand values live here only; components use the semantic names.
+ */
+@theme {
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  /* Dark surfaces: night-watch navy, solid values only (no gradients, no glows). */
+  --color-ink: #070c18;
+  --color-ink-raised: #0b1426;
+  --color-surface: #0f1b33;
+  --color-line: #1a2845;
+  --color-line-strong: #2a3c60;
+
+  /* Text on dark */
+  --color-fg: #eef3fb;
+  --color-fg-muted: #9fb0cb;
+  --color-fg-subtle: #7a8cab;
+
+  /* Accents. Amber is SENTINEL's signal: status, calls to action, the index marks. */
+  --color-signal: #388ef6;
+  --color-signal-soft: #6aaaf9;
+  --color-ice: #bde8f5;
+  --color-amber: #f5ca16;
+  --color-amber-strong: #ffd83d;
+  --color-amber-deep: #7a5800;
+
+  /* Alert severity, the same hues as the dashboard. */
+  --color-sev-critical: #ff3b5c;
+  --color-sev-high: #ff8a1f;
+  --color-sev-medium: #ffcc00;
+
+  /* Light sections */
+  --color-paper: #f2f5f9;
+  --color-paper-raised: #ffffff;
+  --color-paper-line: #d5dde8;
+  --color-paper-line-strong: #aebbd0;
+  --color-paper-fg: #0b1426;
+  --color-paper-muted: #475570;
+
+  /* Status */
+  --color-ok: #3ccf8e;
+
+  --radius-frame: 3px;
+  --container-page: 76rem;
+}
+
+:root {
+  color-scheme: dark;
+  --nav-height: 4rem;
+
+  /* Motion tokens: one easing family, four durations, small distances. */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 180ms;
+  --dur-base: 600ms;
+  --dur-slow: 800ms;
+  --dur-image: 900ms;
+  --stagger: 90ms;
+  --rise: 24px;
+  /* Horizontal reveals become vertical on phones (see the media query below). */
+  --slide-x: 28px;
+  --slide-y: 0px;
+}
+
+@media (max-width: 47.99rem) {
+  :root {
+    --rise: 16px;
+    --slide-x: 0px;
+    --slide-y: 16px;
+  }
+}
+
+html {
+  scroll-padding-top: calc(var(--nav-height) + 1.5rem);
+  -webkit-text-size-adjust: 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  background: var(--color-ink);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  text-rendering: optimizeLegibility;
+  /* Clip (not hide) horizontal overflow so pre-reveal offsets never add a scrollbar. */
+  overflow-x: clip;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-signal) 45%, transparent);
+  color: var(--color-fg);
+}
+
+/* Sections receive focus after an eased jump (SmoothAnchors) so keyboard users continue there;
+   they are not controls, so no ring around a whole section. */
+main section[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
+/* One visible focus style everywhere, tuned per surface. */
+:focus-visible {
+  outline: 2px solid var(--color-signal-soft);
+  outline-offset: 3px;
+}
+
+.on-paper :focus-visible {
+  outline-color: #1660c7;
+}
+
+@layer components {
+  /* A grid without explicit columns gets one shrinkable column, so no-wrap
+     text inside (panel bars, tickers) can never widen the page on phones.
+     Any grid-cols-* utility overrides this (utilities sit in a later layer). */
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .container-page {
+    width: 100%;
+    max-width: var(--container-page);
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+
+  @media (min-width: 48rem) {
+    .container-page {
+      padding-inline: 2rem;
+    }
+  }
+
+  .text-display {
+    font-size: clamp(2.75rem, 1.5rem + 4.6vw, 5.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  /* Hero headline: sized so "without the noise." stays on one line beside the scope. */
+  .text-hero {
+    font-size: clamp(2.6rem, 1rem + 4vw, 4.25rem);
+    line-height: 0.98;
+    letter-spacing: -0.045em;
+    font-weight: 600;
+  }
+
+  .text-heading {
+    font-size: clamp(2rem, 1.3rem + 2.5vw, 3.375rem);
+    line-height: 1.04;
+    letter-spacing: -0.036em;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  .text-lead {
+    font-size: clamp(1.0625rem, 0.98rem + 0.35vw, 1.25rem);
+    line-height: 1.6;
+    text-wrap: pretty;
+  }
+
+  /* Console labels: monospace, uppercase, tracked. Used for every piece of
+     interface chrome (navigation, index bars, panel bars, buttons, tags). */
+  .text-eyebrow,
+  .mono-label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Reading text on the home page: whole paragraphs at a comfortable size and measure,
+     so the story reads as prose instead of fragments. */
+  .prose-flow {
+    max-width: 40rem;
+  }
+
+  .prose-flow > p {
+    font-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+    line-height: 1.75;
+    color: var(--color-fg-muted);
+    text-wrap: pretty;
+  }
+
+  .prose-flow > p:first-child {
+    color: var(--color-fg);
+  }
+
+  .prose-flow > p + p {
+    margin-top: 1.15em;
+  }
+
+  .mono-label-sm {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  /* Section index bar: "01 // WHY SENTINEL ------------- SIGNAL VS. NOISE".
+     The rule between label and meta draws itself when the bar is revealed. */
+  .index-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+
+  .index-bar__num {
+    color: var(--color-amber);
+  }
+
+  .index-bar__sep {
+    color: var(--color-line-strong);
+  }
+
+  .index-bar__label {
+    color: var(--color-fg);
+    white-space: nowrap;
+  }
+
+  .index-bar__rule {
+    flex: 1 1 auto;
+    min-width: 2rem;
+    height: 1px;
+    background: var(--color-line-strong);
+    transform-origin: left;
+  }
+
+  .index-bar__meta {
+    color: var(--color-fg-subtle);
+    white-space: nowrap;
+  }
+
+  .on-paper .index-bar__num {
+    color: var(--color-amber-deep);
+  }
+
+  .on-paper .index-bar__sep {
+    color: var(--color-paper-line-strong);
+  }
+
+  .on-paper .index-bar__label {
+    color: var(--color-paper-fg);
+  }
+
+  .on-paper .index-bar__rule {
+    background: var(--color-paper-line-strong);
+  }
+
+  .on-paper .index-bar__meta {
+    color: var(--color-paper-muted);
+  }
+
+  @media (max-width: 39.99rem) {
+    .index-bar__meta {
+      display: none;
+    }
+  }
+
+  /* Instrument panel: hairline box with a header (and optional footer) bar. */
+  .hud {
+    position: relative;
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-frame);
+    background: var(--color-ink-raised);
+  }
+
+  .hud-bar {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.875rem;
+    background: var(--color-surface);
+    color: var(--color-fg-subtle);
+  }
+
+  .hud-bar > * {
+    min-width: 0;
+  }
+
+  .hud-bar--top {
+    border-bottom: 1px solid var(--color-line);
+    border-top-left-radius: inherit;
+    border-top-right-radius: inherit;
+  }
+
+  .hud-bar--bottom {
+    border-top: 1px solid var(--color-line);
+    border-bottom-left-radius: inherit;
+    border-bottom-right-radius: inherit;
+  }
+
+  /* Viewfinder corners: four solid L-marks just outside the panel edge.
+     (Each layer is a single flat colour; nothing here is a visible gradient.) */
+  .hud-corners::after {
+    --c: var(--corner-color, var(--color-fg-subtle));
+    --l: 14px;
+    --w: 2px;
+    content: "";
+    position: absolute;
+    inset: -5px;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
+      linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
+  }
+
+  /* Status square: SENTINEL marks states with squares, never round dots. */
+  .sq {
+    display: inline-block;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    flex-shrink: 0;
+    background: currentColor;
+  }
+
+  /* Shield-cut button: the fill is clipped on a pseudo-element so the focus
+     outline on the link itself is never clipped away. */
+  .btn-cut {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .btn-cut::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--btn-fill);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--cut, 10px)), calc(100% - var(--cut, 10px)) 100%, 0 100%);
+    transition: background-color var(--dur-micro) var(--ease-out);
+  }
+
+  /* Dot field behind the hero (a repeating pattern of single dots). */
+  .dot-field {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(circle, #1a2947 1px, transparent 1.4px);
+    background-size: 22px 22px;
+    background-position: 11px 11px;
+    mask-image: linear-gradient(to bottom, black 45%, transparent 92%);
+  }
+
+  /* Big brand mark: the owner's wordmark used as a mask, filled with one solid colour. */
+  .wordmark-mask {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1438 / 191;
+    background: var(--mark-color, var(--color-line-strong));
+    mask: url("/brand/sentinel-wordmark-1438.png") center / contain no-repeat;
+  }
+}
+
+/* ==========================================================================
+   Motion system
+   1. Intro: the load sequence for the navbar and hero. Pure CSS, so it plays
+      without waiting for JavaScript.
+   2. Reveal: scroll entrances. Hidden states exist only after RevealObserver
+      sets :root[data-motion], so nothing is hidden without JavaScript.
+   3. Component motion: story highlight, step progress, disclosure, menu.
+   ========================================================================== */
+
+/* 1. Intro ---------------------------------------------------------------- */
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--rise), 0);
+  }
+}
+
+@keyframes intro-drop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: translate3d(0, 108%, 0);
+  }
+}
+
+@keyframes intro-frame {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 32px, 0) scale(0.975);
+    clip-path: inset(7% 5% 0 5% round var(--radius-frame));
+  }
+  35% {
+    opacity: 1;
+  }
+  /* Negative insets: the viewfinder corners sit just outside the panel. */
+  to {
+    clip-path: inset(-10px -10px -10px -10px round var(--radius-frame));
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Hero headline: a scan line passes over it from top to bottom and uncovers it. */
+@keyframes scan-uncover {
+  from {
+    clip-path: inset(-0.1em -0.1em 100% -0.1em);
+  }
+  to {
+    clip-path: inset(-0.1em -0.1em -0.25em -0.1em);
+  }
+}
+
+@keyframes scan-pass {
+  0% {
+    top: 0;
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: 100%;
+    opacity: 0;
+  }
+}
+
+/* Status squares breathe (opacity only, no glow). */
+@keyframes signal-breathe {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes caret-blink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.scan-title {
+  position: relative;
+}
+
+.scan-title__line {
+  position: absolute;
+  left: -0.5rem;
+  right: -0.5rem;
+  top: 0;
+  height: 2px;
+  background: var(--color-amber);
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scan-title__text {
+    animation: scan-uncover 1100ms var(--ease-in-out) var(--intro-delay, 0ms) both;
+  }
+
+  .scan-title__line {
+    animation: scan-pass 1100ms var(--ease-in-out) var(--intro-delay, 0ms) both;
+  }
+
+  .signal-breathe {
+    animation: signal-breathe 2.4s ease-in-out infinite;
+  }
+
+  .caret {
+    animation: caret-blink 1.1s steps(1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-title__text {
+    animation: intro-fade 300ms linear both;
+  }
+}
+
+.intro-line {
+  display: block;
+}
+
+.intro-line > span {
+  display: block;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro {
+    animation: intro-rise var(--dur-base) var(--ease-out) var(--intro-delay, 0ms) both;
+  }
+
+  .intro-drop {
+    animation: intro-drop 500ms var(--ease-out) both;
+  }
+
+  /* Headline lines rise out of their own mask; padding keeps descenders. */
+  .intro-line {
+    overflow: hidden;
+    padding-bottom: 0.12em;
+    margin-bottom: -0.12em;
+  }
+
+  .intro-line > span {
+    animation: intro-line var(--dur-slow) var(--ease-out) var(--intro-delay, 0ms) both;
+  }
+
+  .intro-frame {
+    animation: intro-frame var(--dur-image) var(--ease-out) var(--intro-delay, 0ms) both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro,
+  .intro-drop,
+  .intro-line > span,
+  .intro-frame {
+    animation: intro-fade 300ms linear both;
+  }
+}
+
+/* 2. Reveal --------------------------------------------------------------- */
+
+/* Per-element settings must not leak into nested reveals (e.g. a connector
+   inside a stage card), so they do not inherit. --stagger does inherit: a
+   group sets it for all of its items. */
+@property --reveal-from {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --reveal-clip {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --reveal-clip-to {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --reveal-duration {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --reveal-delay {
+  syntax: "*";
+  inherits: false;
+}
+
+@property --i {
+  syntax: "*";
+  inherits: false;
+}
+
+[data-reveal="up"],
+[data-reveal-item="up"] {
+  --reveal-from: translate3d(0, var(--rise), 0);
+}
+
+[data-reveal="down"],
+[data-reveal-item="down"] {
+  --reveal-from: translate3d(0, calc(var(--rise) * -0.75), 0);
+}
+
+[data-reveal="left"],
+[data-reveal-item="left"] {
+  --reveal-from: translate3d(calc(var(--slide-x) * -1), var(--slide-y), 0);
+}
+
+[data-reveal="right"],
+[data-reveal-item="right"] {
+  --reveal-from: translate3d(var(--slide-x), var(--slide-y), 0);
+}
+
+[data-reveal="scale"],
+[data-reveal-item="scale"] {
+  --reveal-from: scale(0.96);
+}
+
+/* Image reveal: the frame opens from a slightly inset window. */
+[data-reveal="mask"],
+[data-reveal-item="mask"] {
+  --reveal-from: translate3d(0, 20px, 0) scale(0.985);
+  --reveal-clip: inset(9% 6% 9% 6% round var(--radius-frame));
+  --reveal-clip-to: inset(-10px -10px -10px -10px round var(--radius-frame));
+  --reveal-duration: var(--dur-image);
+}
+
+/* Heading wipe: uncovers top to bottom; negative insets keep descenders. */
+[data-reveal="wipe"],
+[data-reveal-item="wipe"] {
+  --reveal-from: translate3d(0, 0.25em, 0);
+  --reveal-clip: inset(-0.2em -0.1em 100% -0.1em);
+  --reveal-clip-to: inset(-0.2em -0.1em -0.3em -0.1em);
+  --reveal-duration: var(--dur-slow);
+}
+
+/* Connector draw: vertical on small screens, horizontal from large screens. */
+[data-reveal-item="draw"] {
+  --reveal-clip: inset(0 0 100% 0);
+  --reveal-clip-to: inset(0 0 0 0);
+  --reveal-duration: 450ms;
+}
+
+@media (min-width: 64rem) {
+  [data-reveal-item="draw"] {
+    --reveal-clip: inset(0 100% 0 0);
+  }
+}
+
+/* Rule draw: always left to right (index bars, panel dividers). */
+[data-reveal="rule"],
+[data-reveal-item="rule"] {
+  --reveal-clip: inset(0 100% 0 0);
+  --reveal-clip-to: inset(0 0 0 0);
+  --reveal-duration: 900ms;
+}
+
+:root[data-motion] [data-reveal],
+:root[data-motion] [data-reveal-item] {
+  clip-path: var(--reveal-clip-to, none);
+  transition-property: opacity, transform, clip-path;
+  transition-duration: var(--reveal-duration, var(--dur-base));
+  transition-timing-function: var(--ease-out);
+  transition-delay: calc(var(--reveal-delay, 0ms) + var(--i, 0) * var(--stagger));
+}
+
+:root[data-motion] [data-reveal]:not([data-revealed]),
+:root[data-motion] [data-reveal-group]:not([data-revealed]) [data-reveal-item] {
+  opacity: 0;
+  transform: var(--reveal-from, none);
+  clip-path: var(--reveal-clip, none);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root[data-motion] [data-reveal],
+  :root[data-motion] [data-reveal-item] {
+    --reveal-from: none;
+    --reveal-clip: none;
+    --reveal-clip-to: none;
+    transition-property: opacity;
+    transition-duration: 250ms;
+    transition-delay: 0ms;
+  }
+}
+
+/* 3. Component motion ----------------------------------------------------- */
+
+/* Product story: a thin outline moves between areas of the real screenshot.
+   No dimming mask and no zoom, so the capture stays readable around it. */
+.story-highlight {
+  --c: var(--color-amber);
+  --l: 18px;
+  --w: 2px;
+  transition: inset var(--dur-slow) var(--ease-out);
+  outline: 1px solid rgb(245 202 22 / 0.35);
+  outline-offset: -1px;
+  background:
+    linear-gradient(var(--c), var(--c)) top left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) top right / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom left / var(--w) var(--l) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--l) var(--w) no-repeat,
+    linear-gradient(var(--c), var(--c)) bottom right / var(--w) var(--l) no-repeat;
+}
+
+.story-step {
+  transition: opacity 400ms var(--ease-out);
+}
+
+.story-rail-fill {
+  transition: transform var(--dur-slow) var(--ease-out);
+}
+
+/* Why: one alert mapped field by field. The fields stay lightly marked so
+   the mapping can be read at rest; with motion they light up in order and
+   each reading appears beside its field. */
+.anatomy [data-k] {
+  border-radius: 2px;
+  background: rgb(245 202 22 / 0.1);
+  color: var(--color-fg);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@keyframes anatomy-mark {
+  0% {
+    background: transparent;
+    color: var(--color-fg-muted);
+  }
+  30% {
+    background: rgb(245 202 22 / 0.3);
+    color: var(--color-fg);
+  }
+  100% {
+    background: rgb(245 202 22 / 0.1);
+    color: var(--color-fg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-motion] .anatomy .anatomy-row {
+    transition:
+      opacity 500ms var(--ease-out),
+      transform 500ms var(--ease-out);
+    transition-delay: calc(650ms + var(--k, 0) * 520ms);
+  }
+
+  :root[data-motion] .anatomy:not([data-revealed]) .anatomy-row {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+
+  :root[data-motion] .anatomy:not([data-revealed]) [data-k] {
+    background: transparent;
+    color: var(--color-fg-muted);
+  }
+
+  :root[data-motion] .anatomy[data-revealed] [data-k] {
+    animation: anatomy-mark 1000ms var(--ease-out) calc(450ms + var(--k, 0) * 520ms) both;
+  }
+}
+
+/* Workflow artifacts: each step's example appears once the step is reached. */
+.step-artifact {
+  transition:
+    opacity 500ms var(--ease-out),
+    transform 500ms var(--ease-out);
+}
+
+[data-progress] [data-step]:not([data-reached]) .step-artifact {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+}
+
+/* Workflow progress: StepProgress sets --fill (0..1) on each connector while
+   the steps are on screen. Without JavaScript every connector stays filled. */
+.step-fill {
+  transform-origin: top;
+  transform: scaleY(var(--fill, 1));
+}
+
+@media (min-width: 64rem) {
+  .step-fill {
+    transform-origin: left;
+    transform: scaleX(var(--fill, 1));
+  }
+}
+
+.step-node,
+.step-body {
+  transition:
+    opacity 450ms var(--ease-out),
+    transform 450ms var(--ease-out);
+}
+
+[data-progress] [data-step]:not([data-reached]) .step-node {
+  opacity: 0.35;
+  transform: scale(0.8);
+}
+
+/* Text of steps not reached yet stays at full contrast; only the decorative
+   node and the example box wait for the reader. */
+
+/* Disclosure (FAQ): animates to the content's natural height. */
+.disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 420ms var(--ease-out),
+    visibility 0s linear 420ms;
+}
+
+.disclosure-panel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 420ms var(--ease-out),
+    visibility 0s;
+}
+
+.disclosure-panel > div {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.disclosure-panel > div > * {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out);
+}
+
+.disclosure-panel[data-open] > div > * {
+  opacity: 1;
+  transform: none;
+  transition-duration: 420ms;
+  transition-delay: 90ms;
+}
+
+/* Mobile menu: fades and drops in; links follow in a short cascade. */
+/* Visibility switches on instantly when opening (so focus can move in) and
+   off only after the fade when closing. */
+.menu-panel {
+  transition:
+    opacity 280ms var(--ease-out),
+    transform 280ms var(--ease-out),
+    visibility 0s;
+}
+
+.menu-panel:not([data-open]) {
+  opacity: 0;
+  transform: translate3d(0, -8px, 0);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out),
+    visibility 0s linear 220ms;
+}
+
+/* Back-to-top control: same visibility pattern as the menu. */
+.to-top {
+  transition:
+    opacity 250ms var(--ease-out),
+    transform 250ms var(--ease-out),
+    color var(--dur-micro) var(--ease-out),
+    border-color var(--dur-micro) var(--ease-out),
+    visibility 0s;
+}
+
+.to-top:not([data-visible]) {
+  opacity: 0;
+  transform: translate3d(0, 8px, 0);
+  visibility: hidden;
+  transition:
+    opacity 200ms var(--ease-out),
+    transform 200ms var(--ease-out),
+    visibility 0s linear 200ms;
+}
+
+.menu-item {
+  transition:
+    opacity 360ms var(--ease-out),
+    transform 360ms var(--ease-out);
+  transition-delay: calc(60ms + var(--i, 0) * 40ms);
+}
+
+.menu-panel:not([data-open]) .menu-item {
+  opacity: 0;
+  transform: translate3d(0, -6px, 0);
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-highlight,
+  .story-rail-fill,
+  .step-artifact,
+  .step-node,
+  .step-body,
+  .menu-panel,
+  .menu-panel:not([data-open]),
+  .menu-item,
+  .to-top,
+  .to-top:not([data-visible]),
+  .disclosure-panel > div > * {
+    transition-duration: 0s;
+    transition-delay: 0s;
+  }
+
+  .disclosure-panel,
+  .disclosure-panel[data-open] {
+    transition: none;
+  }
+}
+
+/* ==========================================================================
+   Documentation
+   Long-form typography for /docs. Elements inside .not-prose (code blocks,
+   callouts, figures, cards) style themselves.
+   ========================================================================== */
+
+@layer components {
+  .docs-prose {
+    --docs-gap: 1.1rem;
+    color: var(--color-fg-muted);
+    font-size: 1rem;
+    line-height: 1.75;
+  }
+
+  .docs-prose :where(p, ul, ol, .docs-table-wrap, blockquote):not(:where(.not-prose, .not-prose *)) {
+    margin-block: var(--docs-gap);
+  }
+
+  .docs-prose :where(h2):not(:where(.not-prose *)) {
+    margin-top: 3.25rem;
+    margin-bottom: 1rem;
+    padding-top: 0.25rem;
+    color: var(--color-fg);
+    font-size: 1.5rem;
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .docs-prose :where(h3):not(:where(.not-prose *)) {
+    margin-top: 2.25rem;
+    margin-bottom: 0.6rem;
+    color: var(--color-fg);
+    font-size: 1.125rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .docs-prose > :first-child {
+    margin-top: 0;
+  }
+
+  /* Added to html's scroll-padding-top; clears the sticky docs bar on small screens. */
+  .docs-prose :where(h2, h3) {
+    scroll-margin-top: 2rem;
+  }
+
+  @media (min-width: 64rem) {
+    .docs-prose :where(h2, h3) {
+      scroll-margin-top: 0.5rem;
+    }
+  }
+
+  .docs-prose :where(h2, h3):hover .docs-anchor {
+    opacity: 1;
+  }
+
+  .docs-prose :where(strong):not(:where(.not-prose *)) {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .docs-prose :where(a):not(:where(.not-prose *, .docs-anchor)) {
+    color: var(--color-signal-soft);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in oklab, var(--color-signal-soft) 40%, transparent);
+    text-underline-offset: 3px;
+    transition: text-decoration-color var(--dur-micro) var(--ease-out);
+  }
+
+  .docs-prose :where(a):not(:where(.not-prose *, .docs-anchor)):hover {
+    text-decoration-color: currentColor;
+  }
+
+  .docs-prose :where(ul):not(:where(.not-prose, .not-prose *)) {
+    list-style: disc;
+    padding-left: 1.35rem;
+  }
+
+  .docs-prose :where(ol):not(:where(.not-prose, .not-prose *, .docs-steps)) {
+    list-style: decimal;
+    padding-left: 1.5rem;
+  }
+
+  .docs-prose :where(li):not(:where(.not-prose *)) {
+    margin-block: 0.4rem;
+    padding-left: 0.2rem;
+  }
+
+  .docs-prose :where(li)::marker {
+    color: var(--color-fg-subtle);
+  }
+
+  .docs-prose :where(code):not(:where(pre code, .not-prose *)),
+  .docs-callout :where(code),
+  .docs-summary :where(code) {
+    border: 1px solid var(--color-line);
+    border-radius: 5px;
+    background: rgb(255 255 255 / 0.04);
+    padding: 0.08em 0.36em;
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+
+  .docs-prose :where(q) {
+    color: var(--color-fg);
+  }
+
+  /* Tables scroll inside their wrapper instead of widening the page. */
+  .docs-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-frame);
+  }
+
+  .docs-table-wrap table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+
+  .docs-table-wrap th {
+    border-bottom: 1px solid var(--color-line-strong);
+    background: var(--color-ink-raised);
+    padding: 0.6rem 0.9rem;
+    color: var(--color-fg);
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  .docs-table-wrap td {
+    border-top: 1px solid var(--color-line);
+    padding: 0.6rem 0.9rem;
+    vertical-align: top;
+  }
+
+  .docs-table-wrap tbody tr:first-child td {
+    border-top: 0;
+  }
+
+  .docs-table-wrap td:first-child {
+    color: var(--color-fg);
+  }
+
+  /* Names in the first column stay whole; the table scrolls if it must. */
+  .docs-prose .docs-table-wrap td:first-child code {
+    overflow-wrap: normal;
+  }
+
+  .docs-table-vars td:first-child,
+  .docs-table-vars td:nth-child(2) {
+    white-space: nowrap;
+  }
+
+  /* A label exactly as it appears in the dashboard. */
+  .docs-ui {
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+
+  .docs-kbd {
+    display: inline-flex;
+    min-width: 1.6em;
+    justify-content: center;
+    border: 1px solid var(--color-line-strong);
+    border-bottom-width: 2px;
+    border-radius: 5px;
+    background: var(--color-ink-raised);
+    padding: 0 0.35em;
+    color: var(--color-fg);
+    font-family: var(--font-mono);
+    font-size: 0.8em;
+    line-height: 1.6;
+  }
+
+  .docs-sev {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--color-fg);
+  }
+
+  .docs-sev::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 1px;
+    background: var(--sev);
+  }
+
+  .docs-sev[data-sev="critical"] { --sev: #ff2d55; }
+  .docs-sev[data-sev="high"] { --sev: #ff8800; }
+  .docs-sev[data-sev="medium"] { --sev: #ffcc00; }
+  .docs-sev[data-sev="low"] { --sev: #22d3a6; }
+
+  /* Numbered procedures. */
+  .docs-steps {
+    counter-reset: docs-step;
+    margin-block: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .docs-steps > li {
+    position: relative;
+    counter-increment: docs-step;
+    margin: 0;
+    padding: 0 0 1.75rem 2.75rem;
+  }
+
+  .docs-steps > li::before {
+    content: counter(docs-step);
+    position: absolute;
+    left: 0;
+    top: 0.1rem;
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--color-line-strong);
+    border-radius: 2px;
+    background: var(--color-ink-raised);
+    color: var(--color-amber);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+  }
+
+  .docs-steps > li::after {
+    content: "";
+    position: absolute;
+    left: calc(0.875rem - 0.5px);
+    top: 2.15rem;
+    bottom: 0.4rem;
+    width: 1px;
+    background: var(--color-line);
+  }
+
+  .docs-steps > li:last-child {
+    padding-bottom: 0.25rem;
+  }
+
+  .docs-steps > li:last-child::after {
+    display: none;
+  }
+
+  .docs-step-title {
+    margin: 0 0 0.35rem;
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .docs-steps > li > :where(p, ul) {
+    margin-block: 0.5rem;
+  }
+
+  .docs-callout-body > :where(p, ul) + :where(p, ul) {
+    margin-top: 0.5rem;
+  }
+
+  /* Troubleshooting entries. */
+  .docs-problem {
+    margin-top: 2.5rem;
+    border-top: 1px solid var(--color-line);
+  }
+
+  .docs-problem h3 {
+    margin-top: 1.75rem !important;
+  }
+
+  .docs-problem-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem 1.5rem;
+    padding-block: 0.6rem;
+  }
+
+  @media (min-width: 48rem) {
+    .docs-problem-row {
+      grid-template-columns: 8.5rem minmax(0, 1fr);
+    }
+  }
+
+  .docs-problem-label {
+    margin: 0 !important;
+    padding-top: 0.2rem;
+    color: var(--color-fg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .docs-problem-row > div > :first-child {
+    margin-top: 0;
+  }
+
+  .docs-problem-row > div > :last-child {
+    margin-bottom: 0;
+  }
+
+  .docs-qa + .docs-qa {
+    border-top: 1px solid var(--color-line);
+  }
+
+  /* Data-flow strip on "How SENTINEL works". */
+  .docs-flow {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1.5rem;
+    counter-reset: none;
+  }
+
+  @media (min-width: 48rem) {
+    .docs-flow {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .docs-flow > li {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    border: 1px solid var(--color-line);
+    border-top: 2px solid var(--owner);
+    border-radius: var(--radius-frame);
+    background: var(--color-ink-raised);
+    padding: 0.85rem 0.95rem;
+  }
+
+  .docs-flow > li[data-owner="wazuh"] { --owner: var(--color-fg-subtle); }
+  .docs-flow > li[data-owner="sentinel"] { --owner: var(--color-amber); }
+
+  .docs-flow-tag {
+    color: var(--color-fg-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+  }
+
+  .docs-flow-title {
+    color: var(--color-fg);
+    font-weight: 600;
+  }
+
+  .docs-flow-body {
+    color: var(--color-fg-muted);
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+
+  /* Link cards on the docs home. */
+  .docs-cards {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1.5rem;
+  }
+
+  @media (min-width: 40rem) {
+    .docs-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .docs-cards a {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 0.25rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-frame);
+    padding: 0.9rem 1rem;
+    transition:
+      border-color var(--dur-micro) var(--ease-out),
+      background-color var(--dur-micro) var(--ease-out);
+  }
+
+  .docs-cards a:hover {
+    border-color: var(--color-line-strong);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .docs-card-title {
+    color: var(--color-fg);
+    font-weight: 500;
+  }
+
+  .docs-card-body {
+    color: var(--color-fg-subtle);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .docs-checklist {
+    list-style: none !important;
+    padding-left: 0 !important;
+  }
+
+  .docs-checklist > li {
+    position: relative;
+    padding-left: 1.75rem !important;
+  }
+
+  .docs-checklist > li::before {
+    content: "";
+    position: absolute;
+    left: 0.15rem;
+    top: 0.4rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border: 1.5px solid var(--color-line-strong);
+    border-radius: 3px;
+  }
+
+  /* Screenshot beside text, and two phone captures side by side. */
+  .docs-split {
+    display: grid;
+    gap: 0 2rem;
+    align-items: start;
+  }
+
+  @media (min-width: 48rem) {
+    .docs-split {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .docs-split > .docs-figure {
+      width: 15.5rem;
+      margin-block: 0.5rem 1rem;
+    }
+  }
+
+  .docs-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 18.75rem));
+    gap: 1rem;
+  }
+
+  .docs-pair > .docs-figure {
+    margin-block: 0.5rem 1rem;
+  }
+
+  /* Search field: the row's bottom edge shows focus instead of a box inside the dialog. */
+  .docs-search-row:focus-within {
+    border-bottom-color: var(--color-signal-soft);
+  }
+
+  .docs-search-row input:focus-visible {
+    outline: none;
+  }
+
+  .docs-lightbox::backdrop {
+    backdrop-filter: blur(2px);
+  }
+
+  .docs-lightbox[open] {
+    animation: intro-fade 180ms var(--ease-out);
+  }
+}
+
+/* Hero threat scope: severity tag in the panel's footer ticker. */
+.scope-sev {
+  background: var(--color-sev-critical);
+}
+
+.scope-sev[data-sev="high"] {
+  background: var(--color-sev-high);
+}
+
+.scope-sev[data-sev="medium"] {
+  background: var(--color-sev-medium);
+}
+
+/* Header reading progress (Navbar writes --progress, 0..1). */
+.nav-progress {
+  transform: scaleX(var(--progress, 0));
+}

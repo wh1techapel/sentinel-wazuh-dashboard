@@ -1,0 +1,45 @@
+{
+  "name": "sentinel-solo-commercial",
+  "version": "1.0.0",
+  "description": "Iklan SENTINEL — Security, Without the Noise. (75 detik)",
+  "repository": {},
+  "license": "UNLICENSED",
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "private": true,
+  "dependencies": {
+    "@fontsource-variable/archivo": "5.3.0",
+    "@remotion/cli": "4.0.538",
+    "@remotion/fonts": "4.0.538",
+    "@remotion/media": "4.0.538",
+    "@remotion/motion-blur": "4.0.538",
+    "@remotion/noise": "4.0.538",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.538"
+  },
+  "devDependencies": {
+    "@remotion/eslint-config-flat": "4.0.538",
+    "@types/react": "19.3.0",
+    "@types/web": "0.0.166",
+    "d3-geo": "3.1.1",
+    "eslint": "10.12.0",
+    "prettier": "3.8.1",
+    "topojson-client": "3.1.0",
+    "typescript": "5.9.3",
+    "world-atlas": "2.0.2"
+  },
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "upgrade": "remotion upgrade",
+    "lint": "eslint src && tsc"
+  },
+  "allowScripts": {
+    "esbuild": false
+  },
+  "overrides": {
+    "zod": "4.6.7"
+  }
+}

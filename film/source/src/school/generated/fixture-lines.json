@@ -1,0 +1,223 @@
+{
+ "now": "2026-11-12T16:15:20.929+0000",
+ "attacker": "10.99.0.50",
+ "corr_id": "1794492920.1016",
+ "lines": [
+  {
+   "ts": "2026-11-11T15:35:20.929+0000",
+   "id": "1794492920.1001",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 11 22:35:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T13:25:20.929+0000",
+   "id": "1794492920.1002",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 20:25:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T13:50:20.929+0000",
+   "id": "1794492920.1003",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 20:50:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T14:15:20.929+0000",
+   "id": "1794492920.1004",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 21:15:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T14:40:20.929+0000",
+   "id": "1794492920.1005",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 21:40:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T15:05:20.929+0000",
+   "id": "1794492920.1006",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 22:05:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T15:13:20.929+0000",
+   "id": "1794492920.1008",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:13:20 lab-target sshd[800]: Invalid user admin from 10.99.0.50 port 40100"
+  },
+  {
+   "ts": "2026-11-12T15:13:36.929+0000",
+   "id": "1794492920.1009",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:13:36 lab-target sshd[801]: Invalid user root from 10.99.0.50 port 40101"
+  },
+  {
+   "ts": "2026-11-12T15:13:52.929+0000",
+   "id": "1794492920.1010",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:13:52 lab-target sshd[802]: Invalid user test from 10.99.0.50 port 40102"
+  },
+  {
+   "ts": "2026-11-12T15:14:05.929+0000",
+   "id": "1794492920.1011",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:14:05 lab-target sshd[803]: Invalid user ubuntu from 10.99.0.50 port 40103"
+  },
+  {
+   "ts": "2026-11-12T15:14:21.929+0000",
+   "id": "1794492920.1012",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:14:21 lab-target sshd[804]: Invalid user guest from 10.99.0.50 port 40104"
+  },
+  {
+   "ts": "2026-11-12T15:14:37.929+0000",
+   "id": "1794492920.1013",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:14:37 lab-target sshd[805]: Invalid user oracle from 10.99.0.50 port 40105"
+  },
+  {
+   "ts": "2026-11-12T15:14:50.929+0000",
+   "id": "1794492920.1014",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:14:50 lab-target sshd[806]: Invalid user pi from 10.99.0.50 port 40106"
+  },
+  {
+   "ts": "2026-11-12T15:15:06.929+0000",
+   "id": "1794492920.1015",
+   "rule": "5710",
+   "level": 5,
+   "desc": "sshd: Attempt to login using a non-existent user",
+   "agent": "lab-target",
+   "log": "Nov 12 22:15:06 lab-target sshd[807]: Invalid user user from 10.99.0.50 port 40107"
+  },
+  {
+   "ts": "2026-11-12T15:15:07.329+0000",
+   "id": "1794492920.1016",
+   "rule": "5712",
+   "level": 10,
+   "desc": "sshd: brute force trying to get access to the system. Non existent user.",
+   "agent": "lab-target",
+   "log": "Nov 12 22:15:06 lab-target sshd[807]: Invalid user user from 10.99.0.50 port 40107"
+  },
+  {
+   "ts": "2026-11-12T15:20:20.929+0000",
+   "id": "1794492920.1017",
+   "rule": "5715",
+   "level": 3,
+   "desc": "sshd: authentication success.",
+   "agent": "lab-target",
+   "log": "Nov 12 22:20:20 lab-target sshd[901]: Accepted password for labuser from 10.99.0.50 port 40999 ssh2"
+  },
+  {
+   "ts": "2026-11-12T15:22:20.929+0000",
+   "id": "1794492920.1018",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 22:22:20 lab-target sudo: labuser : TTY=pts/1 ; PWD=/home/labuser ; USER=root ; COMMAND=/usr/bin/vi /etc/passwd"
+  },
+  {
+   "ts": "2026-11-12T15:30:20.929+0000",
+   "id": "1794492920.1007",
+   "rule": "5402",
+   "level": 3,
+   "desc": "Successful sudo to ROOT executed.",
+   "agent": "lab-target",
+   "log": "Nov 12 22:30:20 lab-target sudo: operator : TTY=pts/0 ; PWD=/home/operator ; USER=root ; COMMAND=/usr/bin/apt update"
+  },
+  {
+   "ts": "2026-11-12T15:35:20.929+0000",
+   "id": "1794492920.1020",
+   "rule": "31101",
+   "level": 5,
+   "desc": "Web server 400 error code.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:35:20 +0700] \"GET /admin0.php HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  },
+  {
+   "ts": "2026-11-12T15:36:20.929+0000",
+   "id": "1794492920.1021",
+   "rule": "31101",
+   "level": 5,
+   "desc": "Web server 400 error code.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:36:20 +0700] \"GET /admin1.php HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  },
+  {
+   "ts": "2026-11-12T15:37:20.929+0000",
+   "id": "1794492920.1022",
+   "rule": "31101",
+   "level": 5,
+   "desc": "Web server 400 error code.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:37:20 +0700] \"GET /admin2.php HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  },
+  {
+   "ts": "2026-11-12T15:38:20.929+0000",
+   "id": "1794492920.1023",
+   "rule": "31101",
+   "level": 5,
+   "desc": "Web server 400 error code.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:38:20 +0700] \"GET /admin3.php HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  },
+  {
+   "ts": "2026-11-12T15:39:20.929+0000",
+   "id": "1794492920.1024",
+   "rule": "31101",
+   "level": 5,
+   "desc": "Web server 400 error code.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:39:20 +0700] \"GET /admin4.php HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  },
+  {
+   "ts": "2026-11-12T15:40:20.929+0000",
+   "id": "1794492920.1025",
+   "rule": "31151",
+   "level": 10,
+   "desc": "Multiple web server 400 error codes from same source ip.",
+   "agent": "web-01",
+   "log": "203.0.113.77 - - [12/Nov/2026:22:40:20 +0700] \"GET /phpmyadmin/ HTTP/1.1\" 404 196 \"-\" \"Nikto\""
+  }
+ ]
+}
