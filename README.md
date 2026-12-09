@@ -40,7 +40,7 @@ the lab scenarios, the installer, the marketing and documentation website, and t
 | [`website/`](website/) | Marketing site and documentation, Indonesian and English (Next.js 16, fully static) | Live in the lab on port 8081 |
 | [`film/`](film/) | The 92 s commercial, the 39 s SENTINEL for School teaser, subtitles, and the Remotion source | Final |
 | [`docs/`](docs/) | Vision, roadmap, decisions (ADR), teacher and admin guides, screenshots | |
-| [`topology/`](topology/) | Architecture diagram ([interactive](https://wh1techapel.github.io/cybersecurity-portfolio/tools/project-sentinel/topology/sentinel-architecture.html)) | |
+| [`topology/`](topology/) | Architecture diagram ([PNG](topology/sentinel-architecture.png); [interactive HTML](topology/sentinel-architecture.html), open it in a browser) | |
 
 ---
 

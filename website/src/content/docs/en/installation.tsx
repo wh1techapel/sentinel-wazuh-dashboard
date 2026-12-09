@@ -107,8 +107,8 @@ export default function Installation() {
       <Steps>
         <Step title="Get the code and install dependencies">
           <CodeBlock
-            code={`git clone https://github.com/wh1techapel/cybersecurity-portfolio.git
-cd cybersecurity-portfolio/tools/project-sentinel
+            code={`git clone https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+cd sentinel-wazuh-dashboard
 npm install --prefix backend
 npm install --prefix frontend`}
           />

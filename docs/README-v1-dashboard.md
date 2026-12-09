@@ -20,7 +20,7 @@
 
 ## 🗺️ Topology & Flow
 
-[![Sentinel pipeline: Wazuh alerts to a live Leaflet attack map](../topology/sentinel-architecture.png)](https://wh1techapel.github.io/cybersecurity-portfolio/tools/project-sentinel/topology/sentinel-architecture.html)
+[![Sentinel pipeline: Wazuh alerts to a live Leaflet attack map](../topology/sentinel-architecture.png)](../topology/sentinel-architecture.html)
 
 *Sentinel pipeline: Wazuh alerts to a live Leaflet attack map.*
 
@@ -153,8 +153,8 @@ project-sentinel/
 ### 1. Clone & Install
 
 ```bash
-git clone https://github.com/wh1techapel/cybersecurity-portfolio.git
-cd cybersecurity-portfolio/tools/project-sentinel
+git clone https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+cd sentinel-wazuh-dashboard
 
 npm install --prefix backend
 npm install --prefix frontend
