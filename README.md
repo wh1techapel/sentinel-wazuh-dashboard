@@ -11,7 +11,7 @@
 [![Wazuh](https://img.shields.io/badge/Wazuh-4.14-00B4D8?style=flat-square)](https://wazuh.com)
 [![Next.js](https://img.shields.io/badge/Website-Next.js_16-000000?style=flat-square&logo=nextdotjs&logoColor=white)](website/)
 [![Remotion](https://img.shields.io/badge/Film-Remotion_4-0B84F3?style=flat-square)](film/)
-[![License](https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square)](../../LICENSE)
+[![License](https://img.shields.io/badge/License-MIT-brightgreen?style=flat-square)](LICENSE)
 
 </div>
 
@@ -20,7 +20,7 @@ school class can actually work with: an attack map, a filtered alert list, attac
 health, reports, and a rule-based analyst panel (JAGAD). It runs in the school's IoT Shield lab on a Mini PC next to
 Wazuh, in Docker, over HTTPS.
 
-This folder holds the whole project: the dashboard, the **SENTINEL for School** edition, the Wazuh detection kit for
+This repository holds the whole project: the dashboard, the **SENTINEL for School** edition, the Wazuh detection kit for
 the lab scenarios, the installer, the marketing and documentation website, and the promotional films.
 
 > **What SENTINEL is not.** SENTINEL reads and presents Wazuh alerts. It does not detect or block anything by itself:
@@ -191,8 +191,6 @@ Both are made in Remotion from real captures of the dashboard (demonstration dat
 
 ---
 
-<div align="center">
+## License
 
-[Back to the portfolio](../../README.md)
-
-</div>
+MIT. See [LICENSE](LICENSE).
