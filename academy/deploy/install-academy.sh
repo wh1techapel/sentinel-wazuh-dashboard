@@ -31,7 +31,7 @@ readonly UID_NODE=1000 GID_WAZUH=999 UID_ENGINE=999 UID_NOBODY=65534
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SCRIPT_DIR
-# Default source = the worktree this script ships in (tools/project-sentinel).
+# Default source = the worktree this script ships in (the repository root).
 DEFAULT_SRC=$(cd "$SCRIPT_DIR/../.." && pwd)
 
 # --- options -----------------------------------------------------------------

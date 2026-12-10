@@ -38,7 +38,7 @@ fi
 
 docker exec "$M" /var/ossec/bin/agent_control -l > "$OUT/agents.txt" 2>&1 || true
 
-B="$K/../src/tools/project-sentinel/backend"
+B="$K/../backend"
 docker run --rm --network none --entrypoint node -v "$B/lib:/app/lib:ro" -v "$OUT/alerts.jsonl:/tmp/alerts.json:ro" -w /app \
   project-sentinel-backend:2e59b5f-12 -e "
 const {createAlertsService}=require('./lib/alertsService');

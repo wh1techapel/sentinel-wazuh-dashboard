@@ -1,8 +1,8 @@
 # Panduan Admin — SENTINEL Academy
 
 Panduan operasi untuk admin sekolah: memasang, menjalankan, mencadangkan, dan memelihara SENTINEL Academy
-di server (Mini PC lab, berdampingan dengan produksi). Perintah server dijalankan dengan `sudo` dari folder
-`tools/project-sentinel/`.
+di server (Mini PC lab, berdampingan dengan produksi). Perintah server dijalankan dengan `sudo` dari root
+repository ini.
 
 Academy berdiri sendiri dari produksi: ia memakai **Wazuh Academy** (manajer Wazuh terpisah, tanpa jaringan,
 tanpa port) dan **Replay Engine** sendiri; tidak pernah menyentuh stack `project-sentinel` atau `wazuh` produksi.

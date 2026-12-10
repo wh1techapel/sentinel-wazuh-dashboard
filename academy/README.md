@@ -32,7 +32,7 @@ dokumen keputusan dan roadmap ada di [`../docs/academy/`](../docs/academy/).
 
 ## Menjalankan tes
 
-Semua perintah dari `tools/project-sentinel/`.
+Semua perintah dari root repository ini.
 
 ```bash
 sudo bash academy/scripts/backend-tests.sh

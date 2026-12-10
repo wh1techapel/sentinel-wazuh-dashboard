@@ -1,4 +1,4 @@
-# SENTINEL sekali pakai untuk menguji branch detection-scenarios: image produksi -12 dengan kode backend dan build
+# SENTINEL sekali pakai untuk menguji kode repo ini: image produksi -12 dengan kode backend dan build
 # frontend baru di-mount. Membaca fixture di folder ini (alert asli dari manager Wazuh sandbox), tidak punya akses ke
 # volume Wazuh produksi, backend tanpa jalur keluar. Banner LINGKUNGAN UJI selalu tampil.
 name: sentinel-detect-test
@@ -29,8 +29,8 @@ services:
       - /tmp:size=16m
       - /app/.cache:size=4m,mode=1777
     volumes:
-      - ../../src/tools/project-sentinel/backend/lib:/app/lib:ro
-      - ../../src/tools/project-sentinel/backend/server.js:/app/server.js:ro
+      - ../../backend/lib:/app/lib:ro
+      - ../../backend/server.js:/app/server.js:ro
       - ./fixture:/fixture:ro
     networks:
       t-internal:
@@ -45,7 +45,7 @@ services:
     tmpfs:
       - /tmp:size=32m
     volumes:
-      - ../../src/tools/project-sentinel/frontend/build:/usr/share/nginx/html:ro
+      - ../../frontend/build:/usr/share/nginx/html:ro
       - ./certs/sentinel.pem:/etc/nginx/certs/sentinel.pem:ro
       - ./certs/sentinel-key.pem:/etc/nginx/certs/sentinel-key.pem:ro
     depends_on: [sentinel-backend]
