@@ -1,9 +1,8 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
-import { site } from "@/content";
 import { installerFacts } from "./installer";
 
-const checkOutput = `SENTINEL setup 1.0.0  (build 2e59b5f-11, Wazuh tested: 4.14.8)
+const checkOutput = `SENTINEL setup 1.0.1  (build 2e59b5f-11, Wazuh tested: 4.14.8)
 
 Host inspection (read-only)
 
@@ -58,18 +57,22 @@ export default function SetupScript() {
       />
 
       <Callout tone="status" title={`Status: ${f.statusLabel}`}>
-        {f.statusNote}{" "}
-        The installer is distributed by the SENTINEL team on request; it is not in the public repository yet.{" "}
-        <a href={`mailto:${site.contactEmail}?subject=SENTINEL%20installer`}>Ask for the installer bundle</a>.
+        {f.statusNote} The installer is in the <code>installer/</code> folder of the public repository.
       </Callout>
 
       <H2 id="setup-quick-start">Quick start</H2>
       <Steps>
-        <Step title="Unpack the bundle on the Wazuh manager host">
+        <Step title="Get the installer on the Wazuh manager host">
           <CodeBlock
-            code={`tar -xzf sentinel-installer-${f.version}.tar.gz
-cd sentinel-installer`}
+            code={`git clone --depth 1 --filter=blob:none --sparse https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+cd sentinel-wazuh-dashboard
+git sparse-checkout set installer
+cd installer`}
           />
+          <p>
+            This downloads only the <code>installer/</code> folder; the installer fetches the SENTINEL source itself.
+            Install <code>git</code> first if the host lacks it (<code>sudo apt install git</code>).
+          </p>
         </Step>
         <Step title="Inspect the host (changes nothing)">
           <CodeBlock code="sudo ./setup.sh --check" />

@@ -7,19 +7,19 @@ import { documentedBuild } from "@/content/docs/nav";
 type Row = [item: string, status: StatusKind, note: ReactNode];
 
 const rows: Row[] = [
-  ["Overview, Security alerts, Penyerang, MITRE ATT&CK, Agents, Reports, Settings", "available", <>In build {documentedBuild.version}, running in the lab. Not yet in the public repository.</>],
+  ["Overview, Security alerts, Penyerang, MITRE ATT&CK, Agents, Reports, Settings", "available", <>In build {documentedBuild.version}, running in the lab. Built by the installer from the public repository.</>],
   ["Single-page dashboard (map, alert table, JAGAD, demo mode)", "available", <>Public repository, commit {documentedBuild.upstreamCommit}.</>],
   ["JAGAD rule-based analysis panel", "available", <>Rule-based; see <DocLink to="jagad">limitations</DocLink>.</>],
   ["CSV export and print / PDF reports", "available", <>Reports page.</>],
   ["Running from source", "available", <>Development servers; see <DocLink to="installation" hash="from-source">Installation</DocLink>.</>],
-  ["Container deployment with HTTPS", "labTested", <>Running next to Wazuh {documentedBuild.wazuh} in Docker. Build files not published yet.</>],
+  ["Container deployment with HTTPS", "labTested", <>Running next to Wazuh {documentedBuild.wazuh} in Docker. Build files in the public repository (<code>installer/payload</code>).</>],
   ["Response to threats", "planned", <>Would be provided by Wazuh active response, not by SENTINEL. Not enabled on the current lab stack.</>],
   [
     "setup.sh installer",
     "labTested",
     <>
-      Validated in disposable test servers (fresh, partial, installed and conflicting hosts). Available from the
-      team on request; not yet run on a production server. See <DocLink to="setup-script">Install with setup.sh</DocLink>.
+      Validated in disposable test servers (fresh, partial, installed and conflicting hosts). In the public
+      repository under <code>installer/</code>; not yet run on a production server. See <DocLink to="setup-script">Install with setup.sh</DocLink>.
     </>,
   ],
 ];

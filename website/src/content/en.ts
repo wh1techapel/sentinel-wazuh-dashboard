@@ -273,7 +273,7 @@ export const en: Dictionary = {
     title: "Made for schools, labs and small teams.",
     paragraphs: [
       "In a school lab, students can watch an attack exercise appear on screen, complete with its source and type. In a small office, one page shows what is failing, who is trying to get in, and whether it is getting worse. SENTINEL runs on your own server, next to Wazuh, with no cloud service; only the location of public IP addresses is looked up outside, for the map.",
-      "For technical teams: SENTINEL reads the Wazuh alert file without changing it, and is built with React, Node.js, Express, Leaflet, nginx and Docker on Ubuntu Server. An automated installer is available from the team on request.",
+      "For technical teams: SENTINEL reads the Wazuh alert file without changing it, and is built with React, Node.js, Express, Leaflet, nginx and Docker on Ubuntu Server. The source code and an automated installer are in the public repository.",
     ],
     status: {
       title: "Honest about where we are",
@@ -330,7 +330,7 @@ export const en: Dictionary = {
       },
       {
         q: "Is SENTINEL available to everyone yet?",
-        a: "Not as a finished product. SENTINEL is in early development and has only been validated in a laboratory. We share it through demonstrations, and the installer is available from the team on request.",
+        a: "Not as a finished product. SENTINEL is in early development and has only been validated in a laboratory. We share it through demonstrations, and the source code and installer are in the public repository.",
       },
       {
         q: "How do I request a demo?",

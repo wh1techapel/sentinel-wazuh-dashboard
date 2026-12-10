@@ -16,7 +16,7 @@ export const installerFacts: InstallerFacts = {
     ["--cert FILE --key FILE", "", "Memakai sertifikat dan kunci PEM milik Anda sendiri, bukan CA lokal."],
     ["--admin-user NAME", "admin", "Nama pengguna dashboard."],
     ["--subnet CIDR", "172.30.x.0/24 pertama yang belum dipakai", "Jaringan privat /24 untuk container SENTINEL."],
-    ["--source DIR", "", "Membangun dari salinan lokal repositori SENTINEL, bukan mengunduhnya."],
+    ["--source DIR", "", "Membaca commit sumber yang di-pin dari clone lokal penuh repositori SENTINEL, bukan mengunduhnya."],
     ["--wazuh auto|deploy|none", "auto", "auto dan deploy: memakai manager yang sedang berjalan, atau memasang manager baru jika belum ada. none: tidak pernah memasang manager."],
     ["--wazuh-container NAME", "", "Container manager yang dipakai jika ada beberapa yang berjalan."],
     ["--wazuh-dir DIR", "/opt/wazuh-docker", "Lokasi pemasangan stack Wazuh baru."],

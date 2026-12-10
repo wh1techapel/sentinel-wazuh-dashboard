@@ -1,6 +1,5 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
-import { site } from "@/content";
 
 const composeExcerpt = `services:
   sentinel-backend:
@@ -65,7 +64,7 @@ export default function Installation() {
             <tr>
               <td><a href="#from-source">Run from source</a></td>
               <td>Evaluation and development</td>
-              <td>The earlier single-page dashboard published in the repository</td>
+              <td>The newest code on <code>main</code> (lab build 2e59b5f-13 and the SENTINEL for School edition)</td>
               <td><Status status="available" /></td>
             </tr>
             <tr>
@@ -98,10 +97,10 @@ export default function Installation() {
           </>
         }
       />
-      <Callout tone="status" title="This gives the earlier interface">
-        The public repository at commit <code>2e59b5f</code> contains the single-page dashboard (map, alert
-        table, JAGAD, demo mode). The sidebar, Penyerang, MITRE, Agents, Reports, and Settings pages described in
-        this documentation are not published yet.
+      <Callout tone="status" title="This gives the newest code">
+        The <code>main</code> branch carries the code the laboratory runs now (build <code>2e59b5f-13</code>) and
+        the SENTINEL for School edition. It can differ in places from these pages, which describe build{" "}
+        <code>2e59b5f-11</code>, the build the installer produces.
       </Callout>
 
       <Steps>
@@ -175,9 +174,9 @@ Backend running on http://0.0.0.0:3001`}
       <H2 id="container-deployment">Container deployment (lab reference)</H2>
       <p>
         This is how SENTINEL runs in the IoT Shield laboratory, next to Wazuh 4.14.8 in Docker. It is documented
-        so you can understand and reproduce the design. The build files are maintained by the SENTINEL team and
-        are not in the public repository yet; they ship with the installer bundle.{" "}
-        <a href={`mailto:${site.contactEmail}`}>Contact the team</a> if you want to deploy it.
+        so you can understand and reproduce the design. The build files are in the public repository under{" "}
+        <code>installer/payload</code>, and the <DocLink to="setup-script">setup.sh installer</DocLink> performs
+        this deployment for you.
       </p>
 
       <H3 id="container-layout">Layout</H3>

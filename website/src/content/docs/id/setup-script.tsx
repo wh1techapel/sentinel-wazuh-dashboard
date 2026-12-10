@@ -1,9 +1,8 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
-import { site } from "@/content";
 import { installerFacts } from "./installer";
 
-const checkOutput = `SENTINEL setup 1.0.0  (build 2e59b5f-11, Wazuh tested: 4.14.8)
+const checkOutput = `SENTINEL setup 1.0.1  (build 2e59b5f-11, Wazuh tested: 4.14.8)
 
 Host inspection (read-only)
 
@@ -59,18 +58,22 @@ export default function SetupScript() {
       />
 
       <Callout tone="status" title={`Status: ${f.statusLabel}`}>
-        {f.statusNote}{" "}
-        Pemasang ini dibagikan oleh tim SENTINEL atas permintaan dan belum ada di repositori publik.{" "}
-        <a href={`mailto:${site.contactEmail}?subject=SENTINEL%20installer`}>Minta paket pemasang</a>.
+        {f.statusNote} Pemasang ini ada di folder <code>installer/</code> repositori publik.
       </Callout>
 
       <H2 id="setup-quick-start">Mulai cepat</H2>
       <Steps>
-        <Step title="Ekstrak paket di host Wazuh manager">
+        <Step title="Ambil pemasang di host Wazuh manager">
           <CodeBlock
-            code={`tar -xzf sentinel-installer-${f.version}.tar.gz
-cd sentinel-installer`}
+            code={`git clone --depth 1 --filter=blob:none --sparse https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+cd sentinel-wazuh-dashboard
+git sparse-checkout set installer
+cd installer`}
           />
+          <p>
+            Perintah ini hanya mengunduh folder <code>installer/</code>; pemasang mengambil kode sumber SENTINEL
+            sendiri. Pasang <code>git</code> dulu jika host belum memilikinya (<code>sudo apt install git</code>).
+          </p>
         </Step>
         <Step title="Periksa host (tidak mengubah apa pun)">
           <CodeBlock code="sudo ./setup.sh --check" />

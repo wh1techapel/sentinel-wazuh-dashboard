@@ -16,9 +16,11 @@ sudo ./setup.sh --help       # all options
 
 Full documentation: `/docs/setup-script` on the SENTINEL website.
 
-> The installer clones SENTINEL from `SENTINEL_REPO` at `SENTINEL_COMMIT` (see `setup.sh`). In 1.0.0 that is a
-> private repository, so installing (`--install` or the guided mode) fails without access to it, after Docker and
-> Wazuh are already set up. `--check`, `--plan` and `--help` do not clone it.
+> The installer fetches SENTINEL from `SENTINEL_REPO` at `SENTINEL_COMMIT` (see `setup.sh`): commit `c56adad` of
+> this repository. Its tree is identical to `tools/project-sentinel` at commit `2e59b5f` of the original portfolio
+> repository, which gave build `2e59b5f-11` its name. The tag `installer-source-2e59b5f` keeps that commit
+> reachable; do not delete it. `--source DIR` reads the same commit from a full local clone instead of fetching it.
+> `--check`, `--plan` and `--help` fetch nothing.
 
 ## What it manages
 
@@ -29,7 +31,7 @@ Full documentation: `/docs/setup-script` on the SENTINEL website.
 | Compose v2 / Buildx | Compose 2.24+ | matching plugin package | reused |
 | Wazuh manager | running container or active native service, 4.8+ (4.14.8 tested) | official wazuh-docker single-node v4.14.8, random passwords, demo users removed, 9200/55000 on 127.0.0.1 | reused read-only; never restarted, changed or upgraded |
 | vm.max_map_count | 262144 (new Wazuh stack only) | set and persisted | reused |
-| SENTINEL | 3 healthy containers (compose project `project-sentinel`) | built from commit 2e59b5f + `payload/patches`, configured, started | reused; stopped containers started; unhealthy ones reported |
+| SENTINEL | 3 healthy containers (compose project `project-sentinel`) | built from commit c56adad + `payload/patches`, configured, started | reused; stopped containers started; unhealthy ones reported |
 | TLS | matching, unexpired pair | local CA + ECDSA certificate | reused |
 | Host nginx / reverse proxy | not required | nothing | detected, `nginx -t` checked, untouched |
 | ThingsBoard / IoT Shield | not required | nothing | not inspected |

@@ -15,16 +15,19 @@
 set -Eeuo pipefail
 umask 022
 
-readonly INSTALLER_VERSION=1.0.0
+readonly INSTALLER_VERSION=1.0.1
 SETUP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SETUP_DIR
 readonly PAYLOAD_DIR=$SETUP_DIR/payload
 
 # --- pinned versions (what this installer was tested with) -------------------
-readonly SENTINEL_REPO=https://github.com/wh1techapel/cybersecurity-portfolio.git
-readonly SENTINEL_COMMIT=2e59b5f303f121eb647f9041ebd6cd3211993a29
-readonly SENTINEL_SUBDIR=tools/project-sentinel
-readonly SENTINEL_BUILD=2e59b5f-11      # upstream commit + payload/patches 0001-0004
+# SENTINEL source: commit c56adad of the public repository. Its tree is identical to
+# tools/project-sentinel at commit 2e59b5f of the original portfolio monorepo, which
+# gave build 2e59b5f its name. Tag installer-source-2e59b5f keeps the commit reachable.
+readonly SENTINEL_REPO=https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+readonly SENTINEL_COMMIT=c56adadec8d0b5568441385bdf7eb06c2046f961
+readonly SENTINEL_SUBDIR=tools/project-sentinel  # source path inside the build context (patches, Dockerfiles)
+readonly SENTINEL_BUILD=2e59b5f-11      # upstream tree 2e59b5f + payload/patches 0001-0004
 readonly WAZUH_TESTED_VERSION=4.14.8
 readonly COMPOSE_PROJECT=project-sentinel
 
@@ -63,7 +66,8 @@ Options:
   --cert FILE --key FILE     Use your own TLS certificate (PEM) instead of a local CA.
   --admin-user NAME          Dashboard user name (default admin).
   --subnet CIDR              Private /24 for the SENTINEL network (default: first free 172.30.x.0/24).
-  --source DIR               Build from a local checkout of the SENTINEL repository.
+  --source DIR               Read the pinned commit from a full local clone of the SENTINEL
+                             repository instead of fetching it.
 
   Wazuh (SENTINEL reads the alerts a Wazuh manager writes):
   --wazuh auto|deploy|none   auto (default): use the running manager, or deploy one if

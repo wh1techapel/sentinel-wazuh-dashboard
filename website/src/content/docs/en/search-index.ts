@@ -31,7 +31,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
         "id": "about-this-documentation",
         "text": "About this documentation",
         "level": 2,
-        "body": "Build. Pages describe dashboard build , which is upstream commit plus the patches used in the IoT Shield laboratory, running next to Wazuh . Behavior was checked against that source code. Interface language. The dashboard uses Indonesian labels. This documentation shows each label as it appears, followed by its meaning, for example Penyerang . All labels are listed in Interface labels . Status labels. means present in the documented build. means exercised in our laboratory only. means not available yet. The multi-page interface documented here has not been published to the public repository yet. Installing from the repository today gives the earlier single-page dashboard. See Release status ."
+        "body": "Build. Pages describe dashboard build , which is upstream commit plus the patches used in the IoT Shield laboratory, running next to Wazuh . Behavior was checked against that source code. Interface language. The dashboard uses Indonesian labels. This documentation shows each label as it appears, followed by its meaning, for example Penyerang . All labels are listed in Interface labels . Status labels. means present in the documented build. means exercised in our laboratory only. means not available yet. The interface documented here is in the public repository: the installer builds it from commit plus its patches, and the main branch carries newer code. See Release status ."
       },
       {
         "id": "start-here",
@@ -172,13 +172,13 @@ export const docsSearchIndex: DocsSearchEntry[] = [
     "title": "Install with setup.sh",
     "description": "The installer that inspects the host, reuses what works, installs what is missing, and stops on conflicts.",
     "group": "Getting started",
-    "intro": "export default function SetupScript() { const f = installerFacts; return ( <> setup.sh installs SENTINEL next to a Wazuh manager. It looks at the host first, keeps every component that is already installed and healthy, installs only what is missing, and stops with an explanation when something is in the way. Nothing changes until you confirm the plan it shows. The installer is distributed by the SENTINEL team on request; it is not in the public repository yet. Ask for the installer bundle .",
+    "intro": "export default function SetupScript() { const f = installerFacts; return ( <> setup.sh installs SENTINEL next to a Wazuh manager. It looks at the host first, keeps every component that is already installed and healthy, installs only what is missing, and stops with an explanation when something is in the way. Nothing changes until you confirm the plan it shows. The installer is in the installer/ folder of the public repository.",
     "headings": [
       {
         "id": "setup-quick-start",
         "text": "Quick start",
         "level": 2,
-        "body": "Every component is listed as required, optional or not required, with its status: available, missing, incompatible, conflict, stopped, or not verified. Run it without arguments for a guided installation that asks a few questions, or apply the plan directly: --install still asks for confirmation. Add --yes for unattended use; without a terminal and without --yes , it stops with exit code 3 and changes nothing. Sign in as admin . The generated password is stored in a root-only file and never printed: Then continue with First sign-in , including trusting the certificate."
+        "body": "This downloads only the installer/ folder; the installer fetches the SENTINEL source itself. Install git first if the host lacks it ( sudo apt install git ). Every component is listed as required, optional or not required, with its status: available, missing, incompatible, conflict, stopped, or not verified. Run it without arguments for a guided installation that asks a few questions, or apply the plan directly: --install still asks for confirmation. Add --yes for unattended use; without a terminal and without --yes , it stops with exit code 3 and changes nothing. Sign in as admin . The generated password is stored in a root-only file and never printed: Then continue with First sign-in , including trusting the certificate."
       },
       {
         "id": "setup-commands",
@@ -271,13 +271,13 @@ export const docsSearchIndex: DocsSearchEntry[] = [
     "title": "Installation",
     "description": "The deployment methods that exist today, what each one installs, and how to verify it.",
     "group": "Installation and setup",
-    "intro": "export default function Installation() { return ( <> Three deployment methods exist. For a permanent installation, start with the setup.sh installer : it performs the container deployment described below and checks the host first. Method Use it for Interface you get Status Run from source Evaluation and development The earlier single-page dashboard published in the repository Container deployment A permanent installation next to Wazuh The build documented on these pages setup.sh installer A guided container deployment, with Docker and Wazuh installed if missing The build documented on these pages",
+    "intro": "export default function Installation() { return ( <> Three deployment methods exist. For a permanent installation, start with the setup.sh installer : it performs the container deployment described below and checks the host first. Method Use it for Interface you get Status Run from source Evaluation and development The newest code on main (lab build 2e59b5f-13 and the SENTINEL for School edition) Container deployment A permanent installation next to Wazuh The build documented on these pages setup.sh installer A guided container deployment, with Docker and Wazuh installed if missing The build documented on these pages",
     "headings": [
       {
         "id": "from-source",
         "text": "Run from source",
         "level": 2,
-        "body": "The public repository at commit 2e59b5f contains the single-page dashboard (map, alert table, JAGAD, demo mode). The sidebar, Penyerang, MITRE, Agents, Reports, and Settings pages described in this documentation are not published yet. Generate the password hash. The script asks for a password of at least 12 characters and prints a bcrypt hash: Generate a token-signing secret: Edit backend/.env and set at least ADMIN_USERNAME , ADMIN_PASSWORD_HASH , JWT_SECRET , ALERTS_JSON_PATH , and the four SERVER_* values. Every variable is described in the Configuration reference . On a package-based Wazuh install, add the account that will run the backend to the wazuh group, then sign out and in again so the new group applies: To evaluate without a Wazuh manager, point ALERTS_JSON_PATH at a copy of an alerts file instead, or use the built-in demo data. The process stops at once with FATAL: JWT_SECRET dan ADMIN_PASSWORD_HASH harus di-set di .env if either value is missing. The development server li"
+        "body": "The main branch carries the code the laboratory runs now (build 2e59b5f-13 ) and the SENTINEL for School edition. It can differ in places from these pages, which describe build 2e59b5f-11 , the build the installer produces. Generate the password hash. The script asks for a password of at least 12 characters and prints a bcrypt hash: Generate a token-signing secret: Edit backend/.env and set at least ADMIN_USERNAME , ADMIN_PASSWORD_HASH , JWT_SECRET , ALERTS_JSON_PATH , and the four SERVER_* values. Every variable is described in the Configuration reference . On a package-based Wazuh install, add the account that will run the backend to the wazuh group, then sign out and in again so the new group applies: To evaluate without a Wazuh manager, point ALERTS_JSON_PATH at a copy of an alerts file instead, or use the built-in demo data. The process stops at once with FATAL: JWT_SECRET dan ADMIN_PASSWORD_HASH harus di-set di .env if either value is missing. The development server listens on po"
       },
       {
         "id": "from-source-verify",
@@ -289,7 +289,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
         "id": "container-deployment",
         "text": "Container deployment (lab reference)",
         "level": 2,
-        "body": "This is how SENTINEL runs in the IoT Shield laboratory, next to Wazuh 4.14.8 in Docker. It is documented so you can understand and reproduce the design. The build files are maintained by the SENTINEL team and are not in the public repository yet; they ship with the installer bundle. Contact the team if you want to deploy it."
+        "body": "This is how SENTINEL runs in the IoT Shield laboratory, next to Wazuh 4.14.8 in Docker. It is documented so you can understand and reproduce the design. The build files are in the public repository under installer/payload , and the setup.sh installer performs this deployment for you."
       },
       {
         "id": "container-layout",

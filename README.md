@@ -36,7 +36,7 @@ the lab scenarios, the installer, the marketing and documentation website, and t
 | [`frontend/`](frontend/), [`backend/`](backend/) | The dashboard (React 19 + Node/Express 5). One codebase serves both editions, chosen with `SENTINEL_MODE` | Build `2e59b5f-13` runs in the lab since 2026-11-06 |
 | [`academy/`](academy/) | **SENTINEL for School**: test stack, Attack Replay Engine, Wazuh Academy config, deployment kit | Stage 1–4 done, deployed in the lab since 2026-11-12 |
 | [`detection/`](detection/) | Wazuh rules, decoders, rsyslog receiver and MikroTik scripts for the IoT Shield scenarios S1, S3, S4, S6 | Installed on the lab manager; all four scenarios have fired there |
-| [`installer/`](installer/) | `setup.sh` 1.0.0: inspects a host, reuses what is healthy, installs Docker, Wazuh and SENTINEL when missing | 54/54 checks in sandbox tests; pinned to build `2e59b5f-11` |
+| [`installer/`](installer/) | `setup.sh` 1.0.1: inspects a host, reuses what is healthy, installs Docker, Wazuh and SENTINEL when missing | 54/54 checks in sandbox tests (1.0.0); pinned to build `2e59b5f-11` |
 | [`website/`](website/) | Marketing site and documentation, Indonesian and English (Next.js 16, fully static) | Live in the lab on port 8081 |
 | [`film/`](film/) | The 92 s commercial, the 39 s SENTINEL for School teaser, subtitles, and the Remotion source | Final |
 | [`docs/`](docs/) | Vision, roadmap, decisions (ADR), teacher and admin guides, screenshots | |
@@ -82,17 +82,19 @@ measurements of the first version are kept in [`docs/README-v1-dashboard.md`](do
 
 ### Run it
 
-With the installer (Ubuntu 24.04):
+With the installer (Ubuntu 24.04). These commands download only the `installer/` folder; the full repository is
+about 150 MiB, mostly film and website media.
 
 ```bash
-cd installer
+git clone --depth 1 --filter=blob:none --sparse https://github.com/wh1techapel/sentinel-wazuh-dashboard.git
+cd sentinel-wazuh-dashboard && git sparse-checkout set installer && cd installer
 sudo ./setup.sh --check     # inspect, change nothing
 sudo ./setup.sh             # guided install
 ```
 
-> `setup.sh` 1.0.0 builds SENTINEL from a pinned commit (`2e59b5f`) of the author's portfolio repository, which is
-> private. Until the installer points at this repository, installing fails without access to that repository, after
-> the installer has already set up Docker and Wazuh. Use the development steps below instead.
+> The installer builds dashboard build `2e59b5f-11`: commit `c56adad` of this repository plus the four patches in
+> `installer/payload/patches`. The code on `main` is newer (lab build `-13` and the Academy edition); the development
+> steps below run that code.
 
 For development:
 

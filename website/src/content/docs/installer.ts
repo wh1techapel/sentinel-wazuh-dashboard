@@ -3,12 +3,12 @@ import type { Status } from "../types";
 /**
  * Facts about setup.sh, kept in one place so the installer page of both languages and the release
  * status page say the same thing. The wording of each language is in en/installer.ts and
- * id/installer.ts. Keep in sync with sentinel-installer/setup.sh (usage text) and tests/scenarios.sh.
+ * id/installer.ts. Keep in sync with installer/setup.sh (usage text) and installer/tests/scenarios.sh.
  */
 export const installerBuild = {
-  version: "1.0.0",
+  version: "1.0.1",
   build: "2e59b5f-11",
-  commit: "2e59b5f",
+  commit: "c56adad",
   patches: 4,
   wazuhTested: "4.14.8",
   status: "labTested" as Status,

@@ -7,19 +7,19 @@ import { documentedBuild } from "@/content/docs/nav";
 type Row = [item: string, status: StatusKind, note: ReactNode];
 
 const rows: Row[] = [
-  ["Overview, Security alerts, Penyerang, MITRE ATT&CK, Agents, Laporan, Pengaturan", "available", <>Ada di build {documentedBuild.version}, berjalan di lab. Belum ada di repositori publik.</>],
+  ["Overview, Security alerts, Penyerang, MITRE ATT&CK, Agents, Laporan, Pengaturan", "available", <>Ada di build {documentedBuild.version}, berjalan di lab. Dibangun pemasang dari repositori publik.</>],
   ["Dashboard satu halaman (peta, tabel alert, JAGAD, mode demo)", "available", <>Repositori publik, commit {documentedBuild.upstreamCommit}.</>],
   ["Panel analisis JAGAD berbasis aturan", "available", <>Berbasis aturan; lihat <DocLink to="jagad">keterbatasannya</DocLink>.</>],
   ["Ekspor CSV dan laporan cetak / PDF", "available", <>Halaman Laporan.</>],
   ["Menjalankan dari kode sumber", "available", <>Server pengembangan; lihat <DocLink to="installation" hash="from-source">Pemasangan</DocLink>.</>],
-  ["Pemasangan dengan container dan HTTPS", "labTested", <>Berjalan berdampingan dengan Wazuh {documentedBuild.wazuh} di Docker. Berkas build belum dipublikasikan.</>],
+  ["Pemasangan dengan container dan HTTPS", "labTested", <>Berjalan berdampingan dengan Wazuh {documentedBuild.wazuh} di Docker. Berkas build ada di repositori publik (<code>installer/payload</code>).</>],
   ["Respons terhadap ancaman", "planned", <>Akan disediakan oleh active response Wazuh, bukan oleh SENTINEL. Tidak diaktifkan di stack lab saat ini.</>],
   [
     "Pemasang setup.sh",
     "labTested",
     <>
       Divalidasi di server uji sekali pakai (host bersih, terpasang sebagian, sudah terpasang, dan berkonflik).
-      Tersedia dari tim jika diminta; belum pernah dijalankan di server produksi. Lihat{" "}
+      Ada di repositori publik pada <code>installer/</code>; belum pernah dijalankan di server produksi. Lihat{" "}
       <DocLink to="setup-script">Memasang dengan setup.sh</DocLink>.
     </>,
   ],

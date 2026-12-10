@@ -51,7 +51,8 @@ export function getPrevNext(lang: Locale, slug: DocSlug) {
 /** The dashboard build this documentation was written and captured against (both languages). */
 export const documentedBuild = {
   version: "2e59b5f-11",
-  upstreamCommit: "2e59b5f",
+  /** Commit of the public repository with the source of this build (same tree as 2e59b5f in the original repository). */
+  upstreamCommit: "c56adad",
   wazuh: "4.14.8",
   capturedOn: "3 November 2026",
 } as const;

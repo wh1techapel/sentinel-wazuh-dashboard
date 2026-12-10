@@ -156,9 +156,9 @@ export default function Introduction() {
         </li>
       </ul>
       <Callout tone="status" title="Ketersediaan kode sumber">
-        Antarmuka multi-halaman yang dijelaskan di sini belum dipublikasikan ke repositori publik. Jika Anda
-        memasang dari repositori saat ini, yang terpasang adalah dashboard satu halaman versi sebelumnya. Lihat{" "}
-        <DocLink to="status">Status pengembangan</DocLink>.
+        Antarmuka yang dijelaskan di sini ada di repositori publik: pemasang membangunnya dari commit{" "}
+        <code>{documentedBuild.upstreamCommit}</code> ditambah patch-nya, dan branch <code>main</code> berisi kode
+        yang lebih baru. Lihat <DocLink to="status">Status pengembangan</DocLink>.
       </Callout>
 
       <H2 id="start-here">Mulai dari mana</H2>

@@ -153,9 +153,9 @@ export default function Introduction() {
         </li>
       </ul>
       <Callout tone="status" title="Source availability">
-        The multi-page interface documented here has not been published to the public repository yet.
-        Installing from the repository today gives the earlier single-page dashboard. See{" "}
-        <DocLink to="status">Release status</DocLink>.
+        The interface documented here is in the public repository: the installer builds it from commit{" "}
+        <code>{documentedBuild.upstreamCommit}</code> plus its patches, and the <code>main</code> branch carries
+        newer code. See <DocLink to="status">Release status</DocLink>.
       </Callout>
 
       <H2 id="start-here">Where to start</H2>
