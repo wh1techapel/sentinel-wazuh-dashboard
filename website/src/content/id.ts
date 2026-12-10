@@ -272,7 +272,7 @@ export const id: Dictionary = {
     title: "Dibuat untuk sekolah, lab, dan tim kecil.",
     paragraphs: [
       "Di laboratorium sekolah, siswa bisa melihat latihan serangan muncul di layar lengkap dengan asal dan jenisnya. Di kantor kecil, satu halaman cukup untuk tahu apa yang gagal, siapa yang mencoba masuk, dan apakah keadaannya memburuk. SENTINEL berjalan di server Anda sendiri, di samping Wazuh, tanpa layanan cloud; hanya lokasi alamat IP publik yang dicari ke luar untuk peta.",
-      "Untuk tim teknis: SENTINEL membaca berkas peringatan Wazuh tanpa mengubahnya, dan dibangun dengan React, Node.js, Express, Leaflet, nginx, serta Docker di Ubuntu Server. Skrip pemasang otomatis bisa diminta ke tim.",
+      "Untuk tim teknis: SENTINEL membaca berkas peringatan Wazuh tanpa mengubahnya, dan dibangun dengan React, Node.js, Express, Leaflet, nginx, serta Docker di Ubuntu Server. Kode sumber dan skrip pemasang otomatis ada di repositori publik.",
     ],
     status: {
       title: "Jujur soal status",
@@ -329,7 +329,7 @@ export const id: Dictionary = {
       },
       {
         q: "Apakah SENTINEL sudah bisa dipakai umum?",
-        a: "Belum sebagai produk jadi. SENTINEL masih tahap awal dan baru divalidasi di laboratorium. Kami membagikannya lewat demonstrasi, dan skrip pemasangnya bisa diminta ke tim.",
+        a: "Belum sebagai produk jadi. SENTINEL masih tahap awal dan baru divalidasi di laboratorium. Kami membagikannya lewat demonstrasi, dan kode sumber serta skrip pemasangnya ada di repositori publik.",
       },
       {
         q: "Bagaimana cara meminta demo?",

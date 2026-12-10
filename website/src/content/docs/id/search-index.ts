@@ -31,7 +31,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
         "id": "about-this-documentation",
         "text": "Tentang dokumentasi ini",
         "level": 2,
-        "body": "Build. Halaman-halaman ini menjelaskan build dashboard , yaitu commit upstream ditambah patch yang dipakai di laboratorium IoT Shield, berjalan berdampingan dengan Wazuh . Perilakunya sudah dicocokkan dengan kode sumber tersebut. Bahasa antarmuka. Dashboard memakai label berbahasa Indonesia, ditambah beberapa istilah bahasa Inggris. Dokumentasi ini menulis setiap label persis seperti yang tampil di layar, misalnya Penyerang . Arti semua label tercantum di Label antarmuka . Label status. berarti sudah ada di build yang didokumentasikan. berarti baru dicoba di laboratorium kami. berarti belum tersedia. Antarmuka multi-halaman yang dijelaskan di sini belum dipublikasikan ke repositori publik. Jika Anda memasang dari repositori saat ini, yang terpasang adalah dashboard satu halaman versi sebelumnya. Lihat Status pengembangan ."
+        "body": "Build. Halaman-halaman ini menjelaskan build dashboard , yaitu commit upstream ditambah patch yang dipakai di laboratorium IoT Shield, berjalan berdampingan dengan Wazuh . Perilakunya sudah dicocokkan dengan kode sumber tersebut. Bahasa antarmuka. Dashboard memakai label berbahasa Indonesia, ditambah beberapa istilah bahasa Inggris. Dokumentasi ini menulis setiap label persis seperti yang tampil di layar, misalnya Penyerang . Arti semua label tercantum di Label antarmuka . Label status. berarti sudah ada di build yang didokumentasikan. berarti baru dicoba di laboratorium kami. berarti belum tersedia. Antarmuka yang dijelaskan di sini ada di repositori publik: pemasang membangunnya dari commit ditambah patch-nya, dan branch main berisi kode yang lebih baru. Lihat Status pengembangan ."
       },
       {
         "id": "start-here",
@@ -172,13 +172,13 @@ export const docsSearchIndex: DocsSearchEntry[] = [
     "title": "Memasang dengan setup.sh",
     "description": "Pemasang yang memeriksa host, memakai ulang yang sudah berfungsi, memasang yang belum ada, dan berhenti jika ada konflik.",
     "group": "Memulai",
-    "intro": "export default function SetupScript() { const f = installerFacts; return ( <> setup.sh memasang SENTINEL berdampingan dengan Wazuh manager. Skrip ini memeriksa host lebih dulu, mempertahankan setiap komponen yang sudah terpasang dan berfungsi baik, hanya memasang yang belum ada, dan berhenti disertai penjelasan jika ada yang menghalangi. Tidak ada yang berubah sampai Anda menyetujui rencana yang ditampilkannya. Pemasang ini dibagikan oleh tim SENTINEL atas permintaan dan belum ada di repositori publik. Minta paket pemasang .",
+    "intro": "export default function SetupScript() { const f = installerFacts; return ( <> setup.sh memasang SENTINEL berdampingan dengan Wazuh manager. Skrip ini memeriksa host lebih dulu, mempertahankan setiap komponen yang sudah terpasang dan berfungsi baik, hanya memasang yang belum ada, dan berhenti disertai penjelasan jika ada yang menghalangi. Tidak ada yang berubah sampai Anda menyetujui rencana yang ditampilkannya. Pemasang ini ada di folder installer/ repositori publik.",
     "headings": [
       {
         "id": "setup-quick-start",
         "text": "Mulai cepat",
         "level": 2,
-        "body": "Setiap komponen dicantumkan sebagai wajib, opsional, atau tidak diperlukan, beserta statusnya: tersedia, belum ada, tidak kompatibel, konflik, berhenti, atau belum diverifikasi. Jalankan tanpa argumen untuk pemasangan terpandu yang mengajukan beberapa pertanyaan, atau terapkan rencananya secara langsung: --install tetap meminta konfirmasi. Tambahkan --yes untuk pemakaian tanpa interaksi; tanpa terminal dan tanpa --yes , pemasang berhenti dengan kode keluar 3 dan tidak mengubah apa pun. Masuk sebagai admin . Kata sandi yang dibuat otomatis disimpan di berkas yang hanya bisa dibaca root dan tidak pernah ditampilkan: Lalu lanjutkan ke Masuk pertama kali , termasuk langkah memercayai sertifikat."
+        "body": "Perintah ini hanya mengunduh folder installer/ ; pemasang mengambil kode sumber SENTINEL sendiri. Pasang git dulu jika host belum memilikinya ( sudo apt install git ). Setiap komponen dicantumkan sebagai wajib, opsional, atau tidak diperlukan, beserta statusnya: tersedia, belum ada, tidak kompatibel, konflik, berhenti, atau belum diverifikasi. Jalankan tanpa argumen untuk pemasangan terpandu yang mengajukan beberapa pertanyaan, atau terapkan rencananya secara langsung: --install tetap meminta konfirmasi. Tambahkan --yes untuk pemakaian tanpa interaksi; tanpa terminal dan tanpa --yes , pemasang berhenti dengan kode keluar 3 dan tidak mengubah apa pun. Masuk sebagai admin . Kata sandi yang dibuat otomatis disimpan di berkas yang hanya bisa dibaca root dan tidak pernah ditampilkan: Lalu lanjutkan ke Masuk pertama kali , termasuk langkah memercayai sertifikat."
       },
       {
         "id": "setup-commands",
@@ -277,7 +277,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
         "id": "from-source",
         "text": "Menjalankan dari kode sumber",
         "level": 2,
-        "body": "Repositori publik pada commit 2e59b5f berisi dashboard satu halaman (peta, tabel alert, JAGAD, mode demo). Sidebar serta halaman Penyerang, MITRE, Agents, Laporan, dan Pengaturan yang dijelaskan di dokumentasi ini belum dipublikasikan. Buat hash kata sandi. Skrip ini meminta kata sandi minimal 12 karakter, lalu menampilkan hash bcrypt: Buat kunci rahasia untuk menandatangani token: Sunting backend/.env dan isi setidaknya ADMIN_USERNAME , ADMIN_PASSWORD_HASH , JWT_SECRET , ALERTS_JSON_PATH , serta keempat nilai SERVER_* . Setiap variabel dijelaskan di Referensi konfigurasi . Pada Wazuh yang dipasang dari paket, tambahkan akun yang akan menjalankan backend ke grup wazuh , lalu keluar dan masuk lagi agar keanggotaan grup yang baru berlaku: Untuk evaluasi tanpa Wazuh manager, arahkan ALERTS_JSON_PATH ke salinan berkas alert, atau pakai data demo bawaan. Proses langsung berhenti dengan pesan FATAL: JWT_SECRET dan ADMIN_PASSWORD_HASH harus di-set di .env jika salah satu nilai itu tidak ada. "
+        "body": "Branch main berisi kode yang kini berjalan di laboratorium (build 2e59b5f-13 ) dan edisi SENTINEL for School. Isinya bisa berbeda di beberapa bagian dari halaman-halaman ini, yang menjelaskan build 2e59b5f-11 , yaitu build yang dihasilkan pemasang. Buat hash kata sandi. Skrip ini meminta kata sandi minimal 12 karakter, lalu menampilkan hash bcrypt: Buat kunci rahasia untuk menandatangani token: Sunting backend/.env dan isi setidaknya ADMIN_USERNAME , ADMIN_PASSWORD_HASH , JWT_SECRET , ALERTS_JSON_PATH , serta keempat nilai SERVER_* . Setiap variabel dijelaskan di Referensi konfigurasi . Pada Wazuh yang dipasang dari paket, tambahkan akun yang akan menjalankan backend ke grup wazuh , lalu keluar dan masuk lagi agar keanggotaan grup yang baru berlaku: Untuk evaluasi tanpa Wazuh manager, arahkan ALERTS_JSON_PATH ke salinan berkas alert, atau pakai data demo bawaan. Proses langsung berhenti dengan pesan FATAL: JWT_SECRET dan ADMIN_PASSWORD_HASH harus di-set di .env jika salah satu nilai it"
       },
       {
         "id": "from-source-verify",
@@ -289,7 +289,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
         "id": "container-deployment",
         "text": "Pemasangan dengan container (acuan lab)",
         "level": 2,
-        "body": "Beginilah SENTINEL berjalan di laboratorium IoT Shield, berdampingan dengan Wazuh 4.14.8 di Docker. Susunan ini didokumentasikan agar Anda bisa memahami dan mereproduksi rancangannya. Berkas build-nya dikelola oleh tim SENTINEL dan belum ada di repositori publik; berkas tersebut disertakan dalam paket pemasang. Hubungi tim jika Anda ingin memasangnya."
+        "body": "Beginilah SENTINEL berjalan di laboratorium IoT Shield, berdampingan dengan Wazuh 4.14.8 di Docker. Susunan ini didokumentasikan agar Anda bisa memahami dan mereproduksi rancangannya. Berkas build-nya ada di repositori publik pada installer/payload , dan pemasang setup.sh menjalankan pemasangan ini untuk Anda."
       },
       {
         "id": "container-layout",
