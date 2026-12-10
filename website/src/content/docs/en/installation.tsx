@@ -217,7 +217,10 @@ Backend running on http://0.0.0.0:3001`}
       </p>
 
       <H3 id="container-changes">Differences from the repository code</H3>
-      <p>The lab build adds two small, backward-compatible changes to the upstream source:</p>
+      <p>
+        The lab build applies four patches to the upstream source. The first two are small and
+        backward-compatible; the last two add the interface and the alert fields that these docs describe.
+      </p>
       <ul>
         <li>
           <code>REACT_APP_API_BASE</code>: built empty, so the dashboard calls <code>/api</code> on its own origin
@@ -227,6 +230,16 @@ Backend running on http://0.0.0.0:3001`}
         <li>
           <code>TRUST_PROXY</code>: lets the backend trust <code>X-Forwarded-For</code> from the proxy&apos;s
           network, so sign-in rate limits apply per client instead of to the proxy.
+        </li>
+        <li>
+          Interface: a sidebar with separate pages for the overview, alerts, attackers, MITRE ATT&amp;CK, agents,
+          reports, and settings. See <DocLink to="interface">Navigating the dashboard</DocLink>.
+        </li>
+        <li>
+          Alert data: ATT&amp;CK technique IDs and tactics on each alert, a <code>has_source_ip</code> flag for host
+          events that carry no source address, private IPv6 ranges and 100.64.0.0/10 counted as internal, and a
+          fix so a 7-day report is never answered with the 24-hour map&apos;s data. See{" "}
+          <DocLink to="api">API reference</DocLink>.
         </li>
       </ul>
 
