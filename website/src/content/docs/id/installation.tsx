@@ -64,7 +64,7 @@ export default function Installation() {
             <tr>
               <td><a href="#from-source">Menjalankan dari kode sumber</a></td>
               <td>Evaluasi dan pengembangan</td>
-              <td>Dashboard satu halaman versi sebelumnya yang dipublikasikan di repositori</td>
+              <td>Kode terbaru di <code>main</code> (build lab 2e59b5f-13 dan edisi SENTINEL for School)</td>
               <td><Status status="available" /></td>
             </tr>
             <tr>
@@ -176,8 +176,8 @@ Backend running on http://0.0.0.0:3001`}
       <p>
         Beginilah SENTINEL berjalan di laboratorium IoT Shield, berdampingan dengan Wazuh 4.14.8 di Docker. Susunan ini
         didokumentasikan agar Anda bisa memahami dan mereproduksi rancangannya. Berkas build-nya ada di repositori
-        publik pada <code>installer/payload</code>, dan <DocLink to="setup-script">pemasang setup.sh</DocLink>
-        menjalankan pemasangan ini untuk Anda.
+        publik pada <code>installer/payload</code>, dan{" "}
+        <DocLink to="setup-script">pemasang setup.sh</DocLink> menjalankan pemasangan ini untuk Anda.
       </p>
 
       <H3 id="container-layout">Susunan</H3>

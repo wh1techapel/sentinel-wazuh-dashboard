@@ -64,7 +64,7 @@ export default function Installation() {
             <tr>
               <td><a href="#from-source">Run from source</a></td>
               <td>Evaluation and development</td>
-              <td>The earlier single-page dashboard published in the repository</td>
+              <td>The newest code on <code>main</code> (lab build 2e59b5f-13 and the SENTINEL for School edition)</td>
               <td><Status status="available" /></td>
             </tr>
             <tr>

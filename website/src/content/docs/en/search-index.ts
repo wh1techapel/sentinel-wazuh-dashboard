@@ -271,7 +271,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
     "title": "Installation",
     "description": "The deployment methods that exist today, what each one installs, and how to verify it.",
     "group": "Installation and setup",
-    "intro": "export default function Installation() { return ( <> Three deployment methods exist. For a permanent installation, start with the setup.sh installer : it performs the container deployment described below and checks the host first. Method Use it for Interface you get Status Run from source Evaluation and development The earlier single-page dashboard published in the repository Container deployment A permanent installation next to Wazuh The build documented on these pages setup.sh installer A guided container deployment, with Docker and Wazuh installed if missing The build documented on these pages",
+    "intro": "export default function Installation() { return ( <> Three deployment methods exist. For a permanent installation, start with the setup.sh installer : it performs the container deployment described below and checks the host first. Method Use it for Interface you get Status Run from source Evaluation and development The newest code on main (lab build 2e59b5f-13 and the SENTINEL for School edition) Container deployment A permanent installation next to Wazuh The build documented on these pages setup.sh installer A guided container deployment, with Docker and Wazuh installed if missing The build documented on these pages",
     "headings": [
       {
         "id": "from-source",

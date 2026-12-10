@@ -271,7 +271,7 @@ export const docsSearchIndex: DocsSearchEntry[] = [
     "title": "Pemasangan",
     "description": "Cara pemasangan yang tersedia saat ini, apa saja yang dipasang oleh masing-masing, dan cara memeriksanya.",
     "group": "Pemasangan dan pengaturan",
-    "intro": "export default function Installation() { return ( <> Ada tiga cara pemasangan. Untuk pemasangan permanen, mulailah dengan pemasang setup.sh : skrip ini menjalankan pemasangan dengan container yang dijelaskan di bawah, setelah lebih dulu memeriksa host. Cara Cocok untuk Antarmuka yang didapat Status Menjalankan dari kode sumber Evaluasi dan pengembangan Dashboard satu halaman versi sebelumnya yang dipublikasikan di repositori Pemasangan dengan container Pemasangan permanen di samping Wazuh Build yang didokumentasikan di halaman-halaman ini Pemasang setup.sh Pemasangan dengan container secara terpandu, sekaligus memasang Docker dan Wazuh jika belum ada Build yang didokumentasikan di halaman-halaman ini",
+    "intro": "export default function Installation() { return ( <> Ada tiga cara pemasangan. Untuk pemasangan permanen, mulailah dengan pemasang setup.sh : skrip ini menjalankan pemasangan dengan container yang dijelaskan di bawah, setelah lebih dulu memeriksa host. Cara Cocok untuk Antarmuka yang didapat Status Menjalankan dari kode sumber Evaluasi dan pengembangan Kode terbaru di main (build lab 2e59b5f-13 dan edisi SENTINEL for School) Pemasangan dengan container Pemasangan permanen di samping Wazuh Build yang didokumentasikan di halaman-halaman ini Pemasang setup.sh Pemasangan dengan container secara terpandu, sekaligus memasang Docker dan Wazuh jika belum ada Build yang didokumentasikan di halaman-halaman ini",
     "headings": [
       {
         "id": "from-source",

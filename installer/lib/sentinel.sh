@@ -74,10 +74,18 @@ sn_prepare() {
 sn_source() {
   local src
   if [[ -n ${OPT_SOURCE:-} ]]; then
+    local out
     src=$(cd "$OPT_SOURCE" 2>/dev/null && pwd -P) || die "--source $OPT_SOURCE is not a directory."
     [[ -e $src/.git ]] || die "--source $src is not the top folder of a git clone." "Pass a full clone of $SENTINEL_REPO."
-    git -c "safe.directory=$src" -C "$src" cat-file -e "$SENTINEL_COMMIT^{commit}" 2>/dev/null ||
-      die "--source $src does not contain commit ${SENTINEL_COMMIT:0:7}." "Pass a full clone of $SENTINEL_REPO; a shallow clone lacks it."
+    # Git's ownership check stays on: under sudo it trusts clones owned by root or by the sudo user.
+    out=$(git -C "$src" rev-parse --is-shallow-repository 2>&1) ||
+      die "Git refuses to read --source $src." "${out%%$'\n'*}" "Pass a clone owned by root or by the user running sudo."
+    # Reading a shallow or partial clone could make git download into the operator's clone as root.
+    [[ $out == false ]] || die "--source $src is a shallow clone." "Pass a full clone of $SENTINEL_REPO."
+    [[ -z $(git -C "$src" config --get-regexp '^(extensions\.partialclone|remote\..+\.promisor)$' | awk '$2 != "false"') ]] ||
+      die "--source $src is a partial clone." "Pass a full clone of $SENTINEL_REPO."
+    git -C "$src" cat-file -e "$SENTINEL_COMMIT^{commit}" 2>/dev/null ||
+      die "--source $src does not contain commit ${SENTINEL_COMMIT:0:7}." "Run 'git fetch origin' there, or pass a full clone of $SENTINEL_REPO."
     SRC_DIR=$src
     return 0
   fi
@@ -111,8 +119,8 @@ sn_build_images() {
   rm -rf -- "$b"
   install -d -m 0755 "$b"
   # The source sits at $SENTINEL_SUBDIR in the build context, where the patches and Dockerfiles expect it.
-  git -c "safe.directory=$SRC_DIR" -C "$SRC_DIR" archive --format=tar --prefix="$SENTINEL_SUBDIR/" "$SENTINEL_COMMIT" |
-    tar -x -C "$b"
+  git -C "$SRC_DIR" archive --format=tar --prefix="$SENTINEL_SUBDIR/" "$SENTINEL_COMMIT" | tar -x -C "$b" ||
+    die "Could not extract commit ${SENTINEL_COMMIT:0:7} from $SRC_DIR."
   cp -a "$INSTALL_DIR/docker" "$INSTALL_DIR/lockfiles" "$b/"
   local p
   for p in "$INSTALL_DIR"/patches/*.patch; do
