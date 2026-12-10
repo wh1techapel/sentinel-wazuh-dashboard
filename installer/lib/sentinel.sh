@@ -81,7 +81,8 @@ sn_source() {
     out=$(git -C "$src" rev-parse --is-shallow-repository 2>&1) ||
       die "Git refuses to read --source $src." "${out%%$'\n'*}" "Pass a clone owned by root or by the user running sudo."
     # Reading a shallow or partial clone could make git download into the operator's clone as root.
-    [[ $out == false ]] || die "--source $src is a shallow clone." "Pass a full clone of $SENTINEL_REPO."
+    # The answer is the last line of $out: a warning git writes to stderr comes before it.
+    [[ ${out##*$'\n'} == false ]] || die "--source $src is a shallow clone." "Pass a full clone of $SENTINEL_REPO."
     [[ -z $(git -C "$src" config --get-regexp '^(extensions\.partialclone|remote\..+\.promisor)$' | awk '$2 != "false"') ]] ||
       die "--source $src is a partial clone." "Pass a full clone of $SENTINEL_REPO."
     git -C "$src" cat-file -e "$SENTINEL_COMMIT^{commit}" 2>/dev/null ||

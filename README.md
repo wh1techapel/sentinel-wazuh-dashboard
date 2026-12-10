@@ -36,7 +36,7 @@ the lab scenarios, the installer, the marketing and documentation website, and t
 | [`frontend/`](frontend/), [`backend/`](backend/) | The dashboard (React 19 + Node/Express 5). One codebase serves both editions, chosen with `SENTINEL_MODE` | Build `2e59b5f-13` runs in the lab since 2026-11-06 |
 | [`academy/`](academy/) | **SENTINEL for School**: test stack, Attack Replay Engine, Wazuh Academy config, deployment kit | Stage 1–4 done, deployed in the lab since 2026-11-12 |
 | [`detection/`](detection/) | Wazuh rules, decoders, rsyslog receiver and MikroTik scripts for the IoT Shield scenarios S1, S3, S4, S6 | Installed on the lab manager; all four scenarios have fired there |
-| [`installer/`](installer/) | `setup.sh` 1.0.1: inspects a host, reuses what is healthy, installs Docker, Wazuh and SENTINEL when missing | 54/54 checks in sandbox tests (1.0.0); pinned to build `2e59b5f-11` |
+| [`installer/`](installer/) | `setup.sh` 1.0.2: inspects a host, reuses what is healthy, installs Docker, Wazuh and SENTINEL when missing | 54/54 checks in sandbox tests (1.0.0); pinned to build `2e59b5f-11` |
 | [`website/`](website/) | Marketing site and documentation, Indonesian and English (Next.js 16, fully static) | Live in the lab on port 8081 |
 | [`film/`](film/) | The 92 s commercial, the 39 s SENTINEL for School teaser, subtitles, and the Remotion source | Final |
 | [`docs/`](docs/) | Vision, roadmap, decisions (ADR), teacher and admin guides, screenshots | |

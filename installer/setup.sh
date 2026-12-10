@@ -15,7 +15,7 @@
 set -Eeuo pipefail
 umask 022
 
-readonly INSTALLER_VERSION=1.0.1
+readonly INSTALLER_VERSION=1.0.2
 SETUP_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 readonly SETUP_DIR
 readonly PAYLOAD_DIR=$SETUP_DIR/payload

@@ -2,7 +2,7 @@ import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
 import { installerFacts } from "./installer";
 
-const checkOutput = `SENTINEL setup 1.0.1  (build 2e59b5f-11, Wazuh tested: 4.14.8)
+const checkOutput = `SENTINEL setup 1.0.2  (build 2e59b5f-11, Wazuh tested: 4.14.8)
 
 Host inspection (read-only)
 
