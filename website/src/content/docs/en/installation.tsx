@@ -1,5 +1,6 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
+import { documentedBuild } from "@/content/docs/nav";
 
 const composeExcerpt = `services:
   sentinel-backend:
@@ -216,10 +217,11 @@ Backend running on http://0.0.0.0:3001`}
         <code>no-new-privileges</code>. None of them mounts the Docker socket.
       </p>
 
-      <H3 id="container-changes">Differences from the repository code</H3>
+      <H3 id="container-changes">Differences from the source commit</H3>
       <p>
-        The lab build applies four patches to the upstream source. The first two are small and
-        backward-compatible; the last two add the interface and the alert fields that these docs describe.
+        The lab build applies four patches to commit <code>{documentedBuild.upstreamCommit}</code>, the source the
+        installer builds from. The first two are small and backward-compatible; the last two add the interface and the
+        alert fields that these docs describe.
       </p>
       <ul>
         <li>

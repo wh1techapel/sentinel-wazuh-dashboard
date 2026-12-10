@@ -1,5 +1,6 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
+import { documentedBuild } from "@/content/docs/nav";
 
 const composeExcerpt = `services:
   sentinel-backend:
@@ -217,11 +218,11 @@ Backend running on http://0.0.0.0:3001`}
         <code>no-new-privileges</code>. Tidak satu pun yang me-mount socket Docker.
       </p>
 
-      <H3 id="container-changes">Perbedaan dengan kode di repositori</H3>
+      <H3 id="container-changes">Perbedaan dengan commit sumber</H3>
       <p>
-        Build lab menerapkan empat patch ke kode sumber upstream. Dua patch pertama kecil dan tetap kompatibel
-        dengan versi sebelumnya. Dua patch terakhir menambahkan antarmuka dan field alert yang dijelaskan dokumentasi
-        ini.
+        Build lab menerapkan empat patch ke commit <code>{documentedBuild.upstreamCommit}</code>, yaitu sumber yang
+        di-build oleh pemasang. Dua patch pertama kecil dan tetap kompatibel dengan versi sebelumnya. Dua patch
+        terakhir menambahkan antarmuka dan field alert yang dijelaskan dokumentasi ini.
       </p>
       <ul>
         <li>
