@@ -142,8 +142,9 @@ Start here: [`academy/README.md`](academy/README.md) (development and tests), [`
 
 ## Detection kit (IoT Shield lab)
 
-The lab network has a server VLAN, a trusted VLAN, an IoT VLAN (Raspberry Pi with Mosquitto, an ESP32 sensor) and an
-attacker VLAN, routed by a MikroTik. [`detection/`](detection/) adds the Wazuh side:
+The lab network has a server VLAN (Wazuh manager), a trusted VLAN (Raspberry Pi with Mosquitto, 10.10.20.10), an IoT
+VLAN (ESP32 sensor, 10.10.30.10) and an attacker VLAN, routed by a MikroTik. [`detection/`](detection/) adds the Wazuh
+side:
 
 | Scenario | Rules | Source of the events |
 |---|---|---|
@@ -156,6 +157,9 @@ The MikroTik scripts only add logging. Each rule set was validated in a disposab
 (33/33), then installed on the lab manager; S1, S4 and S6 were fired on purpose and S3 fired on a real scan from the
 attacker VLAN during the school exhibition. [`detection/docs/RUNBOOK_E2E.md`](detection/docs/RUNBOOK_E2E.md) has the
 steps.
+
+The response side of the lab (Wazuh active response, MikroTik blocking, ESP32 firmware) is in the
+[iot-shield](https://github.com/wh1techapel/iot-shield) repository.
 
 ---
 

@@ -3,7 +3,7 @@
 # tanpa jaringan dan tanpa akses ke data produksi (ADR-11).
 #   sudo bash academy/scripts/backend-tests.sh [image]
 set -euo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"   # tools/project-sentinel
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"   # repository root
 IMAGE="${1:-project-sentinel-backend:2e59b5f-13}"
 exec docker run --rm --network none --read-only --tmpfs /tmp:size=64m --user 1000:1000 \
   -e NODE_PATH=/app/node_modules -e NODE_OPTIONS=--disable-warning=ExperimentalWarning \
