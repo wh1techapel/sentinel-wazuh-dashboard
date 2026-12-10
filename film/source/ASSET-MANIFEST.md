@@ -57,6 +57,6 @@ deteksi IoT Shield" disembunyikan dengan satu aturan CSS (keputusan pemilik, 11 
 
 ## 6. Sumber fakta (referensi, tidak tampil)
 
-`docs/v90/sources/` + `SHA256SUMS`: Lanskap Keamanan Siber Indonesia 2023 (salinan Wayback), Peraturan BSSN No. 5/2025,
+`docs/v90/sources/SHA256SUMS` mencatat checksum salinan yang diperiksa: Lanskap Keamanan Siber Indonesia 2023 (salinan Wayback), Peraturan BSSN No. 5/2025,
 halaman ANTARA 6 Agustus 2026, halaman Tribratanews Polda Jambi 15 Juli 2026. Logo/foto/tangkapan layar media **tidak** dipakai.
 Salinan halaman dan PDF tidak disimpan di repo; tautannya ada di `FACT-CHECK-LEDGER.md` dan `docs/v90/sources/README.md`.

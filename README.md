@@ -91,8 +91,8 @@ sudo ./setup.sh             # guided install
 ```
 
 > `setup.sh` 1.0.0 builds SENTINEL from a pinned commit (`2e59b5f`) of the author's portfolio repository, which is
-> private. Until the installer points at this repository, it works only with access to that repository. Use the
-> development steps below instead.
+> private. Until the installer points at this repository, installing fails without access to that repository, after
+> the installer has already set up Docker and Wazuh. Use the development steps below instead.
 
 For development:
 
