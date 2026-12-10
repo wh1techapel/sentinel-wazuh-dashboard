@@ -1,4 +1,4 @@
-# SENTINEL sekali pakai untuk menguji branch detection-scenarios: image produksi -12 dengan kode backend dan build
+# SENTINEL sekali pakai untuk menguji kode repo ini: image produksi -12 dengan kode backend dan build
 # frontend baru di-mount. Membaca fixture di folder ini (alert asli dari manager Wazuh sandbox), tidak punya akses ke
 # volume Wazuh produksi, backend tanpa jalur keluar. Banner LINGKUNGAN UJI selalu tampil.
 name: sentinel-detect-test

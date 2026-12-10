@@ -3,7 +3,7 @@
 // Skenario lab IoT Shield, dikenali dari rule ID Wazuh. SENTINEL tidak mendeteksi apa pun sendiri: tabel ini
 // hanya memberi nama dan alasan pada alert yang sudah ditulis Wazuh ke alerts.json.
 //
-// Ambang di `reason` harus sama dengan iotshield_rules.xml (kit ~/sentinel-migration/detection). Tes
+// Ambang di `reason` harus sama dengan iotshield_rules.xml (`detection/wazuh/` di repo ini). Tes
 // backend membandingkan keduanya bila berkas aturan tersedia.
 const SCENARIOS = {
   S1: {

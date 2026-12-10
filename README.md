@@ -142,20 +142,20 @@ Start here: [`academy/README.md`](academy/README.md) (development and tests), [`
 
 ## Detection kit (IoT Shield lab)
 
-The lab network has a server VLAN (Wazuh manager), a trusted VLAN (Raspberry Pi with Mosquitto, 10.10.20.10), an IoT
-VLAN (ESP32 sensor, 10.10.30.10) and an attacker VLAN, routed by a MikroTik. [`detection/`](detection/) adds the Wazuh
-side:
+The lab network has four segments on separate ports of a MikroTik router: server (Wazuh manager, 10.10.10.5), trusted
+(Raspberry Pi with Mosquitto, 10.10.20.10), IoT (ESP32 sensor, 10.10.30.10) and attacker (10.10.99.0/24).
+[`detection/`](detection/) adds the Wazuh side:
 
 | Scenario | Rules | Source of the events |
 |---|---|---|
-| S1 SSH brute force | 100250, 100251 (from the attacker VLAN) | Wazuh agents on the lab hosts |
+| S1 SSH brute force | 100250, 100251 (from the attacker segment) | Wazuh agents on the lab hosts |
 | S3 Port scan | 100260, counted by 100261 | MikroTik firewall log over rsyslog (udp 5514) |
 | S4 MQTT broker abuse | 100270 to 100273 | Mosquitto log on the Raspberry Pi |
 | S6 ICMP flood | 100280, counted by 100281 | MikroTik firewall log over rsyslog |
 
 The MikroTik scripts only add logging. Each rule set was validated in a disposable manager through the analysis queue
 (33/33), then installed on the lab manager; S1, S4 and S6 were fired on purpose and S3 fired on a real scan from the
-attacker VLAN during the school exhibition. [`detection/docs/RUNBOOK_E2E.md`](detection/docs/RUNBOOK_E2E.md) has the
+attacker segment during the school exhibition. [`detection/docs/RUNBOOK_E2E.md`](detection/docs/RUNBOOK_E2E.md) has the
 steps.
 
 The response side of the lab (Wazuh active response, MikroTik blocking, ESP32 firmware) is in the

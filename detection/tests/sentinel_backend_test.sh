@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Tes backend SENTINEL (branch detection-scenarios) di image produksi, tanpa jaringan. Ikut membandingkan ambang
+# Tes backend SENTINEL (kode backend repo ini) di image produksi, tanpa jaringan. Ikut membandingkan ambang
 # dengan iotshield_rules.xml dan memproses alert asli dari sandbox analysisd. Usage: sudo tests/sentinel_backend_test.sh
 set -euo pipefail
 D="$(cd "$(dirname "$0")/.." && pwd)"; B="$D/../backend"
