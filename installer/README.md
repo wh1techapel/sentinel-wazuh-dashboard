@@ -16,6 +16,10 @@ sudo ./setup.sh --help       # all options
 
 Full documentation: `/docs/setup-script` on the SENTINEL website.
 
+> The installer clones SENTINEL from `SENTINEL_REPO` at `SENTINEL_COMMIT` (see `setup.sh`). In 1.0.0 that is a
+> private repository, so installing (`--install` or the guided mode) fails without access to it, after Docker and
+> Wazuh are already set up. `--check`, `--plan` and `--help` do not clone it.
+
 ## What it manages
 
 | Component | Requirement | When missing | When present |

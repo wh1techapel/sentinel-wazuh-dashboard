@@ -8,8 +8,8 @@ di Ubuntu lokal yang lanjut menyiapkan mesin Ubuntu kedua di VirtualBox). Baca i
 lebih dulu sebelum melanjutkan.
 
 > Nilai rahasia (IP publik, password, secret) **sengaja tidak ditaruh di sini** karena
-> repo bisa publik. Placeholder `<...>` diisi oleh owner; nilai asli ada di VPS
-> (`/root/sentinel-creds.txt`, mode root) atau ditanyakan ke owner.
+> repo bisa publik. Placeholder `<...>` diisi oleh owner; nilai asli disimpan
+> owner di luar repo.
 
 ---
 
@@ -43,8 +43,8 @@ wazuh-manager ── deteksi ── alerts.json ──────────�
   `backend/known-locations.example.json`.
 
 ## Akses (isi nilai asli sendiri)
-- Dashboard: `http://<VPS_PUBLIC_IP>` — login `admin` / `<password lab>` (lihat `/root/sentinel-creds.txt`).
-- SSH VPS: `vpsglen@<VPS_PUBLIC_IP>` (key-based).
+- Dashboard: `http://<VPS_PUBLIC_IP>` — login `admin` / `<password lab>`.
+- SSH VPS: `<user>@<VPS_PUBLIC_IP>` (key-based).
 - Wazuh: **CLI only** (tidak ada Wazuh Dashboard web di VPS ini, lihat kendala).
 
 ## Kendala penting (jangan lupa)
