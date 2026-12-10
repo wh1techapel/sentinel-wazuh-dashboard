@@ -75,7 +75,11 @@ build_plan() {
       if (( SN_IMAGES )); then
         act "  - reuse the existing images project-sentinel-{backend,frontend}:$SN_VERSION"
       else
-        act "  - fetch SENTINEL source @ ${SENTINEL_COMMIT:0:7}${OPT_SOURCE:+ from $OPT_SOURCE}, apply ${#PATCH_FILES[@]} patches, build the images (several minutes)"
+        if [[ -n ${OPT_SOURCE:-} ]]; then
+          act "  - read SENTINEL source @ ${SENTINEL_COMMIT:0:7} from $OPT_SOURCE, apply ${#PATCH_FILES[@]} patches, build the images (several minutes)"
+        else
+          act "  - fetch SENTINEL source @ ${SENTINEL_COMMIT:0:7}, apply ${#PATCH_FILES[@]} patches, build the images (several minutes)"
+        fi
       fi
       if (( SN_HAS_ENV )); then
         act "  - keep the existing configuration $INSTALL_DIR/.env"
