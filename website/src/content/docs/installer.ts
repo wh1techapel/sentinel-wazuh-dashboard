@@ -6,7 +6,7 @@ import type { Status } from "../types";
  * id/installer.ts. Keep in sync with installer/setup.sh (usage text) and installer/tests/scenarios.sh.
  */
 export const installerBuild = {
-  version: "1.0.1",
+  version: "1.0.2",
   build: "2e59b5f-11",
   commit: "c56adad",
   patches: 4,

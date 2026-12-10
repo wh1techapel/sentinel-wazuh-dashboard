@@ -78,8 +78,13 @@ sn_source() {
     src=$(cd "$OPT_SOURCE" 2>/dev/null && pwd -P) || die "--source $OPT_SOURCE is not a directory."
     [[ -e $src/.git ]] || die "--source $src is not the top folder of a git clone." "Pass a full clone of $SENTINEL_REPO."
     # Git's ownership check stays on: under sudo it trusts clones owned by root or by the sudo user.
-    out=$(git -C "$src" rev-parse --is-shallow-repository 2>&1) ||
-      die "Git refuses to read --source $src." "${out%%$'\n'*}" "Pass a clone owned by root or by the user running sudo."
+    # Read the answer from stdout only: git writes warnings and trace output to stderr.
+    if ! out=$(git -C "$src" rev-parse --is-shallow-repository 2>/dev/null); then
+      out=$(git -C "$src" rev-parse --is-shallow-repository 2>&1 >/dev/null) || true
+      local why
+      why=$(grep -m1 '^fatal:' <<<"$out") || why=${out%%$'\n'*}
+      die "Git refuses to read --source $src." "$why" "Pass a clone owned by root or by the user running sudo."
+    fi
     # Reading a shallow or partial clone could make git download into the operator's clone as root.
     [[ $out == false ]] || die "--source $src is a shallow clone." "Pass a full clone of $SENTINEL_REPO."
     [[ -z $(git -C "$src" config --get-regexp '^(extensions\.partialclone|remote\..+\.promisor)$' | awk '$2 != "false"') ]] ||

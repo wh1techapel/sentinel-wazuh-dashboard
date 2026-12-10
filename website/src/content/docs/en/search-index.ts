@@ -299,9 +299,9 @@ export const docsSearchIndex: DocsSearchEntry[] = [
       },
       {
         "id": "container-changes",
-        "text": "Differences from the repository code",
+        "text": "Differences from the source commit",
         "level": 3,
-        "body": "The lab build adds two small, backward-compatible changes to the upstream source: REACT_APP_API_BASE : built empty, so the dashboard calls /api on its own origin through nginx instead of http://<host>:3001 . Without it, a dashboard served over HTTPS cannot reach the API. TRUST_PROXY : lets the backend trust X-Forwarded-For from the proxy's network, so sign-in rate limits apply per client instead of to the proxy."
+        "body": "The lab build applies four patches to commit , the source the installer builds from. The first two are small and backward-compatible; the last two add the interface and the alert fields that these docs describe. REACT_APP_API_BASE : built empty, so the dashboard calls /api on its own origin through nginx instead of http://<host>:3001 . Without it, a dashboard served over HTTPS cannot reach the API. TRUST_PROXY : lets the backend trust X-Forwarded-For from the proxy's network, so sign-in rate limits apply per client instead of to the proxy. Interface: a sidebar with separate pages for the overview, alerts, attackers, MITRE ATT&CK, agents, reports, and settings. See Navigating the dashboard . Alert data: ATT&CK technique IDs and tactics on each alert, a has_source_ip flag for host events that carry no source address, private IPv6 ranges and 100.64.0.0/10 counted as internal, and a fix so a 7-day report is never answered with the 24-hour map's data. See API reference ."
       },
       {
         "id": "container-compose",

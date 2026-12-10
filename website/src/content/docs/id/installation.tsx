@@ -1,5 +1,6 @@
 import { CodeBlock } from "@/components/docs/CodeBlock";
 import { Callout, DocLink, GuideSummary, H2, H3, Status, Step, Steps } from "@/components/docs/primitives";
+import { documentedBuild } from "@/content/docs/nav";
 
 const composeExcerpt = `services:
   sentinel-backend:
@@ -217,10 +218,11 @@ Backend running on http://0.0.0.0:3001`}
         <code>no-new-privileges</code>. Tidak satu pun yang me-mount socket Docker.
       </p>
 
-      <H3 id="container-changes">Perbedaan dengan kode di repositori</H3>
+      <H3 id="container-changes">Perbedaan dengan commit sumber</H3>
       <p>
-        Build lab menambahkan dua perubahan kecil yang tetap kompatibel dengan versi sebelumnya ke kode sumber
-        upstream:
+        Build lab menerapkan empat patch ke commit <code>{documentedBuild.upstreamCommit}</code>, yaitu sumber yang
+        di-build oleh pemasang. Dua patch pertama kecil dan tetap kompatibel dengan versi sebelumnya. Dua patch
+        terakhir menambahkan antarmuka dan field alert yang dijelaskan dokumentasi ini.
       </p>
       <ul>
         <li>
@@ -231,6 +233,16 @@ Backend running on http://0.0.0.0:3001`}
         <li>
           <code>TRUST_PROXY</code>: membuat backend memercayai <code>X-Forwarded-For</code> dari jaringan proxy,
           sehingga batas laju percobaan masuk (<i>rate limit</i>) berlaku per klien, bukan untuk proxy.
+        </li>
+        <li>
+          Antarmuka: sidebar dengan halaman terpisah untuk ringkasan, alert, penyerang, MITRE ATT&amp;CK, agent,
+          laporan, dan pengaturan. Lihat <DocLink to="interface">Navigasi dashboard</DocLink>.
+        </li>
+        <li>
+          Data alert: ID teknik dan taktik ATT&amp;CK di setiap alert, flag <code>has_source_ip</code> untuk event
+          host yang tidak membawa alamat sumber, rentang IPv6 privat dan 100.64.0.0/10 yang dihitung sebagai
+          internal, serta perbaikan agar laporan 7 hari tidak pernah dijawab dengan data peta 24 jam. Lihat{" "}
+          <DocLink to="api">Referensi API</DocLink>.
         </li>
       </ul>
 

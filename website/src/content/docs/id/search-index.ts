@@ -299,9 +299,9 @@ export const docsSearchIndex: DocsSearchEntry[] = [
       },
       {
         "id": "container-changes",
-        "text": "Perbedaan dengan kode di repositori",
+        "text": "Perbedaan dengan commit sumber",
         "level": 3,
-        "body": "Build lab menambahkan dua perubahan kecil yang tetap kompatibel dengan versi sebelumnya ke kode sumber upstream: REACT_APP_API_BASE : di-build dengan nilai kosong, sehingga dashboard memanggil /api di origin-nya sendiri melalui nginx, bukan http://<host>:3001 . Tanpa perubahan ini, dashboard yang disajikan lewat HTTPS tidak bisa menjangkau API. TRUST_PROXY : membuat backend memercayai X-Forwarded-For dari jaringan proxy, sehingga batas laju percobaan masuk ( rate limit ) berlaku per klien, bukan untuk proxy."
+        "body": "Build lab menerapkan empat patch ke commit , yaitu sumber yang di-build oleh pemasang. Dua patch pertama kecil dan tetap kompatibel dengan versi sebelumnya. Dua patch terakhir menambahkan antarmuka dan field alert yang dijelaskan dokumentasi ini. REACT_APP_API_BASE : di-build dengan nilai kosong, sehingga dashboard memanggil /api di origin-nya sendiri melalui nginx, bukan http://<host>:3001 . Tanpa perubahan ini, dashboard yang disajikan lewat HTTPS tidak bisa menjangkau API. TRUST_PROXY : membuat backend memercayai X-Forwarded-For dari jaringan proxy, sehingga batas laju percobaan masuk ( rate limit ) berlaku per klien, bukan untuk proxy. Antarmuka: sidebar dengan halaman terpisah untuk ringkasan, alert, penyerang, MITRE ATT&CK, agent, laporan, dan pengaturan. Lihat Navigasi dashboard . Data alert: ID teknik dan taktik ATT&CK di setiap alert, flag has_source_ip untuk event host yang tidak membawa alamat sumber, rentang IPv6 privat dan 100.64.0.0/10 yang dihitung sebagai internal, sert"
       },
       {
         "id": "container-compose",
