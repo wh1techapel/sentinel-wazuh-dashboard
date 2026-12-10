@@ -36,3 +36,6 @@ Thumbs.db
 
 # ===== PRIVACY (IP + lokasi nyata, jangan publik) =====
 known-locations.json
+
+# Local tool state (Serena)
+.serena/

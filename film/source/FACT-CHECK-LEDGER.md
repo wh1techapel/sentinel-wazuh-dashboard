@@ -1,8 +1,8 @@
 # FACT-CHECK LEDGER — SENTINEL 90 detik (CP-01)
 
 Diperiksa 11 November 2026. Setiap klaim di narasi dan di layar tercatat di sini bersama nilai, sumber, bukti, status, dan
-tempat pemakaiannya. Waktu = detik film (VO + 0,8 s; lihat `docs/v90/audio/ALIGNMENT-REPORT.md`). Salinan sumber yang
-dibuka (dengan SHA-256) ada di `docs/v90/sources/`. Riset film 75 detik tetap berlaku sebagai latar: `docs/research/fact-check-notes.md`.
+tempat pemakaiannya. Waktu = detik film (VO + 0,8 s; lihat `docs/v90/audio/ALIGNMENT-REPORT.md`). Checksum SHA-256 salinan sumber yang
+dibuka ada di `docs/v90/sources/SHA256SUMS`; salinannya tidak disimpan di repo. Riset film 75 detik tetap berlaku sebagai latar: `docs/research/fact-check-notes.md`.
 
 | Status | Arti |
 |---|---|

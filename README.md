@@ -82,13 +82,17 @@ measurements of the first version are kept in [`docs/README-v1-dashboard.md`](do
 
 ### Run it
 
-With the installer (Ubuntu 24.04, recommended):
+With the installer (Ubuntu 24.04):
 
 ```bash
 cd installer
 sudo ./setup.sh --check     # inspect, change nothing
 sudo ./setup.sh             # guided install
 ```
+
+> `setup.sh` 1.0.0 builds SENTINEL from a pinned commit (`2e59b5f`) of the author's portfolio repository, which is
+> private. Until the installer points at this repository, it works only with access to that repository. Use the
+> development steps below instead.
 
 For development:
 
